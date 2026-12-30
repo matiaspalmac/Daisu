@@ -1,122 +1,98 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Bell, Check, Trash2, AtSign, UserPlus, MessageCircle, Sparkles, Trophy, Calendar, Info } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useSession } from "next-auth/react";
-import { apiFetch } from "@/lib/api";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  AtIcon, BellIcon, CalendarIcon, ChatCircleIcon, CheckIcon, FlagIcon, InfoIcon, TrashIcon, TrophyIcon, UserPlusIcon, UsersIcon,
+} from '@phosphor-icons/react';
+import { useFormatter, useNow, useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { apiFetch } from "@/lib/api/client";
+import { useSession } from "@/lib/session";
+import { socket } from "@/lib/socket";
+import { toast } from "@/lib/toast";
+import type { Notification } from "@/lib/types/notifications";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+const KINDS = {
+  mention: { icon: AtIcon, href: (d: Notification["data"]) => `/chat?room=${d.roomId}` },
+  follow: { icon: UserPlusIcon, href: (d: Notification["data"]) => `/chat?user=${d.followerId}` },
+  dm_invite: { icon: ChatCircleIcon, href: (d: Notification["data"]) => `/messages?conversation=${d.conversationId}` },
+  room_invite: { icon: UsersIcon, href: () => "/chat?invites=1" },
+  achievement: { icon: TrophyIcon, href: () => "/profile" },
+  event_reminder: { icon: CalendarIcon, href: () => "/events" },
+  event_soon: { icon: CalendarIcon, href: (d: Notification["data"]) => (d.roomId ? `/chat?room=${d.roomId}` : "/events") },
+  report: { icon: FlagIcon, href: (d: Notification["data"]) => (d.admin ? "/dashboard?tab=reports" : `/chat?room=${d.roomId}`) },
+} as const;
 
-type NotificationType =
-  | "mention"
-  | "follow"
-  | "dm_invite"
-  | "ai_correction"
-  | "achievement"
-  | "event_reminder"
-  | "system";
-
-interface Notification {
-  id: number | string;
-  type: NotificationType;
-  title: string;
-  body: string;
-  data: Record<string, unknown>;
-  is_read: boolean;
-  created_at: string;
-}
-
-// ─── Icon map ─────────────────────────────────────────────────────────────────
-
-const TYPE_ICONS: Record<NotificationType, React.ElementType> = {
-  mention: AtSign,
-  follow: UserPlus,
-  dm_invite: MessageCircle,
-  ai_correction: Sparkles,
-  achievement: Trophy,
-  event_reminder: Calendar,
-  system: Info,
-};
-
-// ─── Relative time helper ────────────────────────────────────────────────────
-
-function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const s = Math.floor(diff / 1000);
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
-  const d = Math.floor(h / 24);
-  return `${d}d`;
-}
+const SAID = "daisu-last-reminder"; // id of the last one
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function NotificationBell() {
   const { data: session } = useSession();
   const t = useTranslations("Notifications");
+  const tAchievements = useTranslations('Achievements');
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
 
   const [open, setOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
-  const [markingAll, setMarkingAll] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // ── Fetch unread count (lightweight, polled every 30s) ──────────────────────
+  const signedIn = !!session;
 
-  const fetchUnreadCount = useCallback(async () => {
-    if (!session?.user) return;
-    try {
+  const textOf = (n: Notification) => {
+    if (!(n.type in KINDS)) return `${n.title}. ${n.body}`;
+    if (n.type === "achievement") return t("text.achievement", { achievement: tAchievements(`${n.data.achievementId}.name` as "first_message.name") });
+    if (n.type === "event_soon") return t("text.event_soon", { event: String(n.data.event), time: format.dateTime(new Date(Number(n.data.startsAt)), { timeStyle: "short" }) });
+    if (n.type === "report") return t("text.report", { admin: String(n.data.admin) });
+    return t(`text.${n.type as "follow"}`, n.data as { name: string });
+  };
+  // Said once in each browser, also when the connection was cut at the very minute it was sent
+  const announce = useEffectEvent((n: Notification) => {
+    if (n.type !== "event_soon" || Number(n.data.startsAt) < Date.now() || Number(localStorage.getItem(SAID)) >= n.id) return;
+    localStorage.setItem(SAID, String(n.id));
+    toast.success(textOf(n), 12_000);
+  });
+
+  useEffect(() => {
+    if (!signedIn) return;
+    const count = async () => {
       const res = await apiFetch("/api/notifications/unread-count");
-      if (res.ok) {
-        const data = await res.json();
-        setUnreadCount(data.count ?? 0);
-      }
-    } catch {
-      // silent — background poll
-    }
-  }, [session?.user]);
+      if (!res.ok) return;
+      const { count: unread } = await res.json();
+      setUnreadCount(unread);
+      if (!unread) return;
+      const list = await apiFetch("/api/notifications?unread_only=true");
+      if (list.ok) ((await list.json()) as Notification[]).reverse().forEach(n => announce(n));
+    };
+    // Counted on every connection: whatever arrived while disconnected is included
+    const offs = [
+      socket.onReady(() => { count().catch(() => { }); }),
+      socket.on("notification", (n: Notification) => {
+        setUnreadCount(c => c + 1);
+        setNotifications(prev => [n, ...prev]);
+        announce(n);
+      }),
+    ];
+    return () => offs.forEach(off => off());
+  }, [signedIn]);
 
-  // ── Fetch full notification list (on dropdown open) ─────────────────────────
-
-  const fetchNotifications = useCallback(async () => {
-    if (!session?.user) return;
+  const toggle = async () => {
+    setOpen(!open);
+    if (open) return;
     setLoading(true);
     try {
       const res = await apiFetch("/api/notifications?unread_only=true");
-      if (res.ok) {
-        const data = await res.json();
-        setNotifications(Array.isArray(data) ? data : data.notifications ?? []);
-      }
+      if (res.ok) setNotifications(await res.json());
     } catch {
-      // silent
+      // the list stays as it was
     } finally {
       setLoading(false);
     }
-  }, [session?.user]);
-
-  // ── Poll on mount ───────────────────────────────────────────────────────────
-
-  useEffect(() => {
-    if (!session?.user) return;
-    fetchUnreadCount();
-    intervalRef.current = setInterval(fetchUnreadCount, 30_000);
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [fetchUnreadCount, session?.user]);
-
-  // ── Open dropdown → load notifications ─────────────────────────────────────
-
-  useEffect(() => {
-    if (open) fetchNotifications();
-  }, [open, fetchNotifications]);
+  };
 
   // ── Close on outside click ──────────────────────────────────────────────────
 
@@ -131,64 +107,41 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
-  // ── Mark single as read ─────────────────────────────────────────────────────
-
-  const markRead = async (id: number | string) => {
-    try {
-      await apiFetch(`/api/notifications/${id}/read`, { method: "POST" });
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-      setUnreadCount((c) => Math.max(0, c - 1));
-    } catch {
-      // silent
-    }
+  const discard = (id: number) => {
+    setNotifications(prev => prev.filter(n => n.id !== id));
+    setUnreadCount(c => Math.max(0, c - 1));
   };
 
-  // ── Delete notification ─────────────────────────────────────────────────────
-
-  const deleteNotification = async (id: number | string) => {
-    try {
-      await apiFetch(`/api/notifications/${id}`, { method: "DELETE" });
-      setNotifications((prev) => {
-        const n = prev.find((n) => n.id === id);
-        if (n && !n.is_read) setUnreadCount((c) => Math.max(0, c - 1));
-        return prev.filter((n) => n.id !== id);
-      });
-    } catch {
-      // silent
-    }
+  const markRead = async (id: number) => {
+    if ((await apiFetch(`/api/notifications/${id}/read`, { method: "POST" })).ok) discard(id);
   };
 
-  // ── Mark all as read ────────────────────────────────────────────────────────
+  const deleteNotification = async (id: number) => {
+    if ((await apiFetch(`/api/notifications/${id}`, { method: "DELETE" })).ok) discard(id);
+  };
 
   const markAllRead = async () => {
-    setMarkingAll(true);
-    try {
-      await apiFetch("/api/notifications/read-all", { method: "POST" });
-      setNotifications([]);
-      setUnreadCount(0);
-    } catch {
-      // silent
-    } finally {
-      setMarkingAll(false);
-    }
+    if (!(await apiFetch("/api/notifications/read-all", { method: "POST" })).ok) return;
+    setNotifications([]);
+    setUnreadCount(0);
   };
 
-  // Don't render if not logged in
   if (!session?.user) return null;
 
   const displayCount = unreadCount > 99 ? "99+" : unreadCount > 0 ? String(unreadCount) : null;
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative" ref={dropdownRef} onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); dropdownRef.current?.querySelector("button")?.focus(); } }}>
       {/* Bell button */}
       <button
-        onClick={() => setOpen((v) => !v)}
-        aria-label={t("bell")}
+        onClick={toggle}
+        aria-label={unreadCount ? t("bellUnread", { count: unreadCount }) : t("bell")}
+        aria-expanded={open}
         className="relative w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 bg-[var(--surface2)] text-[var(--text2)] hover:bg-[var(--surface3)] hover:text-[var(--text)]"
       >
-        <Bell size={18} />
+        <BellIcon size={18} />
         {displayCount && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center bg-[var(--primary)] text-white leading-none">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-xs font-bold flex items-center justify-center bg-[var(--primary)] text-white leading-none">
             {displayCount}
           </span>
         )}
@@ -196,72 +149,75 @@ export default function NotificationBell() {
 
       {/* Dropdown */}
       {open && (
-        <div
-          className="absolute right-0 top-12 w-80 rounded-2xl border border-[var(--border)] bg-[var(--surface)] z-50 overflow-hidden"
+        <div role="region" aria-label={t("title")}
+          className="rise fixed inset-x-3 top-[calc(var(--nav-h)+8px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80 rounded-2xl border border-[var(--border)] bg-[var(--surface)] z-50 overflow-hidden"
           style={{ boxShadow: "0 8px 32px var(--shadow)" }}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
-            <span className="font-semibold text-sm text-[var(--text)]">{t("title")}</span>
+            <h2 className="font-bold">{t("title")}</h2>
             {notifications.length > 0 && (
               <button
                 onClick={markAllRead}
-                disabled={markingAll}
-                className="text-xs text-[var(--primary)] hover:opacity-75 transition-opacity disabled:opacity-50 flex items-center gap-1"
+                className="btn btn-soft btn-sm"
               >
-                <Check size={12} />
-                {markingAll ? t("marking") : t("markAllRead")}
+                <CheckIcon size={12} />
+                {t("markAllRead")}
               </button>
             )}
           </div>
 
           {/* Body */}
           <div className="max-h-[360px] overflow-y-auto">
-            {loading ? (
+            {loading && !notifications.length ? (
               <div className="py-8 text-center text-sm text-[var(--text3)]">{t("loading")}</div>
             ) : notifications.length === 0 ? (
               <div className="py-10 text-center">
-                <Bell size={28} className="mx-auto mb-2 text-[var(--text3)] opacity-40" />
+                <BellIcon size={28} className="mx-auto mb-2 text-[var(--text3)] opacity-40" />
                 <p className="text-sm text-[var(--text3)]">{t("empty")}</p>
               </div>
             ) : (
               <ul>
                 {notifications.map((n) => {
-                  const Icon = TYPE_ICONS[n.type] ?? Info;
+                  const kind = n.type in KINDS ? KINDS[n.type as keyof typeof KINDS] : null;
+                  const Icon = kind?.icon ?? InfoIcon;
                   return (
                     <li
                       key={n.id}
-                      className={`flex items-start gap-3 px-4 py-3 border-b border-[var(--border)] last:border-0 transition-colors hover:bg-[var(--surface2)] ${!n.is_read ? "bg-[var(--surface2)]" : ""}`}
+                      className="flex items-start gap-3 px-4 py-3 border-b border-[var(--border)] last:border-0 transition-colors hover:bg-[var(--surface2)]"
                     >
                       {/* Icon */}
-                      <span className="mt-0.5 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface3)] text-[var(--primary)]">
+                      <span className="mt-0.5 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface3)] text-[var(--primary-text)]">
                         <Icon size={15} />
                       </span>
 
                       {/* Content */}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[var(--text)] leading-snug truncate">{n.title}</p>
-                        <p className="text-xs text-[var(--text2)] mt-0.5 line-clamp-2">{n.body}</p>
-                        <p className="text-[10px] text-[var(--text3)] mt-1">{relativeTime(n.created_at)}</p>
-                      </div>
+                      <Link
+                        href={kind ? kind.href(n.data) : "/"}
+                        onClick={() => { markRead(n.id); setOpen(false); }}
+                        className="flex-1 min-w-0"
+                      >
+                        <span className="block text-sm text-[var(--text)] leading-snug line-clamp-3 break-words">
+                          {textOf(n)}
+                        </span>
+                        <span className="block text-xs text-[var(--text3)] mt-1">{format.relativeTime(new Date(n.created_at), now)}</span>
+                      </Link>
 
                       {/* Actions */}
                       <div className="flex-shrink-0 flex flex-col gap-1 mt-0.5">
-                        {!n.is_read && (
-                          <button
+                        <button
                             onClick={() => markRead(n.id)}
                             aria-label={t("markRead")}
-                            className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--primary)] hover:bg-[var(--surface3)] transition-colors"
+                            className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--primary-text)] hover:bg-[var(--surface3)] transition-colors"
                           >
-                            <Check size={13} />
+                            <CheckIcon size={13} />
                           </button>
-                        )}
                         <button
                           onClick={() => deleteNotification(n.id)}
                           aria-label={t("delete")}
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text3)] hover:text-[#ef4444] hover:bg-[var(--surface3)] transition-colors"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--text3)] hover:text-[var(--danger)] hover:bg-[var(--surface3)] transition-colors"
                         >
-                          <Trash2 size={13} />
+                          <TrashIcon size={13} />
                         </button>
                       </div>
                     </li>

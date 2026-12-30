@@ -61,3 +61,6 @@ yarn-error.log*
 PLAN.md
 TODO.md
 NOTES.md
+
+# Lo genera Next.js
+next-env.d.ts

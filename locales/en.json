@@ -13,45 +13,41 @@
     "yes": "Yes",
     "no": "No",
     "or": "or",
-    "and": "and",
-    "languages": {
-      "es": "🇪🇸 Spanish",
-      "en": "🇬🇧 English",
-      "pt": "🇧🇷 Portuguese"
-    }
+    "and": "and"
   },
   "HomePage": {
     "hero": {
-      "badge": "Live Chat 24/7",
-      "title": "Daisu",
-      "subtitle": "Practice real languages with native speakers",
-      "subtitleHighlight": "AI Corrections · Live Chat · Global Community",
-      "statsActive": "active users right now",
-      "statsMessages": "messages today",
-      "statsLanguages": "Available languages",
+      "badge": "Live chat 24/7",
+      "title": "Speak more languages",
+      "subtitle": "Join a room, write to people from all over the world and learn as they correct you.",
       "ctaPrimary": "Start chatting for free",
-      "ctaSecondary": "See memberships"
+      "ctaSecondary": "See memberships",
+      "drag": "Drag the stickers"
     },
-    "features": {
-      "title": "Why Daisu?",
-      "subtitle": "Everything you need to speak fluently",
-      "chat": {
-        "title": "Live Chat 24/7",
-        "desc": "Connect with native speakers in real time, any hour"
-      },
-      "languages": {
-        "title": "3 main languages",
-        "desc": "Spanish, English and Portuguese — more languages coming soon"
-      },
-      "ai": {
-        "title": "AI Correction",
-        "desc": "Instant feedback on grammar and pronunciation"
-      },
-      "tandem": {
-        "title": "Tandem matching",
-        "desc": "We pair you with the perfect partner for your level"
-      }
+    "demo": {
+      "title": "Mistakes are part of the plan",
+      "text": "Write without fear. Anyone who already speaks your language can correct your message right there, without stopping the conversation.",
+      "cta": "Enter the chat",
+      "corrected": "Mateo corrected your message"
     },
+    "play": {
+      "title": "Learning is also playing",
+      "subtitle": "Try right here how practice works on Daisu.",
+      "quizTag": "Daily quiz",
+      "quizQuestion": "How do you say “thank you” in Portuguese?",
+      "right": "That’s it!",
+      "wrong": "Close. It was “obrigado”.",
+      "cardTag": "Your vocabulary",
+      "cardHint": "Tap to flip",
+      "cardWord": "viaje",
+      "cardMeaning": "journey",
+      "xpTag": "Level up",
+      "xpText": "Every right answer earns XP and moves you up the leaderboard.",
+      "eventsTag": "Events",
+      "eventsText": "Sessions, workshops and challenges to practise in a group.",
+      "eventsCta": "See events"
+    },
+    "words": "What people are writing these days",
     "rooms": {
       "title": "Popular rooms right now",
       "subtitle": "Join and start practicing",
@@ -60,114 +56,69 @@
       "online": "online",
       "openChat": "Open chat"
     },
-    "testimonials": {
-      "title": "What our users say",
-      "t0": {
-        "name": "Sofía R.",
-        "country": "🇲🇽 Mexico",
-        "quote": "I went from A2 to B1 in 2 months. The corrections are incredible.",
-        "level": "B1"
-      },
-      "t1": {
-        "name": "Marco V.",
-        "country": "🇮🇹 Italy",
-        "quote": "I found my tandem partner in the first week. Now we're friends.",
-        "level": "B2"
-      },
-      "t2": {
-        "name": "Yuki S.",
-        "country": "🇯🇵 Japan",
-        "quote": "The 24/7 live chat is perfect for my schedule. 100% recommended.",
-        "level": "A2"
-      },
-      "t3": {
-        "name": "Ana P.",
-        "country": "🇧🇷 Brazil",
-        "quote": "I learned more in 1 month than in 2 years of traditional classes.",
-        "level": "C1"
-      }
-    },
     "faq": {
       "title": "Frequently asked questions",
       "q0": "Is it free?",
-      "a0": "Yes, the basic plan is 100% free. You get access to chat, languages and resources without paying anything.",
+      "a0": "Yes. Chat, calls, events and resources are free, and we never ask for a card.",
       "q1": "How does language exchange work?",
       "a1": "You connect with native speakers who want to learn your language. You teach them yours, they teach you theirs.",
       "q2": "Do I need to be a native speaker to teach?",
       "a2": "No. You can practice with people at your level or chat with natives who correct you naturally.",
       "q3": "What makes Daisu different from other apps?",
-      "a3": "Live chat 24/7, automatic language detection, community corrections, and real tandem matching."
+      "a3": "You learn by talking: live rooms at any hour, corrections from the community, vocabulary to review and a quiz every day."
     },
     "cta": {
       "title": "Start speaking today",
-      "subtitle": "Free forever. No credit card required.",
-      "buttonLoggedIn": "🚀 Go to chat",
-      "buttonAnon": "✨ Create free account"
+      "subtitle": "It’s free and needs no card.",
+      "buttonLoggedIn": "Go to chat",
+      "buttonAnon": "Create free account"
     },
     "miniChat": {
       "title": "Live Chat",
       "loginTitle": "Join the live chat!",
       "loginDesc": "Sign in to chat with native speakers in real time",
       "loginButton": "Sign in",
-      "selectRoom": "Select a room above"
-    },
-    "trending": {
-      "badge": "Trending now",
-      "title": "What's happening on Daisu",
-      "subtitle": "Real-time activity from our community in the last 7 days",
-      "rooms": {
-        "title": "Hottest rooms",
-        "badge": "24h activity"
-      },
-      "users": {
-        "title": "Most active users",
-        "badge": "Last 7 days"
-      },
-      "words": {
-        "title": "Trending words",
-        "badge": "Last 7 days"
-      },
-      "reactions": {
-        "title": "Top reactions",
-        "badge": "Last 7 days"
-      }
+      "selectRoom": "Choose a room above.",
+      "close": "Close chat",
+      "send": "Send"
     }
   },
   "Header": {
+    "menu": "Menu",
     "home": "Home",
     "languages": "Languages",
     "chat": "Chat",
     "acknowledgments": "Acknowledgments",
-    "dashboard": "Dashboard",
+    "dashboard": "Administration",
     "profile": "Profile",
     "signOut": "Sign Out",
     "signIn": "Sign In",
-    "changeLanguage": "Change Language",
+    "changeLanguage": "Change language",
     "resources": "Resources",
     "news": "News",
     "about": "About",
     "contact": "Contact",
     "membership": "Membership",
-    "quiz": "Daily Quiz"
+    "quiz": "Daily quiz",
+    "leaderboard": "Leaderboard",
+    "messages": "Messages",
+    "vocabulary": "Vocabulary",
+    "events": "Events",
+    "search": "Search",
+    "account": "Account",
+    "theme": "Switch between light and dark",
+    "skip": "Skip to content",
+    "main": "Main"
   },
   "Footer": {
-    "aboutTitle": "About Daisu",
-    "aboutDescription": "Daisu is a language exchange platform that connects people from around the world to learn and practice Spanish, English and Portuguese.",
-    "quickLinksTitle": "Quick Links",
-    "exploreLanguages": "Explore Languages",
-    "liveChat": "Live Chat",
-    "myProfile": "My Profile",
-    "contactTitle": "Contact",
-    "email": "Email: info@daisu.com",
-    "phone": "Phone: +1 234 567 890",
     "allRightsReserved": "All rights reserved.",
     "followUs": "Follow Us",
-    "company": "Company",
-    "about": "About Us",
+    "company": "Daisu",
+    "about": "About us",
     "contact": "Contact",
     "legal": "Legal",
-    "privacyPolicy": "Privacy Policy",
-    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy policy",
+    "termsOfService": "Terms of service",
     "chat": "Chat",
     "description": "Connecting the world through language and culture exchange.",
     "explore": "Explore",
@@ -180,10 +131,10 @@
   "ChatPage": {
     "pleaseLogIn": "Please log in to use the chat.",
     "sidebar": {
-      "title": "💬 Chat",
-      "placeholder": "Search room...",
-      "changeLang": "Change target language",
-      "chooseLang": "Practicing which language?",
+      "title": "Chat",
+      "placeholder": "Search rooms",
+      "changeLang": "Change the language you practice",
+      "chooseLang": "Choose language",
       "filter": {
         "all": "All",
         "es": "Spanish",
@@ -192,7 +143,7 @@
       },
       "sections": {
         "rooms": "Rooms",
-        "custom": "Custom"
+        "custom": "Created by the community"
       },
       "newRoom": "New room"
     },
@@ -201,29 +152,35 @@
       "selectRoom": "Select a room",
       "dailyPrompt": "Daily prompt",
       "invite": "Invite",
-      "members": "Members",
+      "members": "People",
       "join": "Join",
       "leave": "Leave",
       "inviteOnly": "Invite only"
     },
     "prompt": {
-      "topic": "✨ Topic of the day:",
+      "topic": "Topic of the day:",
       "close": "×"
     },
     "messages": {
       "selectRoom": "Select a room to start",
       "moreRooms": "More than {count} rooms available",
-      "empty": "Be the first to write in #{room}",
-      "inputPlaceholder": "Message in #{room}...",
+      "empty": "No messages in {room} yet. Write the first one.",
+      "inputPlaceholder": "Write in {room}",
       "inputDisabled": "Select a room",
       "newMessages": "New messages",
-      "quickReply": "Quick reply"
+      "quickReply": "Reply",
+      "edited": "(edited)",
+      "deleted": "Message deleted",
+      "reconnecting": "Reconnecting…",
+      "unavailable": "The room could not be opened.",
+      "retry": "Try again",
+      "send": "Send"
     },
     "typing": {
-      "isTyping": "{users} is typing..."
+      "isTyping": "{users} is typing…"
     },
     "langSelector": {
-      "title": "🎯 What language are you practicing?",
+      "title": "What language are you practicing?",
       "subtitle": "We'll help you detect when you write in your native language.",
       "skip": "Skip for now",
       "langs": {
@@ -232,7 +189,7 @@
         "pt": "Portuguese"
       }
     },
-    "langWarning": "Remember to practice {lang}! 😄",
+    "langWarning": "Remember to practice {lang}!",
     "isOffTarget": "Try writing in {lang}",
     "report": {
       "title": "Report message",
@@ -249,7 +206,17 @@
         "other": "Other"
       },
       "cancel": "Cancel",
-      "submit": "Report"
+      "submit": "Report",
+      "titleUser": "Report profile",
+      "what": "What do you want to report?",
+      "why": "Why?",
+      "about": {
+        "profile": "The profile",
+        "avatar": "The profile photo",
+        "cover": "The cover photo"
+      },
+      "context": "Include the nearby messages for context",
+      "contextHelp": "Administrators will see the reported message and, if you tick this, up to 5 before and 5 after it. Nothing else from the conversation."
     },
     "createRoom": {
       "title": "New room",
@@ -259,78 +226,77 @@
     },
     "miniProfile": {
       "level": "Level {level}",
-      "nativelang": "Native language: {lang}",
-      "targetLang": "Target language: {lang}",
-      "followersCount": "{count} followers",
+      "followersCount": "{count, plural, one {# follower} other {# followers}}",
       "followingCount": "{count} following",
       "followsYou": "Follows you",
       "follow": "Follow",
       "unfollow": "Unfollow",
       "loading": "Loading...",
-      "close": "Close"
+      "close": "Close",
+      "online": "Online",
+      "lastSeen": "Last seen {time}",
+      "message": "Send message",
+      "private": "This profile is private"
     },
     "profile": {
-      "native": "🗣 Native:",
-      "learning": "🎯 Learning:",
+      "native": "Native:",
+      "learning": "Learning:",
       "close": "Close"
     },
     "common": {
       "user": "User"
     },
-    "pinned": {
-      "title": "Pinned:"
-    },
     "replyingTo": "Replying to {user}: {preview}",
     "privateInvite": {
       "roomName": "Private · {name}",
       "withUser": "Private chat with {name}",
-      "privateChatDescription": "Private chat",
+      "privateChatDescription": "Invite to a private chat",
       "accepted": "{name} accepted the private chat",
       "rejected": "{name} rejected the private chat request",
-      "userOffline": "The user is not online right now",
+      "userOffline": "That person is not online right now",
       "cooldown": "You must wait {minutes} min before inviting again",
       "cooldownUser": "You must wait {minutes} min before inviting {name} again",
-      "blocked": "You cannot invite this user",
       "sendError": "Could not send private invite",
       "modalTitle": "{name} wants to chat with you privately",
-      "accept": "accept",
-      "reject": "reject"
+      "accept": "Accept",
+      "reject": "Decline",
+      "sent": "Invitation sent"
     },
     "settings": {
       "title": "Chat settings",
-      "bubbleTheme": "Bubble theme",
+      "bubbleTheme": "Message color",
       "themes": {
-        "neon": "Neon",
+        "neon": "Daisu",
         "pastel": "Pastel",
         "minimal": "Minimal",
         "custom": "Custom"
       },
       "myMessages": "My messages",
-      "otherMessages": "Other messages",
-      "fontSize": "Font size",
+      "otherMessages": "From other people",
+      "fontSize": "Text size",
       "sizes": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large"
       },
-      "roomBackground": "Room background",
+      "roomBackground": "Background of this room",
       "backgroundPlaceholder": "Background URL for this conversation",
       "saveBackground": "Save",
       "removeBackground": "Remove",
       "effectsEnabled": "Subtle animations",
-      "textOnlyMode": "Text only mode",
-      "dataSaverMode": "Data saver",
+      "textOnlyMode": "Text only",
+      "dataSaverMode": "Save data",
       "disableProfileImages": "Do not load profile photos",
-      "shortcutsHint": "Shortcuts: double-click or swipe a message to reply quickly.",
+      "shortcutsHint": "To reply quickly, double-click a message or swipe it.",
       "resetDefaults": "Restore defaults",
-      "nicknamePrompt": "Nickname for {name} (empty to remove):"
+      "nicknamePrompt": "Nickname for {name} (empty to remove it)"
     },
     "corrections": {
       "buttonTitle": "Suggest a correction",
-      "badge": "{count} correction(s)",
-      "badgeTooltip": "View peer corrections",
+      "badge": "{count, plural, one {# correction} other {# corrections}}",
+      "badgeTooltip": "See the corrections",
       "modalTitle": "Suggest a correction",
-      "viewTitle": "Peer corrections",
+      "viewTitle": "Corrections",
       "originalLabel": "Original message",
       "correctedLabel": "Corrected text",
       "correctedPlaceholder": "Write the corrected version...",
@@ -348,47 +314,64 @@
       "pinToggle": "Pin/Unpin",
       "muteToggle": "Mute/Unmute",
       "blockToggle": "Block/Unblock",
-      "banUser": "Ban user",
-      "banPrompt": "Ban duration in minutes (0 for permanent):",
+      "banUser": "Remove from the room",
+      "banPrompt": "Minutes out of the room",
       "banDefaultReason": "Inappropriate behavior",
       "translate": "Translate",
-      "translateTitle": "Translate this message"
+      "translateTitle": "Translate this message",
+      "editMessage": "Edit",
+      "deleteMessage": "Delete",
+      "deleteConfirm": "The message will disappear for everyone.",
+      "editPlaceholder": "Edit your message...",
+      "editSave": "Save",
+      "editCancel": "Cancel",
+      "react": "React",
+      "more": "More options",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "block": "Block",
+      "banHelp": "They will not be able to enter or write in this room. Write 0 to make it permanent."
     },
     "toast": {
       "roomCreated": "Room created",
-      "roomError": "Error creating room",
-      "langSaved": "Target language: {lang}",
+      "roomError": "The room could not be created. Please try again.",
+      "langSaved": "You are now practicing {lang}",
       "reportSent": "Report submitted. Thank you.",
-      "messageFailed": "Failed to send message",
+      "messageFailed": "The message could not be sent.",
       "screenshotsDisabled": "Screenshots are disabled in chat",
       "messagePinnedBy": "{name} pinned a message",
-      "userBanned": "User banned",
-      "userBannedWithReason": "User banned: {reason}",
-      "userBannedForMinutes": "User banned for {minutes} minutes",
-      "userBannedPermanent": "User permanently banned",
-      "youWereBanned": "You were banned from this room: {reason}",
-      "noReason": "No reason provided",
-      "userUnbanned": "User unbanned",
+      "userBannedForMinutes": "Removed from the room for {minutes, plural, one {# minute} other {# minutes}}",
+      "userBannedPermanent": "Permanently removed from the room",
+      "youWereBanned": "You were removed from this room: {reason}",
+      "noReason": "no reason given",
       "userMentionedYou": "{name} mentioned you",
       "messagePinned": "Message pinned",
       "insufficientPermissions": "Insufficient permissions",
       "messageUnpinned": "Message unpinned",
       "unpinError": "Error unpinning message",
-      "banUserError": "Error banning user",
-      "userBlocked": "User blocked",
-      "userMuted": "User muted",
+      "banUserError": "They could not be removed. Please try again.",
+      "userBlocked": "Person blocked",
+      "userMuted": "You will no longer see their messages",
       "preferencesUpdated": "Preferences updated",
       "moderationUpdateError": "Could not update moderation",
       "backgroundUpdated": "Background updated for this chat",
       "backgroundCleared": "Background removed from this chat",
       "settingsReset": "Settings restored",
-      "following": "You are now following this user",
-      "unfollowed": "You unfollowed this user",
+      "following": "You now follow this person",
+      "unfollowed": "You no longer follow this person",
       "followActionError": "Could not update follow status",
       "roomJoined": "Joined room!",
       "roomLeft": "Left room",
       "inviteAccepted": "Invitation accepted!",
-      "inviteDeclined": "Invitation declined"
+      "inviteDeclined": "Invitation declined",
+      "reportError": "The report could not be sent. Please try again.",
+      "langError": "The language could not be saved. Please try again.",
+      "messageEdited": "Message edited",
+      "messageEditError": "Could not edit message",
+      "messageDeleted": "Message deleted",
+      "messageDeleteError": "Could not delete message",
+      "messageFlagged": "Your message was flagged for inappropriate content",
+      "actionError": "That did not work. Try again."
     },
     "activeChats": "Active Chats",
     "selectChat": "Select a chat to start.",
@@ -407,7 +390,7 @@
       "loading": "Translating...",
       "usage": "Translations used today: {used}/{limit}",
       "usageUnlimited": "Unlimited translations (premium)",
-      "limitReached": "Daily translation limit reached. Upgrade your plan to get more.",
+      "limitReached": "You reached today's translation limit. You can continue tomorrow.",
       "error": "Translation error. Please try again."
     },
     "invitations": {
@@ -415,99 +398,167 @@
       "empty": "No pending invitations",
       "from": "From",
       "accept": "Accept",
-      "decline": "Decline"
+      "decline": "Decline",
+      "invitedYouTo": "invited you to the room"
     },
     "roomInvite": {
       "title": "Invite to room",
-      "searchPlaceholder": "Search users...",
+      "searchPlaceholder": "Search people",
       "invite": "Invite",
       "invited": "Invited",
       "inviting": "Inviting...",
-      "noResults": "No users found",
-      "errorInviting": "Error sending invitation"
+      "noResults": "Nobody has that name.",
+      "errorInviting": "The invitation could not be sent. Please try again.",
+      "noUsers": "No users found",
+      "typeToSearch": "Type at least 2 letters to search"
     },
     "roomMembers": {
-      "title": "Room members",
-      "empty": "No members found",
-      "owner": "Owner",
-      "mod": "Moderator",
-      "member": "Member"
-    }
+      "title": "People in the room",
+      "empty": "Nobody has joined yet.",
+      "owner": "Room owner",
+      "member": "Member",
+      "count": "{count} members",
+      "moderator": "Moderator",
+      "makeModerator": "Make moderator",
+      "removeModerator": "Remove moderator"
+    },
+    "modPanel": {
+      "title": "Moderation",
+      "reports": "Reports in this room",
+      "noReports": "No pending reports.",
+      "resolve": "Resolve",
+      "dismiss": "Dismiss",
+      "bans": "Banned people",
+      "noBans": "Nobody is banned.",
+      "until": "Until {date}",
+      "forever": "Permanent",
+      "unban": "Let back in"
+    },
+    "cannotWrite": "You cannot write to this person right now."
   },
   "Dashboard": {
-    "title": "Admin Dashboard",
-    "subtitle": "Daisu Language Learning Platform",
+    "title": "Administration",
+    "subtitle": "Reports, people, rooms and moderation",
     "refresh": "Refresh",
     "tabs": {
       "overview": "Overview",
-      "users": "Users",
+      "users": "People",
       "rooms": "Rooms",
       "messages": "Messages",
       "reports": "Reports",
       "moderation": "Moderation"
     },
     "overview": {
-      "users": "Users",
+      "users": "People",
       "rooms": "Rooms",
       "messages": "Messages",
       "reports": "Pending reports",
-      "langDistribution": "Language distribution (rooms)",
       "noLang": "No language",
-      "rooms_count": "{count} rooms ({pct}%)",
-      "noData": "No data available",
-      "topUsersTitle": "Top 10 users",
-      "msgsShort": "{count} msgs",
-      "activeUsersTitle": "Active users",
-      "period24h": "Last 24h",
+      "noData": "No data yet.",
+      "topUsersTitle": "Most active people",
+      "msgsShort": "{count, plural, one {# message} other {# messages}}",
+      "activeUsersTitle": "Active people",
+      "period24h": "Last 24 hours",
       "period7d": "Last week",
       "period30d": "Last month",
-      "usersCount": "{count} users",
+      "usersCount": "{count, plural, one {# person} other {# people}}",
       "messagesPerRoomTitle": "Messages per room",
-      "languageDistributionTitle": "Language distribution",
-      "messagesPct": "{count} msgs ({pct}%)"
+      "languageDistributionTitle": "Messages by language",
+      "messagesPct": "{count} ({pct}%)",
+      "newUsers": "New (7 days)",
+      "newUsersTitle": "New people this week",
+      "pending": "{count, plural, one {There is # report to review} other {There are # reports to review}}",
+      "review": "Review"
     },
     "users": {
-      "search": "Search user...",
-      "admin": "ADMIN",
-      "banned": "BANNED",
+      "search": "Search by name or email",
+      "admin": "Admin",
+      "banned": "Suspended",
       "edit": "Edit",
-      "toggleAdmin": "Toggle admin",
-      "ban": "Ban",
-      "unban": "Unban",
-      "delete": "Delete",
-      "deleteConfirm": "Delete this user?"
+      "ban": "Suspend account",
+      "unban": "Restore account",
+      "delete": "Delete account",
+      "deleteConfirm": "Delete the account of {name} and everything they wrote? This cannot be undone.",
+      "softDeleted": "DELETED",
+      "show": "Show",
+      "none": "Nobody matches.",
+      "dates": "Joined {joined} · Last active {seen}",
+      "kinds": {
+        "all": "All",
+        "new": "New",
+        "admins": "Administrators",
+        "banned": "Suspended"
+      },
+      "deleteTitle": "Delete the account",
+      "makeAdmin": "Make admin",
+      "removeAdmin": "Remove admin",
+      "makeAdminConfirm": "{name} will be able to see emails, reports and messages, and to suspend or delete accounts.",
+      "removeAdminConfirm": "{name} will no longer have access to this page."
     },
     "rooms": {
-      "delete": "Delete",
-      "deleteConfirm": "Delete this room?",
+      "delete": "Delete room",
+      "deleteConfirm": "Delete “{name}”?",
       "openChat": "Open chat",
-      "msgs": "{count} msgs"
+      "msgs": "{count, plural, one {# message} other {# messages}}",
+      "deleteText": "All its messages are deleted too. This cannot be undone."
     },
     "reports": {
-      "empty": "No pending reports",
+      "empty": "There are no reports",
       "by": "Reported by:",
       "author": "Author:",
       "resolve": "Resolve",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "deleteMessage": "Delete message",
+      "profile": "Profile",
+      "status": {
+        "pending": "Pending",
+        "resolved": "Resolved",
+        "dismissed": "Dismissed"
+      },
+      "reasons": {
+        "spam": "Spam",
+        "offensive": "Offensive content",
+        "harassment": "Harassment",
+        "inappropriate": "Inappropriate",
+        "other": "Other"
+      },
+      "inRoom": "Message in the room {room}",
+      "inDirect": "Direct message",
+      "avatar": "Profile photo",
+      "cover": "Cover photo",
+      "forgotten": "The copy was already deleted: it is kept until 90 days after the report is closed.",
+      "removePhoto": "Remove the current photo",
+      "ban": "Suspend account",
+      "banConfirm": "{name} will not be able to sign in until you restore the account.",
+      "editProfile": "Edit profile",
+      "reopen": "Reopen"
     },
     "editUser": {
-      "title": "Edit user",
+      "title": "Edit account",
       "name": "Name",
       "email": "Email",
       "image": "Photo",
       "imageUpload": "Upload image",
       "bio": "Bio",
       "country": "Country",
-      "nativeLang": "Native language",
-      "targetLang": "Target language",
+      "nativeLang": "Speaks",
+      "targetLang": "Learns",
       "level": "Level",
-      "save": "Save"
+      "save": "Save",
+      "cover": "Cover photo",
+      "imageRemove": "Remove",
+      "none": "Not set",
+      "interests": "Interests, separated by commas",
+      "isPublic": "Public profile",
+      "birthDate": "Correct the date of birth",
+      "birthDateSave": "Correct",
+      "birthDateHint": "The saved date is not shown. The change is recorded and closes the open connections of that person."
     },
     "editRoom": {
       "title": "Edit room",
       "name": "Name",
       "description": "Description",
-      "prompt": "Daily prompt",
+      "prompt": "Topic of the day",
       "language": "Language",
       "noLanguage": "No language",
       "level": "Level",
@@ -519,101 +570,142 @@
         "private": "Private",
         "daily": "Daily themed"
       },
-      "languages": {
-        "es": "🇪🇸 Spanish",
-        "en": "🇬🇧 English",
-        "pt": "🇧🇷 Portuguese"
-      }
+      "staysPrivate": "A private room cannot be made public: its messages would be visible."
     },
     "moderation": {
-      "floodTitle": "Flood detection",
+      "floodTitle": "Too many messages in a row",
       "floodSuspicious": "{count} suspicious users detected",
       "floodRoomStat": "in #{room} ({count} msgs in 5 min)",
       "suspiciousCount": "{count} suspicious",
-      "noSpam": "No spam detected",
+      "noSpam": "Nobody is sending too many messages.",
       "messagesIn5Min": "{count} messages in 5 min",
-      "review": "Review",
-      "auditLogTitle": "Audit log",
+      "auditLogTitle": "Action log",
       "noAudit": "No actions logged",
       "table": {
-        "moderator": "Moderator",
+        "moderator": "Who",
         "action": "Action",
-        "user": "User",
+        "user": "Person",
         "room": "Room",
         "date": "Date"
       },
       "bannedWordsTitle": "Banned words",
-      "bannedWordPlaceholder": "Add banned word...",
+      "bannedWordPlaceholder": "Add a word",
       "addWordButton": "Add",
-      "bannedWordsHelp": "Words will be automatically detected in messages",
-      "confirmBanSpam": "Ban {name} for spam? This action can be reverted.",
+      "bannedWordsHelp": "Messages with these words are flagged for you to review.",
+      "confirmBanSpam": "{name} will not be able to sign in until you restore the account.",
       "bannedSuccess": "{name} has been banned",
       "enterWord": "Enter a word",
       "wordAdded": "\"{word}\" added to banned list",
-      "addWordError": "Error adding word"
+      "addWordError": "Error adding word",
+      "removeWord": "Remove “{word}”",
+      "actions": {
+        "grant_admin": "Made administrator",
+        "revoke_admin": "Removed administrator",
+        "ban_account": "Suspended the account",
+        "unban_account": "Restored the account",
+        "edit_profile": "Edited the profile",
+        "delete_account": "Deleted the account",
+        "edit_room": "Edited the room",
+        "delete_room": "Deleted a room",
+        "delete_message": "Deleted a message",
+        "delete_direct_message": "Deleted a reported direct message",
+        "report_resolved": "Resolved a report",
+        "report_dismissed": "Dismissed a report",
+        "report_pending": "Reopened a report",
+        "add_banned_word": "Added a banned word",
+        "remove_banned_word": "Removed a banned word",
+        "role_moderator": "Made moderator",
+        "role_member": "Removed moderator",
+        "ban_user": "Banned from the room",
+        "unban_user": "Let back into the room",
+        "voice_silence": "Changed the silence in the call",
+        "cancel_event": "Cancelled an event",
+        "announcement": "Changed the announcement",
+        "correct_birth_date": "Corrected the date of birth"
+      }
     },
     "toast": {
-      "updated": "User updated",
-      "deleted": "User deleted",
-      "banned": "User banned",
-      "unbanned": "User unbanned",
+      "updated": "Account updated",
+      "deleted": "Account deleted",
+      "banned": "Account suspended",
+      "unbanned": "Account restored",
       "roomUpdated": "Room updated",
       "roomDeleted": "Room deleted",
-      "error": "Error loading data",
+      "error": "That did not work. Please try again.",
       "analyzticError": "Error loading analytics",
       "invalidImage": "Select a valid image file",
-      "imageTooLarge": "Image is too large (max. 3MB)",
-      "imageReadError": "Could not read image"
-    }
+      "imageReadError": "Could not read image",
+      "reportUpdated": "Report updated",
+      "announced": "Announcement updated"
+    },
+    "close": "Close",
+    "messages": {
+      "flagged": "Banned word"
+    },
+    "announcement": {
+      "title": "Announcement for everyone",
+      "placeholder": "Announcement message",
+      "type": "Type",
+      "publish": "Publish",
+      "help": "It shows at the top of the whole site. Publish it empty to take it down.",
+      "types": {
+        "info": "Information",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      }
+    },
+    "loadError": "Could not load this. Please try again.",
+    "retry": "Try again"
   },
   "ProfilePage": {
-    "editButton": "Edit",
+    "editButton": "Edit profile",
     "saveButton": "Save",
     "cancelButton": "Cancel",
-    "since": "📅 Member since {date}",
-    "lastActive": "🕐 Active {hours}h ago",
+    "since": "Member since {date}",
     "coverChange": "Change cover",
-    "adminBadge": "ADMIN",
+    "adminBadge": "Admin",
     "stats": {
       "messagesWeek": "Messages this week",
       "uniqueWords": "New words",
       "longestSentence": "{count} words",
       "corrections": "Corrections given",
       "longestLabel": "Longest sentence",
-      "totalMessages": "Total messages",
-      "streakDays": "Streak (days)",
-      "correctionsTotal": "Corrections",
-      "uniqueWordsTotal": "Unique words"
+      "totalMessages": "Messages sent",
+      "streakDays": "Days in a row",
+      "correctionsTotal": "Corrections given",
+      "uniqueWordsTotal": "Different words this week"
     },
     "tabs": {
       "overview": "Overview",
       "connections": "Connections",
-      "privacy": "Privacy",
-      "customization": "Customization",
+      "privacy": "Account and privacy",
       "stats": "Stats",
       "achievements": "Achievements"
     },
     "overview": {
       "favoriteRooms": "Favorite rooms",
       "languagesPracticed": "Practiced languages",
-      "msgs": "{count} msgs"
+      "msgs": "{count, plural, one {# message} other {# messages}}",
+      "otherLanguage": "Other language"
     },
     "connections": {
-      "followers": "👥 Followers ({count})",
-      "noFollowers": "You still have no followers",
-      "blockedUsers": "⛔ Blocked users ({count})",
+      "followers": "Followers ({count})",
+      "noFollowers": "You have no followers yet.",
+      "blockedUsers": "Blocked users ({count})",
       "unblock": "Unblock",
-      "profileViews": "👁️ Who viewed your profile ({count})",
-      "unblocked": "User unblocked"
+      "profileViews": "Who viewed your profile ({count})",
+      "unblocked": "User unblocked",
+      "findPeople": "Find people"
     },
     "privacy": {
-      "title": "🔐 Profile privacy",
+      "title": "Privacy",
       "privateBadge": "Private",
       "profileStatus": "Profile {status}",
       "publicState": "Public",
       "privateState": "Private",
-      "publicDesc": "Other users can see your profile",
-      "privateDesc": "Only you can see your profile",
+      "publicDesc": "Anyone with an account can see your profile.",
+      "privateDesc": "Only you see your full profile. Others see your name, your photo and your place in the leaderboard.",
       "makePrivate": "Make private",
       "makePublic": "Make public",
       "hideOldMessagesTitle": "Hide old messages",
@@ -621,11 +713,11 @@
       "hideOldMessagesOff": "All your messages are visible",
       "showAll": "Show all",
       "hide": "Hide",
-      "notificationsTitle": "🔔 Notifications",
+      "notificationsTitle": "Notifications",
       "notificationsDesc": "Notification options are in your system account",
       "oldMessagesHidden": "Old messages hidden",
       "oldMessagesVisible": "Old messages visible",
-      "changePasswordTitle": "🔑 Change password",
+      "changePasswordTitle": "Change password",
       "currentPasswordPlaceholder": "Current password",
       "newPasswordPlaceholder": "New password",
       "confirmPasswordPlaceholder": "Confirm new password",
@@ -635,53 +727,58 @@
       "changePasswordErrorMismatch": "Passwords do not match",
       "changePasswordErrorCurrent": "Current password is incorrect",
       "changePasswordError": "Error changing password",
-      "exportDataTitle": "📦 Export my data",
+      "exportDataTitle": "Export my data",
       "exportDataDesc": "Download a copy of all your messages and activity.",
       "exportData": "Export data",
       "exportDataSuccess": "Your data export is ready!",
       "exportDataError": "Error exporting data",
-      "deleteAccountTitle": "⚠️ Delete account",
+      "deleteAccountTitle": "Delete account",
       "deleteAccountDesc": "Permanently delete your account and all your data.",
       "deleteAccount": "Delete account",
       "deleteAccountConfirm": "Are you sure?",
-      "deleteAccountSuccess": "Account deleted"
-    },
-    "customization": {
-      "bubbleColor": "🎨 Bubble color"
-    },
-    "social": {
-      "public": "Profile is now public",
-      "private": "Profile is now private"
+      "deleteAccountSuccess": "Account deleted",
+      "deleteAccountButton": "Delete my account",
+      "deleteAccountConfirmTitle": "Delete your account?",
+      "deleteAccountConfirmDesc": "This action cannot be undone. Type your email address to confirm.",
+      "deleteAccountEmailPlaceholder": "Type your email to confirm",
+      "deleteAccountConfirmButton": "Yes, delete my account",
+      "deleteAccountCancelButton": "Cancel",
+      "deleteAccountError": "Error deleting account. Try again.",
+      "deleteAccountEmailMismatch": "Email does not match",
+      "exportDataButton": "Export my data",
+      "publicTitle": "Public profile",
+      "nowPublic": "Your profile is now public",
+      "nowPrivate": "Your profile is now private",
+      "passwordHint": "At least 8 characters.",
+      "writeFirstTitle": "Only people I write to first can message me privately",
+      "writeFirstDesc": "It also covers photos, voice notes and private invitations. Nobody sees that you turned it on, and nothing changes in public rooms.",
+      "writeFirstOn": "Now only people you write to first can message you privately",
+      "writeFirstOff": "Now anyone can message you privately, with the usual age protections"
     },
     "sections": {
-      "bio": "Bio",
+      "bio": "About you",
       "location": "Country",
-      "email": "Email",
       "languages": "Languages",
-      "interests": "Interests",
-      "tandemGoal": "What am I looking for in a tandem?"
+      "interests": "Interests"
     },
     "bio": {
       "placeholder": "Tell us about yourself...",
-      "empty": "No bio yet"
+      "empty": "You have not written anything about yourself yet."
     },
     "country": {
-      "placeholder": "e.g. 🇺🇸 United States",
-      "empty": "—"
+      "placeholder": "For example, Argentina"
     },
     "langs": {
-      "native": "🗣 Native language",
-      "target": "🎯 Target language",
-      "level": "📊 CEFR Level",
-      "selectLang": "— select —",
-      "es": "🇪🇸 Spanish",
-      "en": "🇬🇧 English",
-      "pt": "🇧🇷 Portuguese"
+      "native": "I speak",
+      "target": "I am learning",
+      "level": "Level",
+      "selectLang": "Choose a language",
+      "levelHint": "Your level in the language you are learning, from A1 (starting) to C2 (near native)."
     },
     "interests": {
-      "add": "Add interest...",
-      "addButton": "+",
-      "noInterests": "No interests yet",
+      "add": "Add an interest",
+      "addButton": "Add interest",
+      "noInterests": "You have not added interests yet.",
       "s0": "anime",
       "s1": "soccer",
       "s2": "travel",
@@ -695,51 +792,49 @@
       "s10": "politics",
       "s11": "movies",
       "s12": "art",
-      "s13": "photography"
-    },
-    "tandemGoal": {
-      "placeholder": "e.g. I want to practice daily conversation, improve my writing, talk about anime...",
-      "empty": "Not described yet"
+      "s13": "photography",
+      "remove": "Remove {tag}"
     },
     "toast": {
       "saved": "Profile updated",
       "error": "Error saving profile",
-      "invalidImage": "Select a valid image",
-      "imageTooLarge": "Image is too large (max. 3MB)"
-    },
-    "audio": {
-      "available": "Audio available"
+      "invalidImage": "Select a valid image"
     },
     "statsTab": {
-      "title": "📊 Stats Dashboard",
+      "title": "Stats Dashboard",
       "messagesSent": "Messages sent",
       "wordsSent": "Words sent",
-      "streak": "Current streak",
-      "uniqueWords": "Unique words",
-      "longestSentence": "Longest sentence (words)",
-      "weeklyDigest": "📅 Weekly Digest",
+      "streak": "Days in a row",
+      "uniqueWords": "Different words this week",
+      "longestSentence": "Words in your longest sentence",
+      "weeklyDigest": "This week",
       "messagesThisWeek": "Messages this week",
-      "vocabThisWeek": "New vocabulary",
+      "vocabThisWeek": "Words saved this week",
       "currentStreak": "Current streak",
       "days": "days",
       "mostActiveRoom": "Most active room",
-      "languageDistribution": "Language distribution",
-      "heatmapTitle": "📆 Activity (365 days)",
-      "progressTitle": "📈 Weekly Progress (12 weeks)",
+      "languageDistribution": "Languages you practiced",
+      "heatmapTitle": "Your last year",
+      "progressTitle": "Last 12 weeks",
       "messages": "Messages",
       "vocabulary": "Vocabulary",
-      "noData": "No stats available yet. Start chatting to see your progress!"
+      "noData": "No stats available yet. Start chatting to see your progress!",
+      "less": "Less",
+      "more": "More",
+      "error": "Could not load this. Please try again.",
+      "week": "Week",
+      "heatmapSummary": "{total, plural, one {# message} other {# messages}} on {days, plural, one {# day} other {# days}} of the last year"
     },
     "achievements": {
-      "title": "🏆 Achievements",
+      "title": "Achievements",
       "xpTitle": "XP & Level",
       "level": "Level {level}",
       "xpProgress": "{xp} XP",
       "xpToNext": "{remaining} XP to next level",
       "earnedOn": "Earned on {date}",
-      "noAchievements": "No achievements yet. Keep practicing!",
+      "noAchievements": "No achievements yet. The first one comes with your first message.",
       "earned": "Earned",
-      "locked": "Locked",
+      "locked": "Not yet",
       "categories": {
         "all": "All",
         "chat": "Chat",
@@ -748,127 +843,89 @@
         "social": "Social",
         "special": "Special"
       },
-      "xpReward": "+{xp} XP"
+      "xpReward": "+{xp} XP",
+      "show": "Show",
+      "count": "{earned} of {total} earned",
+      "none": "No achievements of this kind."
     },
     "membership": {
       "title": "Membership",
       "freeTier": "Free Plan",
       "active": "Active",
       "upgrade": "Upgrade",
-      "upgradeHint": "Upgrade to unlock AI corrections, premium resources and more.",
+      "upgradeHint": "Upgrade your plan to translate more messages every day.",
       "expiresAt": "Expires {date}"
     },
-    "presence": {
-      "online": "Online",
-      "offline": "Offline",
-      "away": "Away",
-      "lastSeen": "Last seen {time}"
-    }
+    "editTitle": "Edit profile",
+    "name": "Name",
+    "photoChange": "Change photo",
+    "sectionsLabel": "Profile sections",
+    "empty": "Not set",
+    "loadError": "Could not load this. Please try again."
   },
   "News": {
-    "title": "News",
-    "subtitle": "Tips, events, stories and platform updates",
+    "title": "News and tips",
+    "subtitle": "Language tips, world news and what is new in Daisu",
     "filter": {
       "all": "All",
       "tips": "Tips",
-      "events": "Events",
-      "stories": "Stories",
       "updates": "Updates",
-      "world": "World"
+      "news": "News"
     },
-    "featured": "Featured",
-    "practiceNow": "Practice now",
-    "readMore": "Read more",
-    "chatNow": "Chat now",
-    "audioLabel": "🎧 Audio available",
-    "empty": "No content in this category yet",
-    "subscribe": {
-      "title": "Get news by email",
-      "placeholder": "your@email.com",
-      "button": "Subscribe",
-      "success": "Subscribed! We'll notify you with updates."
+    "practiceNow": "Practice in the chat",
+    "follow": {
+      "title": "Follow us",
+      "desc": "We post common mistakes, false friends and tricks on Instagram and TikTok (in Spanish)."
     },
     "suggest": {
-      "title": "✍️ Suggest a story",
-      "desc": "Got something interesting to share with the community? Send us your idea.",
+      "title": "Suggest a topic",
+      "desc": "Is there a word or a rule you keep tripping over? Tell us and we will explain it.",
       "button": "Send suggestion"
     },
-    "quickStats": {
-      "title": "📊 On Daisu this week",
-      "messages": "Messages sent",
-      "newUsers": "New users",
-      "rooms": "Active rooms"
-    },
     "items": {
-      "1": {
-        "title": "Weekly tip: How to use the subjunctive in Spanish",
-        "content": "The subjunctive is one of the biggest challenges for Spanish learners. The key: use it after verbs of desire, emotion or doubt.",
-        "example": "\"Espero que llegues pronto\" / \"Quiero que seas feliz\" — The main verb triggers the subjunctive.",
-        "action": "Practice now",
-        "badge": "✨ Weekly tip",
-        "category": "tips",
-        "lang": "es",
-        "date": "2026-02-18",
-        "author": "Daisu Team"
+      "esquisito": {
+        "title": "“Exquisito” and “esquisito” are not the same",
+        "content": "In Spanish, “exquisito” means delicious. In Portuguese, “esquisito” means weird. Mix them up at dinner in Brazil and your host may be offended.",
+        "example": "“Está uma delícia!” = It is delicious!"
       },
-      "2": {
-        "title": "7-day challenge: Speak only English · Streak x2",
-        "content": "For 7 days, try to use only English in our chat rooms. Every message counts for your streak. The top 3 win an exclusive badge + double XP!",
-        "action": "Join the challenge",
-        "badge": "⏰ This week",
-        "category": "events",
-        "date": "2026-02-17",
-        "author": "Daisu Community"
+      "went": {
+        "title": "There is no “Yesterday I go”",
+        "content": "If the sentence is about yesterday, the verb goes in the past. “Go” is irregular, so it does not take “-ed”: it changes completely to “went”.",
+        "example": "Yesterday I went to the beach."
       },
-      "3": {
-        "title": "Success story: María went from A2 to B1 in 3 months",
-        "content": "\"I came to Daisu barely able to speak. In 3 months of daily practice with natives, I passed my DELE B1 exam. It wouldn't have been possible without this community!\"",
-        "action": "Chat now",
-        "category": "stories",
-        "lang": "es",
-        "date": "2026-02-15",
-        "author": "María G."
+      "subjunctive": {
+        "title": "When to use the subjunctive in Spanish",
+        "content": "Use it after verbs of desire, emotion or doubt, when the person who wishes and the person who acts are different.",
+        "example": "Quiero que seas feliz. / Espero que llegues pronto."
       },
-      "4": {
-        "title": "New feature: Unlimited AI corrections in Pro plan",
-        "content": "Pro users now have access to unlimited real-time automatic corrections. The system detects grammatical errors and suggests more natural alternatives.",
-        "category": "updates",
-        "date": "2026-02-14",
-        "author": "Daisu Team"
+      "accent": {
+        "title": "Why you hear “cê” instead of “você” in Brazil",
+        "content": "In fast speech, Brazilian Portuguese shortens many words. “Você” often becomes “cê”, and “está” becomes “tá”.",
+        "example": "“Cê tá bem?” = “Você está bem?”"
       },
-      "5": {
-        "title": "Vocabulary tournament: win badge + XP",
-        "content": "Join our first vocabulary tournament. Each round, you get 10 words and must use them correctly in the chat. The winner gets the \"Lexicon\" badge.",
-        "action": "Join now",
-        "badge": "🎁 Prize",
-        "category": "events",
-        "date": "2026-02-12",
-        "author": "Daisu Community"
-      },
-      "6": {
-        "title": "Duolingo launches AI conversational mode — what do you think?",
-        "content": "Duolingo announced a mode where AI simulates real conversations. At Daisu we believe that more than AI, you need real humans. What do you prefer?",
-        "category": "world",
-        "date": "2026-02-10",
-        "author": "Editorial"
-      },
-      "7": {
-        "title": "How to understand the Brazilian accent quickly",
-        "content": "Brazilian Portuguese has unique characteristics: syllable reduction, regional slang, and a different rhythm from European Portuguese. Practice by listening to podcasts and talking with Brazilians.",
-        "example": "\"Cê tá bem?\" = \"Você está bem?\" — The reduction of \"você\" to \"cê\" is very common in informal Brazil.",
-        "action": "Practice now",
-        "category": "tips",
-        "lang": "pt",
-        "date": "2026-02-08",
-        "author": "Daisu Team"
-      },
-      "8": {
-        "title": "New study: speaking 15 min a day accelerates learning 3x",
-        "content": "A Cambridge University study confirms that practicing conversation for 15 minutes daily is 3 times more effective than studying grammar alone.",
-        "category": "world",
-        "date": "2026-02-06",
-        "author": "Editorial"
+      "look": {
+        "title": "Daisu has a new look",
+        "content": "A new logo, new illustrations and a home page you can play with before signing up. We are also on Instagram and TikTok now."
       }
+    },
+    "show": "Show",
+    "read": "Read the story",
+    "learn": "To learn in {language}",
+    "audio": {
+      "title": "Listen to it",
+      "label": "Audio of “{title}”",
+      "transcript": "Transcript",
+      "voice": "AI-generated voice."
+    },
+    "source": {
+      "title": "{count, plural, one {Source} other {Sources}}",
+      "from": "Source: {outlet}",
+      "summary": "Summary written by Daisu.",
+      "adapted": "Adapted by Daisu.",
+      "translated": "Translated by Daisu.",
+      "license": "License:",
+      "translator": "Spanish translation: {name}",
+      "ours": "Our text is published under"
     }
   },
   "Acknowledgments": {
@@ -893,86 +950,50 @@
     "finalMessage": "Thank you for being part of the Daisu family!"
   },
   "LanguagesPage": {
-    "title": "Explore Languages",
-    "subtitle": "Languages available on the platform",
-    "searchPlaceholder": "Search language...",
-    "startLearning": "Start learning",
-    "activeUsers": "active users",
-    "speakers": "native speakers",
+    "title": "Languages",
+    "subtitle": "Choose which one you want to practice today.",
+    "startLearning": "Start",
     "langs": {
       "es": {
         "name": "Spanish",
-        "description": "The most spoken language in Latin America and Spain."
+        "description": "The most spoken language in Latin America and Spain.",
+        "speakers": "Over 500 million speakers"
       },
       "en": {
         "name": "English",
-        "description": "The global language of business, science, and culture."
+        "description": "The global language of business, science, and culture.",
+        "speakers": "Over 1 billion speakers"
       },
       "pt": {
         "name": "Portuguese",
-        "description": "Spoken in Brazil, Portugal, and African countries."
+        "description": "Spoken in Brazil, Portugal, and African countries.",
+        "speakers": "Over 230 million speakers"
       }
+    },
+    "intro": {
+      "back": "Languages",
+      "chat": "Go to the chat",
+      "room": "{language} room",
+      "resources": "See resources",
+      "resourcesDesc": "Books, videos and more",
+      "start": "We can start with…",
+      "books": "Suggested books",
+      "tips": "Tips to learn {language}"
     }
   },
   "Resources": {
     "title": "Resources",
     "subtitle": "Choose a category to explore",
-    "textbooks": "Textbooks & Manuals",
+    "textbooks": "Textbooks and manuals",
     "textbooksDesc": "Find structured grammar and readings.",
-    "textbooksCount": "12 books",
-    "videos": "Video Lessons",
+    "videos": "Video lessons",
     "videosDesc": "Learn with visual explanations and native audio.",
-    "videosCount": "48 videos",
     "articles": "Articles",
     "articlesDesc": "Read about culture and study methods.",
-    "articlesCount": "34 articles",
-    "links": "Useful Links",
+    "links": "Useful links",
     "linksDesc": "Discover recommended websites and tools for learning languages.",
-    "linksCount": "75 links",
-    "exploreButton": "Explore"
-  },
-  "ArticlesPage": {
-    "title": "Articles",
-    "back": "Resources",
-    "readTime": "{minutes} min",
-    "articles": {
-      "article1": {
-        "title": "How to learn a language in 6 months",
-        "author": "María López",
-        "date": "Jan 2025",
-        "tag": "Strategies"
-      },
-      "article2": {
-        "title": "The Science of Language Acquisition",
-        "author": "James Smith",
-        "date": "Feb 2025",
-        "tag": "Research"
-      },
-      "article3": {
-        "title": "10 tricks to remember vocabulary",
-        "author": "Carlos Ruiz",
-        "date": "Mar 2025",
-        "tag": "Vocabulary"
-      },
-      "article4": {
-        "title": "Why language exchange works",
-        "author": "Ana Silva",
-        "date": "Mar 2025",
-        "tag": "Exchange"
-      },
-      "article5": {
-        "title": "Common Mistakes Spanish Speakers Make in English",
-        "author": "Emily Johnson",
-        "date": "Apr 2025",
-        "tag": "English"
-      },
-      "article6": {
-        "title": "Total immersion: pros and cons",
-        "author": "Diego Martín",
-        "date": "Apr 2025",
-        "tag": "Methods"
-      }
-    }
+    "count": "{count} picks",
+    "newTab": "Opens in a new tab"
   },
   "MembershipPage": {
     "title": "Membership Plans",
@@ -988,23 +1009,20 @@
     "basicPlan": "Basic Plan",
     "proPlan": "Pro Plan",
     "premiumPlan": "Premium Plan",
-    "basicFeature1": "Integrated native video chat",
-    "basicFeature2": "Global text chat",
-    "basicFeature3": "Advanced room search",
-    "basicFeature4": "Community forums access",
-    "basicFeature5": "- No AI support",
-    "proFeature1": "All Basic Plan features",
-    "proFeature2": "Real-time AI corrections",
-    "proFeature3": "Post-session vocabulary builder",
-    "proFeature4": "Unlimited inline translator",
-    "premiumFeature1": "All Pro Plan features",
-    "premiumFeature2": "Weekly 1:1 coaching with native tutors",
-    "premiumFeature3": "Early access to exclusive events",
-    "premiumFeature4": "Official Daisu certifications",
-    "premiumFeature5": "24/7 priority support"
+    "basicFeature1": "Chat rooms, voice notes and voice calls",
+    "basicFeature2": "Unlimited direct messages and events",
+    "basicFeature3": "Corrections from the community",
+    "basicFeature4": "Vocabulary and daily quiz",
+    "basicFeature5": "20 message translations a day",
+    "choosePlan": "Choose Plan",
+    "loadError": "Could not load plans. Showing defaults.",
+    "proFeature1": "Everything in the Basic plan",
+    "proFeature2": "100 message translations a day",
+    "premiumFeature1": "Everything in the Pro plan",
+    "premiumFeature2": "Unlimited message translations"
   },
   "AboutPage": {
-    "title": "About Us",
+    "title": "About us",
     "subtitle": "Daisu is a language exchange platform that connects people from all over the world to learn languages through real conversations.",
     "missionTitle": "Our Mission",
     "missionDesc": "Democratize access to language learning, making it easy and free for everyone to connect with native speakers, breaking down language barriers.",
@@ -1031,8 +1049,7 @@
     "title": "Contact",
     "subtitle": "Have any questions? We're here to help.",
     "email": {
-      "title": "Email",
-      "value": "hello@daisu.app"
+      "title": "Email"
     },
     "chat": {
       "title": "Chat",
@@ -1045,66 +1062,44 @@
     "form": {
       "nameLabel": "Name",
       "namePlaceholder": "Your name",
-      "emailLabel": "Email",
-      "emailPlaceholder": "you@email.com",
       "messageLabel": "Message",
       "messagePlaceholder": "How can we help you?",
-      "sending": "Sending...",
-      "submit": "Send message"
+      "submit": "Prepare email"
     },
     "success": {
-      "title": "Message sent!",
-      "subtitle": "We will get back to you shortly."
+      "title": "Your message is ready",
+      "subtitle": "We opened it in your email app: just press send. If it did not open, write to us at"
     }
   },
   "CheckoutPage": {
-    "doneTitle": "Payment processed!",
-    "doneMessage": "Welcome to Daisu {planColor}. Your account has been activated.",
-    "homeButton": "Go to home",
     "backToPlans": "Back to plans",
     "orderSummary": "Order summary",
     "subscription": "Monthly subscription",
-    "securityBadge": "100% secure payment · Cancel anytime · No commitments",
-    "paymentInfo": "Payment information",
-    "fields": {
-      "emailLabel": "Email",
-      "emailPlaceholder": "you@email.com",
-      "nameLabel": "Name on card",
-      "namePlaceholder": "John Doe",
-      "cardNumberLabel": "Card number",
-      "expiryLabel": "Expiry",
-      "cvvLabel": "CVV"
-    },
-    "processing": "Processing...",
-    "subscribeButton": "Subscribe · {price}{period}",
-    "demoWarning": "* This is a demo. No real payments will be processed.",
     "plans": {
       "pro": {
         "name": "Pro",
         "period": "/mo",
         "features": {
-          "f0": "Unlimited chat",
-          "f1": "Access to all materials",
-          "f2": "Priority support",
-          "f3": "No ads"
+          "f0": "Everything in the Basic plan",
+          "f1": "100 message translations a day"
         }
       },
       "premium": {
         "name": "Premium",
         "period": "/mo",
         "features": {
-          "f0": "Everything in Pro",
-          "f1": "1:1 Classes",
-          "f2": "Certificates",
-          "f3": "AI Tutor",
-          "f4": "Exclusive beta access"
+          "f0": "Everything in the Pro plan",
+          "f1": "Unlimited message translations"
         }
       }
-    }
+    },
+    "subscribeError": "Subscription failed. Please try again.",
+    "unavailableTitle": "Payments are not available yet",
+    "unavailableMessage": "We do not accept payments yet, so this plan cannot be purchased. You have not been charged."
   },
   "TermsPage": {
     "title": "Terms of Service",
-    "updated": "Last updated: February 2026",
+    "updated": "Last updated: December 2026",
     "sections": {
       "s0": {
         "title": "1. Acceptance of terms",
@@ -1116,7 +1111,7 @@
       },
       "s2": {
         "title": "3. Registration and accounts",
-        "content": "To access certain features, you must create an account. You are responsible for maintaining the confidentiality of your password and all activities that occur under your account."
+        "content": "You must be at least 16 years old to use Daisu and give your real date of birth. To access certain features, you must create an account. You are responsible for keeping your password confidential and for all activities that happen under your account. An adult cannot start a private conversation with someone who is 16 or 17: they have to wait until that person writes first."
       },
       "s3": {
         "title": "4. User conduct",
@@ -1144,9 +1139,7 @@
     "notFound": {
       "title": "Page not found",
       "description": "The page you're looking for doesn't exist or has been moved.",
-      "home": "Go home",
-      "back": "Go back",
-      "search": "Search"
+      "home": "Go home"
     },
     "error": {
       "title": "Something went wrong",
@@ -1157,45 +1150,48 @@
   },
   "PrivacyPage": {
     "title": "Privacy Policy",
-    "updated": "Last updated: February 2026",
+    "updated": "Last updated: December 2026",
     "sections": {
       "s0": {
         "title": "1. Information we collect",
-        "content": "We collect information you provide directly, such as when you create an account (name, email, password), complete your profile (native language, learning languages, biography), or communicate with us."
+        "content": "We collect information you provide directly, such as when you create an account (name, email, password), complete your profile (native language, learning languages, biography), or communicate with us. We also ask for your date of birth to check that you are at least 16 and to protect people who are 16 or 17: we show it to nobody, and it is deleted with your account. We also keep the messages, photos and voice notes you send until you delete them or your account. We remove the hidden data of photos, such as the location. Voice calls go through our server but are not recorded."
       },
       "s1": {
         "title": "2. How we use your information",
         "content": "We use the information collected to: provide, maintain and improve our services; customize your experience; communicate with you about your account and updates; and assist in keeping the platform safe."
       },
       "s2": {
-        "title": "3. Sharing your information",
-        "content": "We do not sell, trade, or transfer to third parties your personally identifiable information. This does not include trusted third parties who assist us in operating our platform, provided they agree to keep this information confidential."
+        "title": "3. Reports and private conversations",
+        "content": "The administration panel does not allow reading your private conversations. It only shows what somebody reports: the message, photo or voice note and, if the person reporting agrees, up to 5 messages before and 5 after it. In rooms, their moderators see it too. When something is reported we keep a copy, even if the original is edited or deleted. The copy is deleted 90 days after the report is closed, or earlier if the account of whoever wrote it or reported it is deleted."
       },
       "s3": {
-        "title": "4. Security",
-        "content": "We implement security measures to maintain the safety of your personal information. However, no method of transmission over the Internet is 100% secure, so we cannot guarantee absolute security."
+        "title": "4. Sharing your information",
+        "content": "We do not sell, trade, or transfer to third parties your personally identifiable information. This does not include trusted third parties who assist us in operating our platform, provided they agree to keep this information confidential."
       },
       "s4": {
-        "title": "5. Cookies",
-        "content": "We use cookies to enhance your experience. You can choose to have your computer warn you each time a cookie is being sent, or to turn off cookies, but this may affect some site functionality."
+        "title": "5. Security",
+        "content": "We implement security measures to maintain the safety of your personal information. However, no method of transmission over the Internet is 100% secure, so we cannot guarantee absolute security."
       },
       "s5": {
-        "title": "6. Your rights",
-        "content": "You have the right to access, correct or delete your personal information. You can update your data from the profile page or contact us directly."
+        "title": "6. Cookies",
+        "content": "We use cookies to enhance your experience. You can choose to have your computer warn you each time a cookie is being sent, or to turn off cookies, but this may affect some site functionality."
       },
       "s6": {
-        "title": "7. Changes to this policy",
+        "title": "7. Your rights",
+        "content": "You have the right to access, correct or delete your personal information. You can update your data from the profile page or contact us directly."
+      },
+      "s7": {
+        "title": "8. Changes to this policy",
         "content": "We may update this privacy policy periodically. We will notify you of any significant changes by posting the new privacy policy on this page."
       }
     }
   },
   "QuizPage": {
-    "title": "Daily Quiz",
+    "title": "Daily quiz",
     "subtitle": "Practice every day and level up",
-    "loading": "Loading quiz...",
     "errorLoad": "Could not load the quiz. Please try again.",
     "noQuiz": "No quiz available for today. Check back later.",
-    "errorSubmit": "Error submitting answers. Please try again.",
+    "errorSubmit": "Your answers could not be sent. They are still here: try again.",
     "retry": "Retry",
     "tab": {
       "quiz": "Today's Quiz",
@@ -1205,7 +1201,7 @@
     "next": "Next",
     "finish": "Finish",
     "submitting": "Submitting...",
-    "alreadyAttempted": "You already completed today's quiz. Come back tomorrow.",
+    "alreadyAttempted": "There is a new quiz tomorrow.",
     "questionType": {
       "translate": "Translation",
       "fill_blank": "Fill in",
@@ -1218,7 +1214,9 @@
       "tryAgain": "Keep practicing",
       "corrections": "Answer review",
       "yourAnswer": "Your answer",
-      "correctAnswer": "Correct answer"
+      "correctAnswer": "Correct answer",
+      "right": "Correct",
+      "wrong": "Incorrect"
     },
     "history": {
       "empty": "Could not load history",
@@ -1228,6 +1226,588 @@
       "best": "Best",
       "total": "Completed",
       "correct": "correct"
+    },
+    "previous": "Previous"
+  },
+  "LoginPage": {
+    "subtitle": "Connect with the world",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "noAccount": "Don't have an account?",
+    "register": "Sign Up",
+    "errorInvalid": "The email or the password is wrong.",
+    "errorGeneric": "An error occurred while signing in",
+    "forgotPassword": "Forgot your password?",
+    "tagline": "Your next conversation starts here",
+    "errorTooMany": "Too many attempts. Wait a minute.",
+    "email": "Email",
+    "password": "Password",
+    "errorBanned": "This account is suspended. If you think it is a mistake, write to us."
+  },
+  "RegisterPage": {
+    "subtitle": "Create your account and start learning",
+    "submit": "Create account",
+    "submitting": "Creating...",
+    "hasAccount": "Already have an account?",
+    "login": "Sign in",
+    "errorExists": "There is already an account with this email.",
+    "errorGeneric": "Error creating account",
+    "errorNetwork": "An error occurred. Please try again.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "birthDate": "Date of birth",
+    "birthDateHint": "Daisu is for people aged 16 and over. Nobody will see your date.",
+    "errorAge": "You must be at least 16 to use Daisu.",
+    "errorTooMany": "Too many attempts. Wait a minute.",
+    "legal": "By creating an account you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>."
+  },
+  "LeaderboardPage": {
+    "title": "Leaderboard",
+    "subtitle": "The 20 people with the most XP. Earn it by writing, correcting and taking the quiz.",
+    "rank": "Rank",
+    "user": "Name",
+    "level": "Level",
+    "xp": "XP",
+    "you": "You",
+    "error": "Could not load leaderboard",
+    "empty": "No data available",
+    "xpValue": "{xp} XP",
+    "retry": "Try again"
+  },
+  "Notifications": {
+    "bell": "Notifications",
+    "title": "Notifications",
+    "empty": "You have no new notifications",
+    "loading": "Loading...",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "delete": "Delete",
+    "text": {
+      "mention": "{name} mentioned you: {text}",
+      "follow": "{name} started following you",
+      "dm_invite": "{name} sent you a message",
+      "room_invite": "{name} invited you to the room {room}",
+      "achievement": "New achievement: {achievement}",
+      "event_reminder": "{name} signed up for {event}",
+      "event_soon": "“{event}” starts at {time}",
+      "report": "{admin, select, true {There is a new report to review} other {There is a new report in a room you moderate}}"
+    },
+    "bellUnread": "Notifications, {count} unread"
+  },
+  "MessagesPage": {
+    "title": "Messages",
+    "searchPlaceholder": "Search conversations",
+    "noConversations": "You have no conversations yet.",
+    "selectConversation": "Select a conversation",
+    "selectConversationHint": "Choose a chat from the list to get started",
+    "inputPlaceholder": "Write a message",
+    "loadMore": "Load more",
+    "edited": "edited",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editingMessage": "Editing",
+    "typing": "{name} is typing…",
+    "readReceipt": "Read",
+    "sent": "Sent",
+    "error": "That did not work. Try again.",
+    "deleteConfirm": "The message will disappear for both of you.",
+    "back": "Back",
+    "cancel": "Cancel",
+    "send": "Send",
+    "report": "Report",
+    "viewProfile": "View profile",
+    "findPeople": "Find someone to talk to",
+    "loadError": "Your conversations could not be loaded.",
+    "retry": "Try again",
+    "cannotWrite": "You cannot write to this person right now."
+  },
+  "VocabularyPage": {
+    "title": "Vocabulary",
+    "subtitle": "Save words and review them with cards.",
+    "addButton": "Add word",
+    "reviewButton": "Review",
+    "deleteWord": "Delete word",
+    "wordCount": "{count, plural, one {# word} other {# words}}",
+    "mastery": {
+      "0": "New",
+      "1": "Seen",
+      "2": "Practiced",
+      "3": "Mastered"
+    },
+    "filters": {
+      "search": "Search for a word",
+      "allLangs": "All languages",
+      "allLevels": "All",
+      "refresh": "Refresh",
+      "mastery": "How well you know it"
+    },
+    "empty": {
+      "title": "You have not saved any words yet",
+      "subtitle": "Add the first one, or save them from the chat."
+    },
+    "addWord": {
+      "title": "Add word",
+      "language": "Language",
+      "word": "Word",
+      "wordPlaceholder": "e.g. serendipity",
+      "translation": "Translation",
+      "translationPlaceholder": "e.g. happy accident",
+      "context": "Context sentence",
+      "contextPlaceholder": "e.g. It was pure serendipity that we met.",
+      "notes": "Notes",
+      "notesPlaceholder": "Additional notes...",
+      "cancel": "Cancel",
+      "submit": "Save"
+    },
+    "flashcard": {
+      "tapToReveal": "Show the translation",
+      "translation": "Translation",
+      "correct": "I knew it",
+      "incorrect": "I did not know",
+      "tapCardFirst": "Flip the card first to answer",
+      "doneTitle": "Review complete!",
+      "doneResult": "{correct} out of {total} correct",
+      "close": "Close",
+      "progress": "Card {current} of {total}"
+    },
+    "error": "That did not work. Try again.",
+    "added": "Word saved",
+    "deleteTitle": "Delete “{word}”",
+    "loadError": "Could not load this. Please try again.",
+    "retry": "Try again",
+    "noMatches": "No words match those filters.",
+    "review": {
+      "title": "{count, plural, one {You have # word to review} other {You have # words to review}}",
+      "text": "It only takes a few minutes and helps you remember them."
     }
+  },
+  "EventsPage": {
+    "title": "Events",
+    "subtitle": "Live talks, workshops and meetups to practise with real people",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "my": "My events",
+      "create": "Create event"
+    },
+    "searchPlaceholder": "Search events...",
+    "filters": {
+      "allLangs": "All languages",
+      "allTypes": "All types"
+    },
+    "types": {
+      "session": "Session",
+      "workshop": "Workshop",
+      "challenge": "Challenge",
+      "meetup": "Meetup",
+      "ama": "Ask me anything"
+    },
+    "registered": "You are in",
+    "hosting": "You host",
+    "full": "Full",
+    "register": "Join",
+    "unregister": "I am not going",
+    "viewDetails": "View details",
+    "cancel": "Cancel event",
+    "deleteConfirm": "The event will be cancelled for everyone who joined.",
+    "empty": "There are no upcoming events yet. Will you host the first one?",
+    "emptyMy": "You have not joined any event yet.",
+    "detail": {
+      "starts": "Starts",
+      "ends": "Ends",
+      "host": "Host",
+      "attendees": "People",
+      "attendeeList": "Who is going"
+    },
+    "create": {
+      "title": "Create an event",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Spanish conversation session",
+      "descLabel": "Description",
+      "descPlaceholder": "Describe what participants can expect...",
+      "typeLabel": "Type",
+      "langLabel": "Language",
+      "levelLabel": "Level",
+      "maxAttendeesLabel": "Maximum number of people",
+      "maxAttendeesPlaceholder": "No limit",
+      "startsLabel": "Starts",
+      "endsLabel": "Ends",
+      "submit": "Create event",
+      "creating": "Creating...",
+      "errorGeneric": "The event could not be created. Try again.",
+      "errorDates": "The end has to be after the start.",
+      "weeklyLabel": "Repeat every week at the same time",
+      "roomLabel": "Room where it takes place",
+      "noRoom": "None",
+      "roomHint": "The script is shown inside the room during the talk.",
+      "errorPast": "Choose a date in the future.",
+      "scriptTitle": "Ice-breaker script (optional)",
+      "scriptHint": "A topic and a few questions help everyone find something to say.",
+      "topicLabel": "Topic",
+      "topicPlaceholder": "e.g. Trips that changed us",
+      "questionLabel": "Question {n}",
+      "switchLabel": "Remind everyone halfway to switch languages"
+    },
+    "error": "That did not work. Try again.",
+    "close": "Close",
+    "weekly": "Every week",
+    "enterRoom": "Enter the room",
+    "joined": "Done, we will remind you before it starts.",
+    "left": "You are no longer in the event.",
+    "created": "Event created",
+    "cancelled": "Event cancelled",
+    "cancelWeekly": "This event repeats every week: this one and all the next ones will be cancelled.",
+    "people": "{count, plural, =0 {Nobody yet} one {# person} other {# people}}",
+    "loading": "Loading events",
+    "loadError": "The events could not be loaded.",
+    "retry": "Try again",
+    "emptySearch": "No event matches your search.",
+    "script": {
+      "title": "What we will talk about",
+      "switch": "We switch languages halfway"
+    }
+  },
+  "ForgotPasswordPage": {
+    "subtitle": "Forgot your password?",
+    "description": "Enter your email address and we will send you a link to reset it.",
+    "submit": "Send reset link",
+    "submitting": "Sending...",
+    "successTitle": "Email sent",
+    "successDesc": "If there is an account with that email, you will get a link to change the password. Check your spam folder too.",
+    "backToLogin": "Back to sign in",
+    "errorGeneric": "An error occurred. Please try again.",
+    "email": "Email",
+    "errorTooMany": "Too many attempts. Wait a minute."
+  },
+  "ResetPasswordPage": {
+    "subtitle": "Reset your password",
+    "newPasswordPlaceholder": "New password",
+    "confirmPasswordPlaceholder": "Confirm password",
+    "submit": "Reset password",
+    "submitting": "Resetting...",
+    "errorMismatch": "Passwords do not match",
+    "errorToken": "The link is invalid or has expired",
+    "errorGeneric": "An error occurred. Please try again.",
+    "successTitle": "Password reset",
+    "successDesc": "Your password has been updated successfully.",
+    "goToLogin": "Sign in",
+    "backToLogin": "Back to sign in",
+    "passwordHint": "At least 8 characters.",
+    "expiredHelp": "Links work only once and for a short time. Ask for another one to continue.",
+    "askAgain": "Ask for another link"
+  },
+  "Search": {
+    "placeholder": "Search users, rooms, messages…",
+    "searching": "Searching…",
+    "noResults": "No results for “{query}”",
+    "users": "People",
+    "rooms": "Rooms",
+    "messages": "Messages",
+    "all": "Everything",
+    "filterLanguage": "Language",
+    "filterCountry": "Country",
+    "filterLevel": "Level",
+    "filterAny": "Any",
+    "prev": "Previous",
+    "next": "Next",
+    "advancedFilters": "Filters",
+    "clearFilters": "Clear filters",
+    "typeToSearch": "People, rooms or messages",
+    "goToProfile": "Go to profile",
+    "goToRoom": "Go to room",
+    "goToMessage": "Go to message",
+    "nativeLanguage": "Native language",
+    "learningLanguage": "Learning language",
+    "level": "Level",
+    "country": "Country",
+    "error": "The search failed. Try again.",
+    "speaks": "Speaks",
+    "learns": "Learning",
+    "peopleTitle": "People to practice with",
+    "peopleHint": "First, those who speak what you are learning and are learning what you speak.",
+    "peopleHintProfile": "<link>Add to your profile what you speak and what you are learning</link> to see your best matches first.",
+    "writeMore": "Write at least 2 letters to search.",
+    "nobody": "Nobody matches those filters yet. Try fewer filters.",
+    "title": "Search",
+    "retry": "Try again",
+    "show": "Show",
+    "found": "{count, plural, one {# result} other {# results}}",
+    "members": "{count, plural, one {# person} other {# people}}",
+    "pages": "Result pages",
+    "pageOf": "Page {page} of {total}"
+  },
+  "SystemAnnouncement": {
+    "dismiss": "Dismiss"
+  },
+  "OnlineIndicator": {
+    "online": "Online",
+    "offline": "Offline",
+    "lastSeen": "Last seen {time}"
+  },
+  "Meta": {
+    "home": {
+      "title": "Daisu: practise languages by talking",
+      "description": "Chat in Spanish, English and Portuguese with real people, get corrections and learn every day."
+    },
+    "languages": {
+      "title": "Languages",
+      "description": "Choose Spanish, English or Portuguese and start practising with native speakers."
+    },
+    "es": {
+      "title": "Learn Spanish",
+      "description": "Chat rooms, books and tips to learn Spanish by talking."
+    },
+    "en": {
+      "title": "Learn English",
+      "description": "Chat rooms, books and tips to learn English by talking."
+    },
+    "pt": {
+      "title": "Learn Portuguese",
+      "description": "Chat rooms, books and tips to learn Portuguese by talking."
+    },
+    "resources": {
+      "title": "Language learning resources",
+      "description": "Recommended books, videos, articles and links for Spanish, English and Portuguese."
+    },
+    "textbooks": {
+      "title": "Textbooks",
+      "description": "Recommended books to study Spanish, English and Portuguese."
+    },
+    "videos": {
+      "title": "Video lessons",
+      "description": "Recommended videos to learn Spanish, English and Portuguese."
+    },
+    "articles": {
+      "title": "Articles",
+      "description": "Recommended reading about languages, culture and study methods."
+    },
+    "links": {
+      "title": "Useful links",
+      "description": "Recommended sites and tools to learn languages."
+    },
+    "news": {
+      "title": "News and tips",
+      "description": "Language tips and news from Daisu."
+    },
+    "membership": {
+      "title": "Plans",
+      "description": "Compare the Daisu plans and choose yours."
+    },
+    "about": {
+      "title": "About Daisu",
+      "description": "What Daisu is and why we believe languages are learned by talking."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Write to us: we read every message."
+    },
+    "acknowledgments": {
+      "title": "Acknowledgments",
+      "description": "The people behind Daisu."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "description": "What data Daisu keeps and how it protects it."
+    },
+    "terms": {
+      "title": "Terms",
+      "description": "The terms of use of Daisu."
+    },
+    "checkout": {
+      "title": "Subscription"
+    },
+    "login": {
+      "title": "Sign in"
+    },
+    "register": {
+      "title": "Create account"
+    },
+    "forgotPassword": {
+      "title": "Recover password"
+    },
+    "resetPassword": {
+      "title": "New password"
+    },
+    "chat": {
+      "title": "Chat"
+    },
+    "messages": {
+      "title": "Messages"
+    },
+    "dashboard": {
+      "title": "Dashboard"
+    },
+    "events": {
+      "title": "Events"
+    },
+    "leaderboard": {
+      "title": "Leaderboard"
+    },
+    "profile": {
+      "title": "Profile"
+    },
+    "quiz": {
+      "title": "Daily quiz"
+    },
+    "search": {
+      "title": "Search"
+    },
+    "vocabulary": {
+      "title": "Vocabulary"
+    }
+  },
+  "Achievements": {
+    "first_message": {
+      "name": "First Words",
+      "description": "Send your first message"
+    },
+    "chatterbox_100": {
+      "name": "Chatterbox",
+      "description": "Send 100 messages"
+    },
+    "chatterbox_500": {
+      "name": "Conversation Master",
+      "description": "Send 500 messages"
+    },
+    "chatterbox_1000": {
+      "name": "Legendary Speaker",
+      "description": "Send 1000 messages"
+    },
+    "streak_3": {
+      "name": "Getting Started",
+      "description": "3-day streak"
+    },
+    "streak_7": {
+      "name": "Week Warrior",
+      "description": "7-day streak"
+    },
+    "streak_30": {
+      "name": "Dedicated Learner",
+      "description": "30-day streak"
+    },
+    "streak_100": {
+      "name": "Unstoppable",
+      "description": "100-day streak"
+    },
+    "vocab_50": {
+      "name": "Word Collector",
+      "description": "Save 50 vocabulary words"
+    },
+    "vocab_200": {
+      "name": "Walking Dictionary",
+      "description": "Save 200 vocabulary words"
+    },
+    "correction_10": {
+      "name": "Quick Learner",
+      "description": "Receive 10 corrections"
+    },
+    "correction_50": {
+      "name": "Growth Mindset",
+      "description": "Receive 50 corrections"
+    },
+    "polyglot_2": {
+      "name": "Bilingual",
+      "description": "Learn 2 languages"
+    },
+    "first_follow": {
+      "name": "Social Butterfly",
+      "description": "Follow your first user"
+    },
+    "popular_10": {
+      "name": "Rising Star",
+      "description": "Get 10 followers"
+    },
+    "tandem_first": {
+      "name": "Tandem Debut",
+      "description": "Open your first private chat"
+    },
+    "tandem_10": {
+      "name": "Tandem Pro",
+      "description": "Open 10 private chats"
+    },
+    "event_first": {
+      "name": "Community Member",
+      "description": "Take part in your first event"
+    }
+  },
+  "Voice": {
+    "title": "Room voice call",
+    "empty": "Nobody is in the call",
+    "join": "Join with voice",
+    "leave": "Hang up",
+    "connecting": "Connecting…",
+    "mute": "Mute me",
+    "unmute": "Unmute",
+    "muted": "Microphone off",
+    "silencedByMod": "Silenced by a moderator",
+    "silence": "Silence for everyone",
+    "allow": "Let them speak",
+    "profile": "View profile",
+    "ended": "The call ended.",
+    "joinError": "Could not join the call.",
+    "record": "Record a voice note",
+    "recording": "Recording…",
+    "discard": "Discard recording",
+    "send": "Send voice note",
+    "sendError": "Could not send the voice note.",
+    "play": "Play voice note of {seconds} seconds",
+    "pause": "Pause",
+    "playError": "Could not play the audio.",
+    "micDenied": "The browser is not allowed to use the microphone. Turn it on in the site settings.",
+    "micMissing": "No microphone was found.",
+    "micError": "Could not use the microphone.",
+    "listen": "Listen",
+    "talk": "Talk",
+    "speakers": "People talking",
+    "listeners": "Listeners ({count})",
+    "unblock": "Turn on sound",
+    "full": "The call is full. Try again later.",
+    "noPlace": "There are no places left to talk. You can keep listening."
+  },
+  "Photo": {
+    "alt": "Photo sent in the conversation",
+    "open": "See the full photo",
+    "send": "Send a photo",
+    "sendError": "The photo could not be sent. Use a JPG, PNG or WebP image.",
+    "tooMany": "You sent many files in a row. Wait a moment."
+  },
+  "Languages": {
+    "es": "Spanish",
+    "en": "English",
+    "pt": "Portuguese",
+    "speaks": "Speaks {language}",
+    "learns": "Learning {language}"
+  },
+  "Talk": {
+    "title": "Talk script",
+    "startsAt": "Starts at {time}",
+    "until": "Until {time}",
+    "switchAt": "We switch languages at {time}",
+    "switchNow": "Halfway through: time to switch languages!",
+    "host": "Hosted by {name}",
+    "cancel": "Cancel the talk",
+    "cancelConfirm": "“{title}” will be cancelled for everyone. If it repeats every week, the next ones are cancelled too.",
+    "cancelled": "Talk cancelled",
+    "error": "That did not work. Try again."
+  },
+  "Age": {
+    "title": "When were you born?",
+    "text": "Daisu is for people aged 16 and over. We need your date of birth to check.",
+    "label": "Date of birth",
+    "hint": "Nobody will see it, on your profile or anywhere else.",
+    "save": "Continue",
+    "confirmTitle": "Is this right?",
+    "confirm": "You were born on {date} (day/month/year). You will not be able to change it later.",
+    "underTitle": "You cannot use Daisu yet",
+    "underText": "Daisu is for people aged 16 and over. Your account will open by itself when you turn 16. If the date is wrong, write to us.",
+    "signOut": "Sign out",
+    "export": "Download my data",
+    "delete": "Delete my account",
+    "deleteConfirm": "Your profile and everything you wrote will be deleted. This cannot be undone.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "error": "That did not work. Try again."
   }
 }

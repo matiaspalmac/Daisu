@@ -1,46 +1,23 @@
-'use client'
-
-import { Link } from '@/i18n/routing'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { Home, ArrowLeft, Search } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { HouseIcon } from '@phosphor-icons/react/ssr'
+import { Link } from '@/i18n/routing'
 
 export default function NotFound() {
   const t = useTranslations('ErrorPages')
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[var(--bg)]">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center max-w-md"
-      >
-        <div className="text-8xl font-black mb-2 text-[var(--primary)]">404</div>
+    <div className="min-h-[80vh] flex items-center justify-center px-4 bg-[var(--bg)]">
+      <div className="rise text-center max-w-md">
+        <Image src="/brand/omg.webp" alt="" width={200} height={198} className="mx-auto mb-2 -rotate-6" />
+        <div aria-hidden="true" className="sticker-text text-8xl font-extrabold mb-4" style={{ fontFamily: 'var(--font-display)' }}>404</div>
         <h1 className="text-2xl font-bold mb-2 text-[var(--text)]">{t('notFound.title')}</h1>
         <p className="text-sm mb-8 text-[var(--text3)]">{t('notFound.description')}</p>
-
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/">
-            <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-[var(--primary)]">
-              <Home size={16} />
-              {t('notFound.home')}
-            </button>
-          </Link>
-          <button
-            onClick={() => window.history.back()}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm border bg-[var(--surface)] text-[var(--text)] border-[var(--border)]"
-          >
-            <ArrowLeft size={16} />
-            {t('notFound.back')}
-          </button>
-          <Link href="/search">
-            <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm border bg-[var(--surface)] text-[var(--text)] border-[var(--border)]">
-              <Search size={16} />
-              {t('notFound.search')}
-            </button>
-          </Link>
-        </div>
-      </motion.div>
+        <Link href="/" className="btn btn-primary">
+          <HouseIcon size={16} />
+          {t('notFound.home')}
+        </Link>
+      </div>
     </div>
   )
 }

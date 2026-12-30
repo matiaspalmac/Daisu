@@ -1,7 +1,34 @@
 export interface PresenceData {
   isOnline: boolean
   lastSeenAt: string | null
-  currentRoomId?: string | null
+  currentRoomId?: number | null
+}
+
+/** The signed-in person, as GET /api/session returns it. */
+export interface SessionUser {
+  id: number
+  name: string
+  email: string
+  image: string
+  cover_image: string
+  isAdmin: boolean
+  bio: string
+  nativelang: string
+  learninglang: string
+  targetLang: string
+  level: string
+  country: string
+  interests: string[]
+  tandem_goal: string
+  bubble_color: string
+  is_public: boolean
+  hide_old_messages: boolean
+  /** Only people they write to first can write to them. Absent when it is off */
+  write_first?: boolean
+  membership_tier: string
+  /** Whether the date of birth is known and enough. The date itself never leaves the server. */
+  age: 'ok' | 'missing' | 'under'
+  created_at: string
 }
 
 export interface SearchUser {
@@ -10,6 +37,7 @@ export interface SearchUser {
   image?: string
   nativelang?: string
   learninglang?: string
+  target_lang?: string
   country?: string
   level?: string
 }

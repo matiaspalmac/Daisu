@@ -1,34 +1,33 @@
-import { getSession } from 'next-auth/react'
+export const SIGNED_OUT = 'daisu:signed-out'
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '')
-
-interface ApiFetchOptions extends Omit<RequestInit, 'headers'> {
-  headers?: Record<string, string>
-  token?: string
+/** fetch to the API, which lives on this same origin: the browser adds the session cookie by itself. */
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const res = await fetch(path, {
+    ...init,
+    headers: typeof init.body === 'string' ? { 'Content-Type': 'application/json' } : undefined,
+  })
+  if (res.status === 401) window.dispatchEvent(new Event(SIGNED_OUT))
+  return res
 }
 
-/**
- * Authenticated fetch wrapper.
- * Adds Authorization: Bearer <token> automatically from session.
- */
-export async function apiFetch(path: string, options: ApiFetchOptions = {}): Promise<Response> {
-  let token = options.token
-  if (!token) {
-    const session = await getSession()
-    token = (session?.user as Record<string, unknown>)?.accessToken as string || ''
-  }
+/** Makes a picture small enough to send, and turns it the way it was taken: phones keep that apart from the picture. */
+export async function shrinkImage(file: File, limit = 1600): Promise<Blob> {
+  const image = await createImageBitmap(file)
+  const scale = Math.min(1, limit / Math.max(image.width, image.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(image.width * scale))
+  canvas.height = Math.max(1, Math.round(image.height * scale))
+  const context = canvas.getContext('2d')!
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  image.close()
+  return new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('image'))), 'image/jpeg', 0.9))
+}
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...options.headers,
-  }
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`
-  }
-
-  const url = path.startsWith('http') ? path : `${API_URL}${path}`
-  const res = await fetch(url, { ...options, headers })
-
-  return res
+/** Uploads a picture and returns its address. */
+export async function uploadImage(file: File, kind: 'avatar' | 'cover'): Promise<string> {
+  const res = await apiFetch(`/api/uploads?kind=${kind}`, { method: 'POST', body: await shrinkImage(file) })
+  if (!res.ok) throw new Error(`upload: ${res.status}`)
+  return (await res.json()).url
 }

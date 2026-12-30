@@ -1,0 +1,7 @@
+[lint]
+ignorePatterns = ["next-env.d.ts"]
+
+[fmt]
+singleQuote = true
+printWidth = 120
+endOfLine = "auto"

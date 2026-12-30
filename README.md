@@ -1,119 +1,36 @@
-# Daisu - Frontend
+# Daisu: web
 
-Plataforma de intercambio de idiomas. Aplicacion web construida con Next.js 16, React 19 y TypeScript.
+Intercambio de idiomas: salas de chat y de voz, mensajes directos, correcciones, vocabulario, quiz y eventos.
+Next.js 16, React 19, Tailwind 4, next-intl y Bun. Los datos vienen de `daisu-backend`, el servicio en Go.
 
-## Stack Tecnologico
+## Empezar
 
-- **Framework**: Next.js 16 (App Router)
-- **UI**: React 19, Tailwind CSS 4
-- **Componentes**: Radix UI, cva, Framer Motion
-- **Iconos**: Lucide React
-- **Autenticacion**: NextAuth.js
-- **Internacionalizacion**: next-intl
-- **Tiempo real**: Socket.IO Client
-- **Lenguaje**: TypeScript
-
-## Arquitectura
-
-El proyecto sigue una arquitectura modular basada en features:
-
-```
-src/
-├── app/                    # App Router de Next.js
-│   ├── [locale]/           # Rutas con soporte i18n
-│   ├── api/                # API routes internos
-│   └── public/             # Rutas publicas
-├── features/               # Modulos por funcionalidad
-│   ├── auth/               # Login, registro
-│   ├── chat/               # Salas de chat en tiempo real
-│   ├── dms/                # Mensajes directos
-│   ├── profile/            # Perfil de usuario
-│   ├── vocabulary/         # Flashcards y repaso espaciado
-│   ├── quiz/               # Quizzes diarios
-│   ├── gamification/       # Logros, XP, rachas
-│   ├── events/             # Eventos comunitarios
-│   ├── resources/          # Materiales de aprendizaje
-│   ├── news/               # Articulos y novedades
-│   ├── membership/         # Planes de suscripcion
-│   ├── notifications/      # Notificaciones
-│   ├── search/             # Busqueda global
-│   ├── admin/              # Panel de administracion
-│   ├── home/               # Pagina principal
-│   ├── about/              # Pagina de informacion
-│   └── languages/          # Selector de idiomas
-├── components/             # Componentes compartidos
-│   ├── ui/                 # Componentes base (botones, inputs, etc.)
-│   ├── layout/             # Layout general (sidebar, containers)
-│   ├── chat/               # Componentes de chat reutilizables
-│   ├── header.tsx          # Header principal
-│   ├── footer.tsx          # Footer
-│   └── app-shell.tsx       # Shell de la aplicacion
-├── lib/                    # Utilidades y logica compartida
-│   ├── api/                # Clientes API por modulo
-│   ├── api.ts              # Cliente API base
-│   ├── hooks/              # Hooks personalizados
-│   ├── types/              # Tipos TypeScript globales
-│   ├── constants/          # Constantes de la app
-│   ├── utils/              # Funciones utilitarias
-│   └── utils.ts            # Utilidades generales (cn, etc.)
-├── hooks/                  # Hooks globales
-├── i18n/                   # Configuracion de internacionalizacion
-└── types/                  # Tipos TypeScript adicionales
-```
-
-Carpetas adicionales en la raiz:
-
-```
-locales/                    # Archivos de traduccion (JSON)
-public/                     # Assets estaticos (imagenes, iconos)
-```
-
-## Configuracion
-
-### 1. Clonar el repositorio
+Hace falta [Bun](https://bun.sh) 1.5 y la API en marcha (ver el README de `daisu-backend`).
 
 ```bash
-git clone <url-del-repositorio>
-cd Daisu
+bun install
+cp .env.example .env
+bun dev            # http://localhost:3000
 ```
 
-### 2. Instalar dependencias
-
-```bash
-npm install
-```
-
-### 3. Variables de entorno
-
-Crear un archivo `.env.local` en la raiz del proyecto con las siguientes variables:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3001/api
-API_URL=http://localhost:3001/api
-NEXTAUTH_SECRET=tu-secreto-aqui
-NEXTAUTH_URL=http://localhost:3000
-```
-
-| Variable | Descripcion |
+| Orden | Para qué |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | URL publica de la API (accesible desde el cliente) |
-| `API_URL` | URL de la API (accesible desde el servidor) |
-| `NEXTAUTH_SECRET` | Secreto para firmar sesiones de NextAuth |
-| `NEXTAUTH_URL` | URL base de la aplicacion |
+| `bun check` | Tipos |
+| `bun lint` | Reglas de código |
+| `bun fmt` | Formato |
+| `bun test` | Pruebas |
+| `bun run build` | Versión de producción |
 
-### 4. Iniciar el servidor de desarrollo
+## Dónde está cada cosa
 
-```bash
-npm run dev
-```
+- `src/app/[locale]`: las páginas. Las de `(private)` exigen sesión en el servidor.
+- `src/features`: cada parte de la web (chat, mensajes, eventos, perfil…).
+- `src/components`: lo compartido. `src/lib`: cliente de la API, sesión y WebSocket.
+- `src/proxy.ts`: idioma, redirección al inicio de sesión y política de seguridad de contenido.
+- `locales`: textos en español, inglés y portugués. Los componentes de cliente solo reciben los de `ClientMessages`.
 
-La aplicacion estara disponible en `http://localhost:3000`.
+El navegador habla siempre con este mismo origen: Next.js reenvía `/api` a `API_URL` y la sesión es una cookie
+`HttpOnly`. La única conexión aparte es el audio de las llamadas, que va directo al servidor por WebRTC.
+El micrófono solo funciona con HTTPS o en `localhost`.
 
-## Scripts Disponibles
-
-| Script | Comando | Descripcion |
-|---|---|---|
-| `dev` | `npm run dev` | Inicia el servidor de desarrollo con hot reload |
-| `build` | `npm run build` | Genera el build de produccion |
-| `start` | `npm run start` | Inicia el servidor de produccion |
-| `lint` | `npm run lint` | Ejecuta ESLint para verificar el codigo |
+Para publicar web, API y base de datos juntas, ver `daisu-backend`.

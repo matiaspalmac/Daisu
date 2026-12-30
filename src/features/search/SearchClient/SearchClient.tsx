@@ -1,168 +1,71 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
+import Image from 'next/image';
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
-  Search,
-  User,
-  Hash,
-  MessageCircle,
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal,
-  X,
-  Loader2,
-} from "lucide-react";
-import { apiFetch } from "@/lib/api";
+  CaretLeftIcon, CaretRightIcon, ChatCircleIcon, CircleNotchIcon, HashIcon, MagnifyingGlassIcon,
+  SlidersHorizontalIcon, UserIcon, UsersIcon, XIcon,
+} from '@phosphor-icons/react';
+import Languages from '@/components/languages';
+import Avatar from '@/components/ui/avatar';
+import Flag, { LANGUAGES } from '@/components/ui/flag';
+import { Link } from '@/i18n/routing';
+import { useApi } from '@/lib/hooks/use-api';
+import { useSession } from '@/lib/session';
+import type { SearchResults } from '@/lib/types/user';
 
-/* ─── Types ─────────────────────────────────────────────── */
-interface SearchUser {
-  id: number;
-  name: string;
-  image?: string;
-  nativelang?: string;
-  learninglang?: string;
-  country?: string;
-  level?: string;
-  bio?: string;
-}
-interface SearchRoom {
-  id: number;
-  name: string;
-  language?: string;
-  members_count?: number;
-  description?: string;
-}
-interface SearchMessage {
-  id: number;
-  content: string;
-  room_id: number;
-  room_name?: string;
-  author?: string;
-  created_at?: string;
-}
-interface SearchResults {
-  users?: SearchUser[];
-  rooms?: SearchRoom[];
-  messages?: SearchMessage[];
-  total?: number;
-  page?: number;
-  per_page?: number;
-}
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 const PER_PAGE = 10;
-
-type TabType = "all" | "users" | "rooms" | "messages";
+const TABS = ["all", "users", "rooms", "messages"] as const;
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-const LANGUAGES = ["es", "en", "pt"] as const;
-
-function resolveAvatar(src?: string) {
-  if (!src) return "";
-  const t = src.trim();
-  if (/^https?:\/\//i.test(t)) return t;
-  if (/^data:image\//i.test(t)) return t;
-  if (!API_URL) return "";
-  return `${API_URL}/${t.replace(/^\/+/, "")}`;
-}
 
 /* ─── Page ───────────────────────────────────────────────── */
 export default function SearchClient() {
   const t = useTranslations("Search");
-  const locale = useLocale();
-  const router = useRouter();
+  const tl = useTranslations("Languages");
   const searchParams = useSearchParams();
 
-  const initialQ = searchParams.get("q") || "";
-  const initialTab = (searchParams.get("type") as TabType) || "all";
-
-  const [query, setQuery] = useState(initialQ);
-  const [inputVal, setInputVal] = useState(initialQ);
-  const [tab, setTab] = useState<TabType>(initialTab);
+  // The address is only the starting point (and what is copied to share the search)
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
+  const [inputVal, setInputVal] = useState(query);
+  const [tab, setTab] = useState(() => TABS.find(id => id === searchParams.get("type")) ?? "all");
   const [page, setPage] = useState(1);
+  const [speaks, setSpeaks] = useState(searchParams.get("speaks") ?? "");
+  const [learns, setLearns] = useState(searchParams.get("learns") ?? "");
+  const [filterCountry, setFilterCountry] = useState(searchParams.get("country") ?? "");
+  const [filterLevel, setFilterLevel] = useState(searchParams.get("level") ?? "");
+  const [showFilters, setShowFilters] = useState(!query);
+  const { data: session } = useSession();
 
-  // Filters
-  const [filterLanguage, setFilterLanguage] = useState(searchParams.get("language") || "");
-  const [filterCountry, setFilterCountry] = useState(searchParams.get("country") || "");
-  const [filterLevel, setFilterLevel] = useState(searchParams.get("level") || "");
-  const [showFilters, setShowFilters] = useState(false);
-
-  const [results, setResults] = useState<SearchResults | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  /* ── Fetch ─────────────────────────────────────────────── */
-  const doSearch = useCallback(
-    async (q: string, activeTab: TabType, pg: number) => {
-      if (!q.trim() || q.trim().length < 2) {
-        setResults(null);
-        return;
-      }
-      setLoading(true);
-      setError("");
-      try {
-        let endpoint = "";
-        const base = `/api/search`;
-        const params = new URLSearchParams({ q, page: String(pg), per_page: String(PER_PAGE) });
-
-        if (activeTab === "users") {
-          endpoint = `${base}/users?${params}`;
-          if (filterLanguage) params.set("language", filterLanguage);
-          if (filterCountry) params.set("country", filterCountry);
-          if (filterLevel) params.set("level", filterLevel);
-          endpoint = `${base}/users?${params}`;
-        } else if (activeTab === "messages") {
-          if (filterLanguage) params.set("language", filterLanguage);
-          endpoint = `${base}/messages?${params}`;
-        } else {
-          params.set("type", activeTab === "all" ? "all" : activeTab);
-          endpoint = `${base}?${params}`;
-        }
-
-        const res = await apiFetch(endpoint);
-        if (!res.ok) throw new Error("fetch error");
-        const data = await res.json();
-        setResults(data);
-      } catch {
-        setError("Error fetching results.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [filterLanguage, filterCountry, filterLevel]
-  );
-
-  /* Trigger search on query/tab/page/filter change */
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      doSearch(query, tab, page);
-      // Sync URL
-      const p = new URLSearchParams();
-      if (query) p.set("q", query);
-      if (tab !== "all") p.set("type", tab);
-      if (filterLanguage) p.set("language", filterLanguage);
-      if (filterCountry) p.set("country", filterCountry);
-      if (filterLevel) p.set("level", filterLevel);
-      if (page > 1) p.set("page", String(page));
-      router.replace(`/${locale}/search?${p.toString()}`, { scroll: false });
-    }, 300);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, tab, page, filterLanguage, filterCountry, filterLevel]);
-
-  function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
-      setQuery(inputVal);
-      setPage(1);
-    }
+  // A new search from the header while this page is open
+  const fromAddress = searchParams.get("q") ?? "";
+  const [address, setAddress] = useState(fromAddress);
+  if (fromAddress !== address) {
+    setAddress(fromAddress);
+    if (fromAddress !== query) { setQuery(fromAddress); setInputVal(fromAddress); setPage(1); }
   }
 
+  // Without a name, people can still be found by what they speak and learn
+  const browsing = !query && (tab === "all" || tab === "users");
+  const search = new URLSearchParams({
+    ...(query && { q: query }), type: browsing ? "users" : tab,
+    ...(speaks && { speaks }), ...(learns && { learns }), ...(filterCountry && { country: filterCountry }), ...(filterLevel && { level: filterLevel }),
+  }).toString();
+  useEffect(() => { window.history.replaceState(null, "", `?${search}`); }, [search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setQuery(inputVal.trim()); setPage(1); }, 400);
+    return () => clearTimeout(timer);
+  }, [inputVal]);
+
+  const enough = query.length >= 2 || browsing;
+  const { data: results, error, reload } = useApi<SearchResults & { total?: number }>(enough ? `/api/search?${search}&page=${page}&per_page=${PER_PAGE}` : null);
+  const loading = enough && !results && !error;
+
   function clearFilters() {
-    setFilterLanguage("");
+    setSpeaks("");
+    setLearns("");
     setFilterCountry("");
     setFilterLevel("");
     setPage(1);
@@ -172,400 +75,160 @@ export default function SearchClient() {
   const usersTotal = results?.users?.length ?? 0;
   const roomsTotal = results?.rooms?.length ?? 0;
   const msgsTotal = results?.messages?.length ?? 0;
-  const totalItems =
-    results?.total ?? (tab === "users" ? usersTotal : tab === "rooms" ? roomsTotal : tab === "messages" ? msgsTotal : usersTotal + roomsTotal + msgsTotal);
+  const found = usersTotal + roomsTotal + msgsTotal > 0;
+  const totalItems = results?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
 
-  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: "all", label: t("all"), icon: <Search size={14} /> },
-    { id: "users", label: t("users"), icon: <User size={14} /> },
-    { id: "rooms", label: t("rooms"), icon: <Hash size={14} /> },
-    { id: "messages", label: t("messages"), icon: <MessageCircle size={14} /> },
+  const tabs: { id: (typeof TABS)[number]; label: string; icon: React.ReactNode }[] = [
+    { id: "all", label: t("all"), icon: <MagnifyingGlassIcon size={14} /> },
+    { id: "users", label: t("users"), icon: <UserIcon size={14} /> },
+    { id: "rooms", label: t("rooms"), icon: <HashIcon size={14} /> },
+    { id: "messages", label: t("messages"), icon: <ChatCircleIcon size={14} /> },
   ];
 
-  const hasFilters = !!(filterLanguage || filterCountry || filterLevel);
+  const filters = [speaks, learns, filterCountry, filterLevel].filter(Boolean).length;
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg)" }}>
-      <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      <h1 className="text-4xl font-extrabold mb-5">{t("title")}</h1>
 
-        {/* ── Header ─────────────────────────────────────── */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-4" style={{ color: "var(--text)" }}>
-            {t("searchGlobal")}
-          </h1>
+      <div className="flex gap-2 mb-3">
+        <label className="relative flex-1 min-w-0">
+          <MagnifyingGlassIcon size={20} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text3)]" />
+          <input type="search" value={inputVal} onChange={(e) => setInputVal(e.target.value)} aria-label={t("typeToSearch")} placeholder={t("typeToSearch")} autoFocus
+            className="input min-h-12 pl-11 !text-base bg-[var(--surface)]" />
+        </label>
+        <button onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} className="btn btn-quiet min-h-12">
+          <SlidersHorizontalIcon size={18} />
+          <span className="max-sm:sr-only">{t("advancedFilters")}</span>
+          {filters > 0 && <span className="tag tone-primary">{filters}</span>}
+        </button>
+      </div>
 
-          {/* Search bar */}
-          <div
-            className="flex items-center gap-3 px-4 py-3 rounded-2xl border"
-            style={{
-              background: "var(--surface)",
-              borderColor: "var(--border)",
-              boxShadow: "0 2px 8px var(--shadow)",
-            }}
-          >
-            <Search size={18} style={{ color: "var(--text3)" }} />
-            <input
-              type="text"
-              value={inputVal}
-              onChange={(e) => setInputVal(e.target.value)}
-              onKeyDown={handleInputKeyDown}
-              onBlur={() => { if (inputVal !== query) { setQuery(inputVal); setPage(1); } }}
-              placeholder={t("typeToSearch")}
-              className="flex-1 bg-transparent text-base outline-none"
-              style={{ color: "var(--text)" }}
-              autoFocus
-            />
-            {inputVal && (
-              <button onClick={() => { setInputVal(""); setQuery(""); setResults(null); }}>
-                <X size={16} style={{ color: "var(--text3)" }} />
-              </button>
-            )}
-            <button
-              onClick={() => setShowFilters((s) => !s)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150"
-              style={{
-                background: showFilters || hasFilters ? "var(--primary-light)" : "var(--surface2)",
-                color: showFilters || hasFilters ? "var(--primary)" : "var(--text2)",
-              }}
-            >
-              <SlidersHorizontal size={14} />
-              {t("advancedFilters")}
-              {hasFilters && (
-                <span
-                  className="w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold"
-                  style={{ background: "var(--primary)", color: "#fff" }}
-                >
-                  {[filterLanguage, filterCountry, filterLevel].filter(Boolean).length}
-                </span>
-              )}
-            </button>
-          </div>
-
-          {/* Filters panel */}
-          {showFilters && (
-            <div
-              className="mt-3 p-4 rounded-2xl border grid grid-cols-1 sm:grid-cols-3 gap-3"
-              style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            >
-              {/* Language */}
-              <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "var(--text3)" }}>
-                  {t("filterLanguage")}
-                </label>
-                <select
-                  value={filterLanguage}
-                  onChange={(e) => { setFilterLanguage(e.target.value); setPage(1); }}
-                  className="w-full text-sm px-3 py-2 rounded-lg border outline-none"
-                  style={{ background: "var(--surface2)", borderColor: "var(--border)", color: "var(--text)" }}
-                >
-                  <option value="">{t("filterAny")}</option>
-                  {LANGUAGES.map((l) => (
-                    <option key={l} value={l}>{l.toUpperCase()}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Country */}
-              <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "var(--text3)" }}>
-                  {t("filterCountry")}
-                </label>
-                <input
-                  type="text"
-                  value={filterCountry}
-                  onChange={(e) => { setFilterCountry(e.target.value); setPage(1); }}
-                  placeholder={t("filterAny")}
-                  className="w-full text-sm px-3 py-2 rounded-lg border outline-none"
-                  style={{ background: "var(--surface2)", borderColor: "var(--border)", color: "var(--text)" }}
-                />
-              </div>
-
-              {/* Level */}
-              <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "var(--text3)" }}>
-                  {t("filterLevel")}
-                </label>
-                <select
-                  value={filterLevel}
-                  onChange={(e) => { setFilterLevel(e.target.value); setPage(1); }}
-                  className="w-full text-sm px-3 py-2 rounded-lg border outline-none"
-                  style={{ background: "var(--surface2)", borderColor: "var(--border)", color: "var(--text)" }}
-                >
-                  <option value="">{t("filterAny")}</option>
-                  {LEVELS.map((lv) => (
-                    <option key={lv} value={lv}>{lv}</option>
-                  ))}
-                </select>
-              </div>
-
-              {hasFilters && (
-                <div className="sm:col-span-3 flex justify-end">
-                  <button
-                    onClick={clearFilters}
-                    className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg transition-colors duration-150"
-                    style={{ color: "var(--text2)", background: "var(--surface2)" }}
-                  >
-                    <X size={13} />
-                    {t("clearFilters")}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ── Tabs ─────────────────────────────────────────── */}
-        <div
-          className="flex gap-1 mb-5 p-1 rounded-xl w-fit"
-          style={{ background: "var(--surface2)" }}
-        >
-          {tabs.map((tb) => (
-            <button
-              key={tb.id}
-              onClick={() => { setTab(tb.id); setPage(1); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150"
-              style={
-                tab === tb.id
-                  ? { background: "var(--surface)", color: "var(--primary)", boxShadow: "0 1px 4px var(--shadow)" }
-                  : { color: "var(--text2)" }
-              }
-            >
-              {tb.icon}
-              {tb.label}
-            </button>
+      {showFilters && (
+        <div className="panel p-4 mb-3 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4">
+          {([["speaks", speaks, setSpeaks], ["learns", learns, setLearns]] as const).map(([name, value, set]) => (
+            <label key={name}>
+              <span className="label">{t(name)}</span>
+              <select value={value} onChange={(e) => { set(e.target.value); setPage(1); }} className="input">
+                <option value="">{t("filterAny")}</option>
+                {LANGUAGES.map((l) => <option key={l} value={l}>{tl(l)}</option>)}
+              </select>
+            </label>
           ))}
-        </div>
-
-        {/* ── Results heading ───────────────────────────────── */}
-        {query && (
-          <p className="text-sm mb-4" style={{ color: "var(--text3)" }}>
-            {t("resultsFor")} &ldquo;<span style={{ color: "var(--text)", fontWeight: 600 }}>{query}</span>&rdquo;
-          </p>
-        )}
-
-        {/* ── Loading ───────────────────────────────────────── */}
-        {loading && (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm" style={{ color: "var(--text3)" }}>
-            <Loader2 size={20} className="animate-spin" />
-            {t("searching")}
-          </div>
-        )}
-
-        {/* ── Error ─────────────────────────────────────────── */}
-        {error && !loading && (
-          <div className="py-10 text-center text-sm" style={{ color: "#ef4444" }}>{error}</div>
-        )}
-
-        {/* ── No results ───────────────────────────────────── */}
-        {!loading && !error && results && !loading &&
-          usersTotal === 0 && roomsTotal === 0 && msgsTotal === 0 && (
-            <div className="py-16 text-center" style={{ color: "var(--text3)" }}>
-              <Search size={36} className="mx-auto mb-3 opacity-30" />
-              <p className="text-sm">{t("noResults")} &ldquo;{query}&rdquo;</p>
-            </div>
-          )}
-
-        {/* ── Results ──────────────────────────────────────── */}
-        {!loading && !error && results && (
-          <div className="space-y-6">
-            {/* Users */}
-            {(tab === "all" || tab === "users") && usersTotal > 0 && (
-              <Section label={t("users")} icon={<User size={15} />}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {results.users!.map((u) => (
-                    <UserCard key={u.id} user={u} locale={locale} router={router} t={t} />
-                  ))}
-                </div>
-              </Section>
-            )}
-
-            {/* Rooms */}
-            {(tab === "all" || tab === "rooms") && roomsTotal > 0 && (
-              <Section label={t("rooms")} icon={<Hash size={15} />}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {results.rooms!.map((r) => (
-                    <RoomCard key={r.id} room={r} locale={locale} router={router} t={t} />
-                  ))}
-                </div>
-              </Section>
-            )}
-
-            {/* Messages */}
-            {(tab === "all" || tab === "messages") && msgsTotal > 0 && (
-              <Section label={t("messages")} icon={<MessageCircle size={15} />}>
-                <div className="space-y-2">
-                  {results.messages!.map((m) => (
-                    <MessageCard key={m.id} msg={m} locale={locale} router={router} t={t} />
-                  ))}
-                </div>
-              </Section>
-            )}
-          </div>
-        )}
-
-        {/* ── Pagination ───────────────────────────────────── */}
-        {!loading && totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-8">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 disabled:opacity-40"
-              style={{ background: "var(--surface)", color: "var(--text2)", border: "1px solid var(--border)" }}
-            >
-              <ChevronLeft size={15} />
-              {t("prev")}
-            </button>
-
-            <span className="text-sm px-2" style={{ color: "var(--text3)" }}>
-              {t("page")} <strong style={{ color: "var(--text)" }}>{page}</strong> {t("of")}{" "}
-              <strong style={{ color: "var(--text)" }}>{totalPages}</strong>
-            </span>
-
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page >= totalPages}
-              className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 disabled:opacity-40"
-              style={{ background: "var(--surface)", color: "var(--text2)", border: "1px solid var(--border)" }}
-            >
-              {t("next")}
-              <ChevronRight size={15} />
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ─── Section wrapper ──────────────────────────────────────── */
-function Section({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div>
-      <div
-        className="flex items-center gap-2 mb-3 pb-2 border-b"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <span style={{ color: "var(--primary)" }}>{icon}</span>
-        <h2 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--text2)" }}>
-          {label}
-        </h2>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/* ─── User Card ─────────────────────────────────────────────── */
-function UserCard({ user, locale, router, t }: { user: SearchUser; locale: string; router: any; t: any }) {
-  const avatar = resolveAvatar(user.image);
-  return (
-    <button
-      onClick={() => router.push(`/${locale}/profile/${user.id}`)}
-      className="flex items-center gap-3 p-3 rounded-xl border text-left w-full transition-all duration-150 hover:border-[var(--primary)] hover:shadow-sm"
-      style={{
-        background: "var(--surface)",
-        borderColor: "var(--border)",
-        boxShadow: "0 1px 3px var(--shadow)",
-      }}
-    >
-      {avatar ? (
-        <img src={avatar} alt={user.name} className="w-11 h-11 rounded-full object-cover shrink-0" />
-      ) : (
-        <div
-          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-base font-bold"
-          style={{ background: "var(--primary-light)", color: "var(--primary)" }}
-        >
-          {user.name?.[0]?.toUpperCase() ?? "?"}
+          <label>
+            <span className="label">{t("filterCountry")}</span>
+            <input value={filterCountry} onChange={(e) => { setFilterCountry(e.target.value); setPage(1); }} placeholder={t("filterAny")} className="input" />
+          </label>
+          <label>
+            <span className="label">{t("filterLevel")}</span>
+            <select value={filterLevel} onChange={(e) => { setFilterLevel(e.target.value); setPage(1); }} className="input">
+              <option value="">{t("filterAny")}</option>
+              {LEVELS.map((lv) => <option key={lv}>{lv}</option>)}
+            </select>
+          </label>
+          {filters > 0 && <button onClick={clearFilters} className="btn btn-quiet col-span-full justify-self-end"><XIcon size={14} /> {t("clearFilters")}</button>}
         </div>
       )}
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-sm truncate" style={{ color: "var(--text)" }}>{user.name}</p>
-        <div className="flex flex-wrap gap-1.5 mt-1">
-          {user.country && (
-            <Tag>{user.country}</Tag>
+
+      <div role="group" aria-label={t("show")} className="flex flex-wrap gap-2 mb-6">
+        {tabs.map((tb) => <button key={tb.id} onClick={() => { setTab(tb.id); setPage(1); }} aria-pressed={tab === tb.id} className="chip">{tb.icon} {tb.label}</button>)}
+      </div>
+
+      {browsing && (
+        <div className="mb-4">
+          <h2 className="text-xl font-bold">{t("peopleTitle")}</h2>
+          <p className="text-sm text-[var(--text2)]">
+            {session && (!session.user.nativelang || !session.user.targetLang)
+              ? t.rich("peopleHintProfile", { link: text => <Link href="/profile" className="font-semibold underline text-[var(--primary-text)]">{text}</Link> })
+              : t("peopleHint")}
+          </p>
+        </div>
+      )}
+
+      <div role="status">
+        {!enough ? <p className="py-16 text-center text-[var(--text2)]">{t("writeMore")}</p>
+          : loading ? <p className="flex items-center justify-center gap-2 py-16 text-[var(--text2)]"><CircleNotchIcon size={20} className="animate-spin" /> {t("searching")}</p>
+          : results && !found && !error ? (
+            <div className="py-12 text-center text-[var(--text2)]">
+              <Image src="/brand/empty-search.webp" alt="" width={400} height={400} className="w-44 h-auto mx-auto" />
+              <p className="break-words">{query ? t("noResults", { query }) : t("nobody")}</p>
+            </div>
+          ) : query && results && <p className="sr-only">{t("found", { count: totalItems || usersTotal + roomsTotal + msgsTotal })}</p>}
+      </div>
+      {error && (
+        <div role="alert" className="panel py-12 px-4 text-center">
+          <p className="mb-4 text-[var(--text2)]">{t("error")}</p>
+          <button onClick={reload} className="btn btn-primary">{t("retry")}</button>
+        </div>
+      )}
+
+      {!error && results && found && (
+        <div className="space-y-8">
+          {usersTotal > 0 && (
+            <Section title={browsing ? undefined : t("users")}>
+              {results.users!.map((u) => (
+                <Result key={u.id} href={`/chat?user=${u.id}`} picture={<Avatar name={u.name} image={u.image} size={48} />} title={u.name}>
+                  <Languages speaks={u.nativelang} learns={u.target_lang || u.learninglang} size={18} />
+                  {u.level && <span className="tag tone-primary">{u.level}</span>}
+                  {u.country && <span className="tag max-w-full break-words">{u.country}</span>}
+                </Result>
+              ))}
+            </Section>
           )}
-          {user.level && (
-            <Tag accent>{user.level}</Tag>
+          {roomsTotal > 0 && (
+            <Section title={t("rooms")}>
+              {results.rooms!.map((r) => (
+                <Result key={r.id} href={`/chat?room=${r.id}`} title={r.name}
+                  picture={<span className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-[var(--primary-light)] text-[var(--primary-text)]">{r.language ? <Flag code={r.language} size={24} /> : <HashIcon size={22} />}</span>}>
+                  {r.members_count != null && <span className="tag"><UsersIcon size={12} /> {t("members", { count: r.members_count })}</span>}
+                </Result>
+              ))}
+            </Section>
           )}
-          {user.nativelang && (
-            <Tag>{user.nativelang.toUpperCase()}</Tag>
+          {msgsTotal > 0 && (
+            <Section title={t("messages")}>
+              {results.messages!.map((m) => (
+                <Result key={m.id} href={`/chat?room=${m.room_id}`} title={m.content}
+                  picture={<span className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-[var(--surface2)] text-[var(--text2)]"><ChatCircleIcon size={22} /></span>}>
+                  <span className="text-sm text-[var(--text2)] break-words min-w-0">{[m.author, m.room_name].filter(Boolean).join(" · ")}</span>
+                </Result>
+              ))}
+            </Section>
           )}
         </div>
-      </div>
-    </button>
+      )}
+
+      {!loading && totalPages > 1 && (
+        <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-center gap-3 mt-8">
+          <button onClick={() => setPage((p) => p - 1)} disabled={page <= 1} className="btn btn-quiet"><CaretLeftIcon size={16} /> {t("prev")}</button>
+          <span className="text-sm text-[var(--text2)]">{t("pageOf", { page, total: totalPages })}</span>
+          <button onClick={() => setPage((p) => p + 1)} disabled={page >= totalPages} className="btn btn-quiet">{t("next")} <CaretRightIcon size={16} /></button>
+        </nav>
+      )}
+    </div>
   );
 }
 
-/* ─── Room Card ─────────────────────────────────────────────── */
-function RoomCard({ room, locale, router, t }: { room: SearchRoom; locale: string; router: any; t: any }) {
+function Section({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <button
-      onClick={() => router.push(`/${locale}/chat?room=${room.id}`)}
-      className="flex items-center gap-3 p-3 rounded-xl border text-left w-full transition-all duration-150 hover:border-[var(--primary)] hover:shadow-sm"
-      style={{
-        background: "var(--surface)",
-        borderColor: "var(--border)",
-        boxShadow: "0 1px 3px var(--shadow)",
-      }}
-    >
-      <div
-        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-        style={{ background: "var(--primary-light)" }}
-      >
-        <Hash size={20} style={{ color: "var(--primary)" }} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-sm truncate" style={{ color: "var(--text)" }}>{room.name}</p>
-        <div className="flex gap-1.5 mt-1">
-          {room.language && <Tag>{room.language.toUpperCase()}</Tag>}
-          {room.members_count != null && <Tag>{room.members_count} 👥</Tag>}
-        </div>
-      </div>
-    </button>
+    <section>
+      {title && <h2 className="text-xl font-bold mb-3">{title}</h2>}
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">{children}</ul>
+    </section>
   );
 }
 
-/* ─── Message Card ──────────────────────────────────────────── */
-function MessageCard({ msg, locale, router, t }: { msg: SearchMessage; locale: string; router: any; t: any }) {
+function Result({ href, picture, title, children }: { href: string; picture: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <button
-      onClick={() => router.push(`/${locale}/chat?room=${msg.room_id}&msg=${msg.id}`)}
-      className="flex items-start gap-3 p-3 rounded-xl border text-left w-full transition-all duration-150 hover:border-[var(--primary)] hover:shadow-sm"
-      style={{
-        background: "var(--surface)",
-        borderColor: "var(--border)",
-        boxShadow: "0 1px 3px var(--shadow)",
-      }}
-    >
-      <div
-        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-        style={{ background: "var(--surface2)" }}
-      >
-        <MessageCircle size={15} style={{ color: "var(--text2)" }} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm truncate" style={{ color: "var(--text)" }}>{msg.content}</p>
-        <div className="flex gap-2 mt-1">
-          {msg.room_name && <Tag>#{msg.room_name}</Tag>}
-          {msg.author && <Tag>{msg.author}</Tag>}
-        </div>
-      </div>
-    </button>
-  );
-}
-
-/* ─── Tag ────────────────────────────────────────────────────── */
-function Tag({ children, accent }: { children: React.ReactNode; accent?: boolean }) {
-  return (
-    <span
-      className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium"
-      style={{
-        background: accent ? "var(--primary-light)" : "var(--surface2)",
-        color: accent ? "var(--primary)" : "var(--text3)",
-      }}
-    >
-      {children}
-    </span>
+    <li>
+      <Link href={href} className="panel h-full flex items-center gap-3 p-3.5 transition-colors hover:border-[var(--primary-text)]">
+        {picture}
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold truncate">{title}</span>
+          <span className="flex flex-wrap items-center gap-1.5 mt-1">{children}</span>
+        </span>
+      </Link>
+    </li>
   );
 }
