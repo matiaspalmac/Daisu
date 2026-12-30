@@ -749,7 +749,11 @@
       "publicTitle": "Public profile",
       "nowPublic": "Your profile is now public",
       "nowPrivate": "Your profile is now private",
-      "passwordHint": "At least 8 characters."
+      "passwordHint": "At least 8 characters.",
+      "writeFirstTitle": "Only people I write to first can message me privately",
+      "writeFirstDesc": "It also covers photos, voice notes and private invitations. Nobody sees that you turned it on, and nothing changes in public rooms.",
+      "writeFirstOn": "Now only people you write to first can message you privately",
+      "writeFirstOff": "Now anyone can message you privately, with the usual age protections"
     },
     "sections": {
       "bio": "About you",

@@ -749,7 +749,11 @@
       "publicTitle": "Perfil público",
       "nowPublic": "Seu perfil agora é público",
       "nowPrivate": "Seu perfil agora é privado",
-      "passwordHint": "Mínimo de 8 caracteres."
+      "passwordHint": "Mínimo de 8 caracteres.",
+      "writeFirstTitle": "Só me escrevem em particular as pessoas a quem eu escrevo primeiro",
+      "writeFirstDesc": "Também vale para fotos, mensagens de voz e convites privados. Ninguém vê que você ativou, e nada muda nas salas públicas.",
+      "writeFirstOn": "Agora só escrevem em particular para você as pessoas a quem você escrever primeiro",
+      "writeFirstOff": "Agora qualquer pessoa pode escrever em particular para você, com as proteções de idade de sempre"
     },
     "sections": {
       "bio": "Sobre você",

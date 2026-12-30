@@ -79,6 +79,8 @@ export default function Account({ me, save }: { me: SessionUser; save: (changes:
         <div className="divide-y divide-[var(--border)]">
           <Switch label={t('publicTitle')} hint={t(me.is_public ? 'publicDesc' : 'privateDesc')} on={me.is_public} disabled={busy}
             onChange={() => change({ is_public: !me.is_public }, t(me.is_public ? 'nowPrivate' : 'nowPublic'))} />
+          <Switch label={t('writeFirstTitle')} hint={t('writeFirstDesc')} on={!!me.write_first} disabled={busy}
+            onChange={() => change({ write_first: !me.write_first }, t(me.write_first ? 'writeFirstOff' : 'writeFirstOn'))} />
           <Switch label={t('hideOldMessagesTitle')} hint={t(me.hide_old_messages ? 'hideOldMessagesOn' : 'hideOldMessagesOff')} on={me.hide_old_messages} disabled={busy}
             onChange={() => change({ hide_old_messages: !me.hide_old_messages }, t(me.hide_old_messages ? 'oldMessagesVisible' : 'oldMessagesHidden'))} />
         </div>

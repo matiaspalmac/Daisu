@@ -23,6 +23,8 @@ export interface SessionUser {
   bubble_color: string
   is_public: boolean
   hide_old_messages: boolean
+  /** Only people they write to first can write to them. Absent when it is off */
+  write_first?: boolean
   membership_tier: string
   /** Whether the date of birth is known and enough. The date itself never leaves the server. */
   age: 'ok' | 'missing' | 'under'
