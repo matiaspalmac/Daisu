@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/routing';
+import { isDown } from '@/lib/api/client'
 import { toast } from '@/lib/toast'
 import { CakeIcon, CircleNotchIcon, EnvelopeIcon, LockIcon, UserIcon } from '@phosphor-icons/react'
 import Field from '@/components/ui/field'
@@ -25,8 +26,8 @@ export default function RegisterClient() {
             if (res.ok) return window.location.assign('/profile') // the API already signed them in
             if (res.status === 409) setProblem('email')
             else if (res.status === 403) setProblem('age')
-            else toast.error(t(res.status === 429 ? 'errorTooMany' : 'errorGeneric'))
-        } catch { toast.error(t('errorNetwork')) }
+            else toast.error(t(res.status === 429 ? 'errorTooMany' : isDown(res.status) ? 'errorUnavailable' : 'errorGeneric'))
+        } catch { toast.error(t('errorUnavailable')) }
         setLoading(false)
     }
 

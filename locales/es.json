@@ -75,12 +75,37 @@
     },
     "miniChat": {
       "title": "Chat en vivo",
-      "loginTitle": "¡Únete al chat en vivo!",
-      "loginDesc": "Inicia sesión para chatear con hablantes nativos en tiempo real",
-      "loginButton": "Iniciar sesión",
       "selectRoom": "Elige una sala de arriba.",
       "close": "Cerrar chat",
       "send": "Enviar"
+    },
+    "helper": {
+      "practice": {
+        "text": "¡Hola! ¿Qué idioma quieres practicar?",
+        "button": "Crear cuenta gratis"
+      },
+      "xtudo": {
+        "text": "¿Sabes qué lleva un «x‑tudo»? En Brasil te va a hacer falta.",
+        "button": "Descubrirlo"
+      },
+      "resources": {
+        "text": "Te guardé unas webs muy buenas para aprender.",
+        "button": "Verlas"
+      },
+      "room": {
+        "text": "¡Qué bueno verte! ¿Saludamos en una sala?",
+        "button": "Ir al chat"
+      },
+      "quiz": {
+        "text": "Cinco preguntas y listo. ¿Te animas con el quiz de hoy?",
+        "button": "Hacer el quiz"
+      },
+      "talks": {
+        "text": "¿Te da vergüenza hablar? En las charlas puedes entrar solo a escuchar.",
+        "button": "Ver charlas"
+      },
+      "open": "Sugerencias de Daisu",
+      "close": "Cerrar mensaje"
     }
   },
   "Header": {
@@ -1242,7 +1267,8 @@
     "errorTooMany": "Demasiados intentos. Espera un minuto.",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "errorBanned": "Esta cuenta está suspendida. Si crees que es un error, escríbenos."
+    "errorBanned": "Esta cuenta está suspendida. Si crees que es un error, escríbenos.",
+    "errorUnavailable": "No podemos conectar con Daisu ahora mismo. Inténtalo dentro de unos minutos."
   },
   "RegisterPage": {
     "subtitle": "Crea tu cuenta y empieza a aprender",
@@ -1252,7 +1278,6 @@
     "login": "Inicia sesión",
     "errorExists": "Ya hay una cuenta con este correo.",
     "errorGeneric": "Error al crear la cuenta",
-    "errorNetwork": "Ocurrió un error. Intenta nuevamente.",
     "name": "Nombre",
     "email": "Correo electrónico",
     "password": "Contraseña",
@@ -1261,7 +1286,8 @@
     "birthDateHint": "Daisu es a partir de los 16 años. Tu fecha no la verá nadie.",
     "errorAge": "Tienes que tener al menos 16 años para usar Daisu.",
     "errorTooMany": "Demasiados intentos. Espera un minuto.",
-    "legal": "Al crear la cuenta aceptas los <terms>términos</terms> y la <privacy>política de privacidad</privacy>."
+    "legal": "Al crear la cuenta aceptas los <terms>términos</terms> y la <privacy>política de privacidad</privacy>.",
+    "errorUnavailable": "No podemos conectar con Daisu ahora mismo. Inténtalo dentro de unos minutos."
   },
   "LeaderboardPage": {
     "title": "Clasificación",
@@ -1478,7 +1504,8 @@
     "backToLogin": "Volver al inicio de sesión",
     "errorGeneric": "Ocurrió un error. Intenta nuevamente.",
     "email": "Correo electrónico",
-    "errorTooMany": "Demasiados intentos. Espera un minuto."
+    "errorTooMany": "Demasiados intentos. Espera un minuto.",
+    "errorUnavailable": "No podemos conectar con Daisu ahora mismo. Inténtalo dentro de unos minutos."
   },
   "ResetPasswordPage": {
     "subtitle": "Restablecer contraseña",
@@ -1495,7 +1522,8 @@
     "backToLogin": "Volver al inicio de sesión",
     "passwordHint": "Al menos 8 caracteres.",
     "expiredHelp": "Los enlaces sirven una sola vez y durante un tiempo corto. Pide otro para continuar.",
-    "askAgain": "Pedir otro enlace"
+    "askAgain": "Pedir otro enlace",
+    "errorUnavailable": "No podemos conectar con Daisu ahora mismo. Inténtalo dentro de unos minutos."
   },
   "Search": {
     "placeholder": "Buscar usuarios, salas, mensajes…",
@@ -1551,19 +1579,19 @@
       "description": "Chatea en español, inglés y portugués con personas de verdad, recibe correcciones y aprende cada día."
     },
     "languages": {
-      "title": "Idiomas",
+      "title": "Elige un idioma: español, inglés o portugués",
       "description": "Elige español, inglés o portugués y empieza a practicar con hablantes nativos."
     },
     "es": {
-      "title": "Aprende español",
+      "title": "Aprende español conversando",
       "description": "Salas de chat, libros y consejos para aprender español conversando."
     },
     "en": {
-      "title": "Aprende inglés",
+      "title": "Aprende inglés conversando",
       "description": "Salas de chat, libros y consejos para aprender inglés conversando."
     },
     "pt": {
-      "title": "Aprende portugués",
+      "title": "Aprende portugués conversando",
       "description": "Salas de chat, libros y consejos para aprender portugués conversando."
     },
     "resources": {
@@ -1571,23 +1599,23 @@
       "description": "Libros, videos, artículos y enlaces recomendados para español, inglés y portugués."
     },
     "textbooks": {
-      "title": "Libros y manuales",
+      "title": "Libros para aprender idiomas",
       "description": "Libros recomendados para estudiar español, inglés y portugués."
     },
     "videos": {
-      "title": "Videoclases",
+      "title": "Videos para aprender idiomas",
       "description": "Videos recomendados para aprender español, inglés y portugués."
     },
     "articles": {
-      "title": "Artículos",
+      "title": "Lecturas para aprender idiomas",
       "description": "Lecturas recomendadas sobre idiomas, cultura y métodos de estudio."
     },
     "links": {
-      "title": "Enlaces útiles",
+      "title": "Webs para aprender idiomas",
       "description": "Sitios y herramientas recomendadas para aprender idiomas."
     },
     "news": {
-      "title": "Noticias y consejos",
+      "title": "Noticias y consejos de idiomas",
       "description": "Consejos de idiomas y novedades de Daisu."
     },
     "membership": {
@@ -1595,7 +1623,7 @@
       "description": "Compara los planes de Daisu y elige el tuyo."
     },
     "about": {
-      "title": "Sobre Daisu",
+      "title": "Quiénes somos",
       "description": "Qué es Daisu y por qué creemos que los idiomas se aprenden conversando."
     },
     "contact": {
@@ -1655,7 +1683,11 @@
     },
     "vocabulary": {
       "title": "Vocabulario"
-    }
+    },
+    "notFound": {
+      "title": "Página no encontrada"
+    },
+    "imageAlt": "Siete personas saludan con la mano bajo las palabras «Habla más idiomas»."
   },
   "Achievements": {
     "first_message": {

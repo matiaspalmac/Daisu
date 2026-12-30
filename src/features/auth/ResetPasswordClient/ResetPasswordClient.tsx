@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Link } from '@/i18n/routing'
+import { isDown } from '@/lib/api/client'
 import { toast } from '@/lib/toast'
 import { ArrowLeftIcon, CircleNotchIcon, LockIcon } from '@phosphor-icons/react'
 import { useTranslations } from 'next-intl'
@@ -28,10 +29,10 @@ export default function ResetPasswordClient() {
             })
             if (res.ok) return setState('done')
             if (res.status === 400 || res.status === 401) return setState('expired')
+            toast.error(t(isDown(res.status) ? 'errorUnavailable' : 'errorGeneric'))
         } catch {
-            // the same message
+            toast.error(t('errorUnavailable'))
         }
-        toast.error(t('errorGeneric'))
         setState('form')
     }
 

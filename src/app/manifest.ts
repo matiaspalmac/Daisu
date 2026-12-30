@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: '/chat',
+    lang: 'es',
     name: 'Daisu',
     short_name: 'Daisu',
     description: 'Practica idiomas conversando',
@@ -9,6 +11,11 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: '#fff8f0',
     theme_color: '#6c4de6',
-    icons: [{ src: '/brand/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+    icons: [
+      { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/brand/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/brand/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
   };
 }

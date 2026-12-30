@@ -75,12 +75,37 @@
     },
     "miniChat": {
       "title": "Live Chat",
-      "loginTitle": "Join the live chat!",
-      "loginDesc": "Sign in to chat with native speakers in real time",
-      "loginButton": "Sign in",
       "selectRoom": "Choose a room above.",
       "close": "Close chat",
       "send": "Send"
+    },
+    "helper": {
+      "practice": {
+        "text": "Hi! Which language do you want to practise?",
+        "button": "Create a free account"
+      },
+      "xtudo": {
+        "text": "Know what's in an “x‑tudo”? You'll need this in Brazil.",
+        "button": "Find out"
+      },
+      "resources": {
+        "text": "I saved some great sites for learning.",
+        "button": "See them"
+      },
+      "room": {
+        "text": "Good to see you! Shall we say hi in a room?",
+        "button": "Go to chat"
+      },
+      "quiz": {
+        "text": "Five questions, that's it. Up for today's quiz?",
+        "button": "Take the quiz"
+      },
+      "talks": {
+        "text": "Too shy to talk? You can join a talk just to listen.",
+        "button": "See talks"
+      },
+      "open": "Suggestions from Daisu",
+      "close": "Close message"
     }
   },
   "Header": {
@@ -1242,7 +1267,8 @@
     "errorTooMany": "Too many attempts. Wait a minute.",
     "email": "Email",
     "password": "Password",
-    "errorBanned": "This account is suspended. If you think it is a mistake, write to us."
+    "errorBanned": "This account is suspended. If you think it is a mistake, write to us.",
+    "errorUnavailable": "We cannot connect to Daisu right now. Try again in a few minutes."
   },
   "RegisterPage": {
     "subtitle": "Create your account and start learning",
@@ -1252,7 +1278,6 @@
     "login": "Sign in",
     "errorExists": "There is already an account with this email.",
     "errorGeneric": "Error creating account",
-    "errorNetwork": "An error occurred. Please try again.",
     "name": "Name",
     "email": "Email",
     "password": "Password",
@@ -1261,7 +1286,8 @@
     "birthDateHint": "Daisu is for people aged 16 and over. Nobody will see your date.",
     "errorAge": "You must be at least 16 to use Daisu.",
     "errorTooMany": "Too many attempts. Wait a minute.",
-    "legal": "By creating an account you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>."
+    "legal": "By creating an account you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>.",
+    "errorUnavailable": "We cannot connect to Daisu right now. Try again in a few minutes."
   },
   "LeaderboardPage": {
     "title": "Leaderboard",
@@ -1478,7 +1504,8 @@
     "backToLogin": "Back to sign in",
     "errorGeneric": "An error occurred. Please try again.",
     "email": "Email",
-    "errorTooMany": "Too many attempts. Wait a minute."
+    "errorTooMany": "Too many attempts. Wait a minute.",
+    "errorUnavailable": "We cannot connect to Daisu right now. Try again in a few minutes."
   },
   "ResetPasswordPage": {
     "subtitle": "Reset your password",
@@ -1495,7 +1522,8 @@
     "backToLogin": "Back to sign in",
     "passwordHint": "At least 8 characters.",
     "expiredHelp": "Links work only once and for a short time. Ask for another one to continue.",
-    "askAgain": "Ask for another link"
+    "askAgain": "Ask for another link",
+    "errorUnavailable": "We cannot connect to Daisu right now. Try again in a few minutes."
   },
   "Search": {
     "placeholder": "Search users, rooms, messages…",
@@ -1551,19 +1579,19 @@
       "description": "Chat in Spanish, English and Portuguese with real people, get corrections and learn every day."
     },
     "languages": {
-      "title": "Languages",
+      "title": "Choose Spanish, English or Portuguese",
       "description": "Choose Spanish, English or Portuguese and start practising with native speakers."
     },
     "es": {
-      "title": "Learn Spanish",
+      "title": "Learn Spanish by talking",
       "description": "Chat rooms, books and tips to learn Spanish by talking."
     },
     "en": {
-      "title": "Learn English",
+      "title": "Learn English by talking",
       "description": "Chat rooms, books and tips to learn English by talking."
     },
     "pt": {
-      "title": "Learn Portuguese",
+      "title": "Learn Portuguese by talking",
       "description": "Chat rooms, books and tips to learn Portuguese by talking."
     },
     "resources": {
@@ -1571,23 +1599,23 @@
       "description": "Recommended books, videos, articles and links for Spanish, English and Portuguese."
     },
     "textbooks": {
-      "title": "Textbooks",
+      "title": "Textbooks for learning languages",
       "description": "Recommended books to study Spanish, English and Portuguese."
     },
     "videos": {
-      "title": "Video lessons",
+      "title": "Videos for learning languages",
       "description": "Recommended videos to learn Spanish, English and Portuguese."
     },
     "articles": {
-      "title": "Articles",
+      "title": "Reading for language learners",
       "description": "Recommended reading about languages, culture and study methods."
     },
     "links": {
-      "title": "Useful links",
+      "title": "Websites for learning languages",
       "description": "Recommended sites and tools to learn languages."
     },
     "news": {
-      "title": "News and tips",
+      "title": "Language news and tips",
       "description": "Language tips and news from Daisu."
     },
     "membership": {
@@ -1595,7 +1623,7 @@
       "description": "Compare the Daisu plans and choose yours."
     },
     "about": {
-      "title": "About Daisu",
+      "title": "About us",
       "description": "What Daisu is and why we believe languages are learned by talking."
     },
     "contact": {
@@ -1655,7 +1683,11 @@
     },
     "vocabulary": {
       "title": "Vocabulary"
-    }
+    },
+    "notFound": {
+      "title": "Page not found"
+    },
+    "imageAlt": "Seven people wave under the Spanish words “Habla más idiomas” (speak more languages)."
   },
   "Achievements": {
     "first_message": {

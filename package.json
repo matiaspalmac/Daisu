@@ -6,7 +6,8 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
-    "test": "bun test"
+    "test": "bun test",
+    "test:site": "bun test ./test/site.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -17,8 +17,8 @@ export default function PageHeader({ title, subtitle, image, children }: { title
 
   return (
     <div className="relative text-center mb-10">
-      <Image src="/brand/hola.webp" alt="" width={240} height={107} className="hidden lg:block absolute left-0 top-0 w-32 h-auto -rotate-6" />
-      <Image src="/brand/smile.webp" alt="" width={160} height={160} className="hidden lg:block absolute right-4 top-0 w-20 h-auto rotate-6" />
+      <Image src="/brand/stickers/hola.webp" alt="" width={441} height={224} sizes="208px" className="hidden lg:block absolute left-0 top-0 w-32 h-auto -rotate-6" />
+      <Image src="/brand/stickers/smile.webp" alt="" width={337} height={337} sizes="208px" className="hidden lg:block absolute right-4 top-0 w-20 h-auto rotate-6" />
       <h1 className="text-3xl sm:text-4xl font-extrabold mb-2" style={{ color: 'var(--text)' }}>{title}</h1>
       {subtitle && <p className="text-sm max-w-md mx-auto" style={{ color: 'var(--text2)' }}>{subtitle}</p>}
       {children}

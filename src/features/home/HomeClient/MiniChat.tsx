@@ -1,46 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatCircleIcon, PaperPlaneTiltIcon, XIcon } from '@phosphor-icons/react';
+import { PaperPlaneTiltIcon, XIcon } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 import Avatar from '@/components/ui/avatar';
 import { useRoom } from '@/features/chat/useRoom';
 import Flag from '@/components/ui/flag';
-import { Link } from '@/i18n/routing';
 import type { ChatRoom } from '@/lib/types/chat';
 import type { SessionUser } from '@/lib/types/user';
 
-export default function MiniChat({ rooms, me }: { rooms: ChatRoom[]; me?: SessionUser }) {
+export default function MiniChat({ rooms, me, onClose }: { rooms: ChatRoom[]; me: SessionUser; onClose: () => void }) {
   const t = useTranslations('HomePage');
-  const [open, setOpen] = useState(false);
   const [room, setRoom] = useState<ChatRoom | null>(null);
+  const close = useRef<HTMLButtonElement>(null);
 
-  if (!open) {
-    return (
-      <button onClick={() => setOpen(true)} title={t('miniChat.title')} aria-label={t('miniChat.title')}
-        className="rise fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center bg-[var(--primary)] text-white">
-        <ChatCircleIcon size={24} />
-        <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-green-400" />
-      </button>
-    );
-  }
+  useEffect(() => close.current?.focus({ preventScroll: true }), []);
+
   return (
-    <section aria-label={t('miniChat.title')} className="rise fixed bottom-6 right-6 z-40 w-72 sm:w-80 max-h-[420px] rounded-2xl overflow-hidden shadow-2xl flex flex-col bg-[var(--surface)] border border-[var(--border)]">
+    <section aria-label={t('miniChat.title')} onKeyDown={e => { if (e.key === 'Escape') onClose(); }} className="rise absolute bottom-6 right-4 sm:right-6 w-72 sm:w-80 max-h-[420px] rounded-2xl overflow-hidden shadow-2xl flex flex-col bg-[var(--surface)] border border-[var(--border)]">
       <div className="px-4 py-3 flex items-center gap-2 bg-[var(--primary)] text-white">
         <h2 className="font-bold text-sm flex-1">{t('miniChat.title')}</h2>
-        {me && rooms.slice(0, 3).map(r => (
+        {rooms.slice(0, 3).map(r => (
           <button key={r.id} onClick={() => setRoom(r)} aria-pressed={room?.id === r.id} title={r.name} aria-label={r.name}
             className="h-7 min-w-8 px-1.5 inline-flex items-center justify-center rounded-lg text-xs font-bold bg-white/20 aria-pressed:bg-white aria-pressed:text-[#130F54]">
             {r.language ? <Flag code={r.language} size={18} /> : '#'}
           </button>
         ))}
-        <button onClick={() => setOpen(false)} aria-label={t('miniChat.close')} className="w-7 h-7 rounded-full flex items-center justify-center bg-white/20"><XIcon size={12} weight="bold" /></button>
+        <button ref={close} onClick={onClose} aria-label={t('miniChat.close')} className="w-7 h-7 rounded-full flex items-center justify-center bg-white/20"><XIcon size={12} weight="bold" /></button>
       </div>
-      {!me ? (
-        <div className="text-center p-6">
-          <p className="text-sm font-bold mb-1">{t('miniChat.loginTitle')}</p>
-          <p className="text-sm mb-3 text-[var(--text2)]">{t('miniChat.loginDesc')}</p>
-          <Link href="/login" className="btn btn-primary">{t('miniChat.loginButton')}</Link>
-        </div>
-      ) : room ? <MiniRoom key={room.id} room={room} me={me} /> : (
+      {room ? <MiniRoom key={room.id} room={room} me={me} /> : (
         <p className="text-center text-sm p-8 text-[var(--text2)]">{t('miniChat.selectRoom')}</p>
       )}
     </section>

@@ -75,12 +75,37 @@
     },
     "miniChat": {
       "title": "Chat ao Vivo",
-      "loginTitle": "Entre no chat ao vivo!",
-      "loginDesc": "Faça login para conversar com falantes nativos em tempo real",
-      "loginButton": "Entrar",
       "selectRoom": "Escolha uma sala acima.",
       "close": "Fechar chat",
       "send": "Enviar"
+    },
+    "helper": {
+      "practice": {
+        "text": "Oi! Que idioma você quer praticar?",
+        "button": "Criar conta grátis"
+      },
+      "xtudo": {
+        "text": "Por que x‑tudo começa com x? A resposta está no inglês.",
+        "button": "Descobrir"
+      },
+      "resources": {
+        "text": "Separei uns sites ótimos para aprender.",
+        "button": "Ver"
+      },
+      "room": {
+        "text": "Que bom te ver! Vamos dar um oi numa sala?",
+        "button": "Ir para o chat"
+      },
+      "quiz": {
+        "text": "São só cinco perguntas. Topa o quiz de hoje?",
+        "button": "Fazer o quiz"
+      },
+      "talks": {
+        "text": "Com vergonha de falar? Dá para entrar nas conversas só para ouvir.",
+        "button": "Ver conversas"
+      },
+      "open": "Sugestões do Daisu",
+      "close": "Fechar mensagem"
     }
   },
   "Header": {
@@ -1242,7 +1267,8 @@
     "errorTooMany": "Tentativas demais. Espere um minuto.",
     "email": "E-mail",
     "password": "Senha",
-    "errorBanned": "Esta conta está suspensa. Se você acha que é um erro, escreva para nós."
+    "errorBanned": "Esta conta está suspensa. Se você acha que é um erro, escreva para nós.",
+    "errorUnavailable": "Não conseguimos conectar ao Daisu agora. Tente de novo em alguns minutos."
   },
   "RegisterPage": {
     "subtitle": "Crie sua conta e comece a aprender",
@@ -1252,7 +1278,6 @@
     "login": "Entre",
     "errorExists": "Já existe uma conta com este e-mail.",
     "errorGeneric": "Erro ao criar a conta",
-    "errorNetwork": "Ocorreu um erro. Tente novamente.",
     "name": "Nome",
     "email": "E-mail",
     "password": "Senha",
@@ -1261,7 +1286,8 @@
     "birthDateHint": "O Daisu é a partir dos 16 anos. Ninguém verá sua data.",
     "errorAge": "Você precisa ter pelo menos 16 anos para usar o Daisu.",
     "errorTooMany": "Muitas tentativas. Espere um minuto.",
-    "legal": "Ao criar a conta você aceita os <terms>termos</terms> e a <privacy>política de privacidade</privacy>."
+    "legal": "Ao criar a conta você aceita os <terms>termos</terms> e a <privacy>política de privacidade</privacy>.",
+    "errorUnavailable": "Não conseguimos conectar ao Daisu agora. Tente de novo em alguns minutos."
   },
   "LeaderboardPage": {
     "title": "Classificação",
@@ -1478,7 +1504,8 @@
     "backToLogin": "Voltar ao login",
     "errorGeneric": "Ocorreu um erro. Tente novamente.",
     "email": "E-mail",
-    "errorTooMany": "Muitas tentativas. Espere um minuto."
+    "errorTooMany": "Muitas tentativas. Espere um minuto.",
+    "errorUnavailable": "Não conseguimos conectar ao Daisu agora. Tente de novo em alguns minutos."
   },
   "ResetPasswordPage": {
     "subtitle": "Redefinir senha",
@@ -1495,7 +1522,8 @@
     "backToLogin": "Voltar ao login",
     "passwordHint": "Pelo menos 8 caracteres.",
     "expiredHelp": "Os links funcionam só uma vez e por pouco tempo. Peça outro para continuar.",
-    "askAgain": "Pedir outro link"
+    "askAgain": "Pedir outro link",
+    "errorUnavailable": "Não conseguimos conectar ao Daisu agora. Tente de novo em alguns minutos."
   },
   "Search": {
     "placeholder": "Buscar usuários, salas, mensagens…",
@@ -1551,19 +1579,19 @@
       "description": "Converse em espanhol, inglês e português com pessoas de verdade, receba correções e aprenda todos os dias."
     },
     "languages": {
-      "title": "Idiomas",
+      "title": "Escolha espanhol, inglês ou português",
       "description": "Escolha espanhol, inglês ou português e comece a praticar com falantes nativos."
     },
     "es": {
-      "title": "Aprenda espanhol",
+      "title": "Aprenda espanhol conversando",
       "description": "Salas de chat, livros e dicas para aprender espanhol conversando."
     },
     "en": {
-      "title": "Aprenda inglês",
+      "title": "Aprenda inglês conversando",
       "description": "Salas de chat, livros e dicas para aprender inglês conversando."
     },
     "pt": {
-      "title": "Aprenda português",
+      "title": "Aprenda português conversando",
       "description": "Salas de chat, livros e dicas para aprender português conversando."
     },
     "resources": {
@@ -1571,23 +1599,23 @@
       "description": "Livros, vídeos, artigos e links recomendados para espanhol, inglês e português."
     },
     "textbooks": {
-      "title": "Livros e manuais",
+      "title": "Livros para aprender idiomas",
       "description": "Livros recomendados para estudar espanhol, inglês e português."
     },
     "videos": {
-      "title": "Videoaulas",
+      "title": "Vídeos para aprender idiomas",
       "description": "Vídeos recomendados para aprender espanhol, inglês e português."
     },
     "articles": {
-      "title": "Artigos",
+      "title": "Leituras para aprender idiomas",
       "description": "Leituras recomendadas sobre idiomas, cultura e métodos de estudo."
     },
     "links": {
-      "title": "Links úteis",
+      "title": "Sites para aprender idiomas",
       "description": "Sites e ferramentas recomendados para aprender idiomas."
     },
     "news": {
-      "title": "Notícias e dicas",
+      "title": "Notícias e dicas de idiomas",
       "description": "Dicas de idiomas e novidades do Daisu."
     },
     "membership": {
@@ -1595,7 +1623,7 @@
       "description": "Compare os planos do Daisu e escolha o seu."
     },
     "about": {
-      "title": "Sobre o Daisu",
+      "title": "Quem somos",
       "description": "O que é o Daisu e por que acreditamos que idiomas se aprendem conversando."
     },
     "contact": {
@@ -1655,7 +1683,11 @@
     },
     "vocabulary": {
       "title": "Vocabulário"
-    }
+    },
+    "notFound": {
+      "title": "Página não encontrada"
+    },
+    "imageAlt": "Sete pessoas acenam sob as palavras em espanhol “Habla más idiomas” (fale mais idiomas)."
   },
   "Achievements": {
     "first_message": {

@@ -5,7 +5,9 @@ RUN bun install --frozen-lockfile
 COPY . .
 # Written into the pages: the canonical address and the sitemap
 ARG APP_URL
-ENV APP_URL=$APP_URL NEXT_TELEMETRY_DISABLED=1
+# Any value keeps a test server out of the search engines
+ARG NOINDEX
+ENV APP_URL=$APP_URL NOINDEX=$NOINDEX NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
 
 FROM oven/bun:1.5-alpine

@@ -1,5 +1,8 @@
 export const SIGNED_OUT = 'daisu:signed-out'
 
+/** Whether the API did not answer: the failure of the server that should reach it is a 404 when it does not exist. */
+export const isDown = (status: number) => status === 404 || status >= 500
+
 /** fetch to the API, which lives on this same origin: the browser adds the session cookie by itself. */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(path, {
