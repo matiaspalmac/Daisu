@@ -199,7 +199,7 @@ export default function ConversationView({ conversation, myId, onBack, onRead }:
           <button onClick={() => edit(null)} aria-label={t('cancel')} className="p-1 rounded-full"><XIcon size={14} /></button>
         </div>
       )}
-      {!canWrite ? <p className="px-4 py-4 text-sm text-center border-t border-[var(--border)] text-[var(--text2)]">{t('writeFirst')}</p> : <form onSubmit={submit} className="px-4 py-3 border-t border-[var(--border)] relative flex items-center gap-2">
+      {!canWrite ? <p className="px-4 py-4 text-sm text-center border-t border-[var(--border)] text-[var(--text2)]">{t('cannotWrite')}</p> : <form onSubmit={submit} className="px-4 py-3 border-t border-[var(--border)] relative flex items-center gap-2">
         <input value={text} onChange={e => write(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && editing) edit(null) }} maxLength={5000} autoComplete="off" autoFocus
           placeholder={t('inputPlaceholder')} aria-label={t('inputPlaceholder')}
           className="flex-1 min-w-0 px-4 py-2 rounded-full text-base md:text-sm bg-[var(--surface2)] border border-[var(--border)] focus:border-[var(--primary)]" />

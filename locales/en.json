@@ -256,7 +256,6 @@
       "userOffline": "That person is not online right now",
       "cooldown": "You must wait {minutes} min before inviting again",
       "cooldownUser": "You must wait {minutes} min before inviting {name} again",
-      "blocked": "You cannot invite this person",
       "sendError": "Could not send private invite",
       "modalTitle": "{name} wants to chat with you privately",
       "accept": "Accept",
@@ -435,7 +434,7 @@
       "forever": "Permanent",
       "unban": "Let back in"
     },
-    "writeFirst": "This person only gets messages from people they write to first."
+    "cannotWrite": "You cannot write to this person right now."
   },
   "Dashboard": {
     "title": "Administration",
@@ -570,7 +569,8 @@
         "public": "Public",
         "private": "Private",
         "daily": "Daily themed"
-      }
+      },
+      "staysPrivate": "A private room cannot be made public: its messages would be visible."
     },
     "moderation": {
       "floodTitle": "Too many messages in a row",
@@ -1315,9 +1315,9 @@
     "report": "Report",
     "viewProfile": "View profile",
     "findPeople": "Find someone to talk to",
-    "writeFirst": "This person only gets messages from people they write to first.",
     "loadError": "Your conversations could not be loaded.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "cannotWrite": "You cannot write to this person right now."
   },
   "VocabularyPage": {
     "title": "Vocabulary",

@@ -259,7 +259,8 @@ function EditRoom({ room, onSave, onClose }: { room: Room; onSave: (changes: obj
           </label>
         </div>
         <label className="block"><span className="label">{t('editRoom.type')}</span>
-          <select name="type" defaultValue={room.type || 'public'} className="input">{(['public', 'private'] as const).map(type => <option key={type} value={type}>{t(`editRoom.types.${type}`)}</option>)}</select>
+          <select name="type" defaultValue={room.type || 'public'} disabled={room.type === 'private'} aria-describedby="room-type-help" className="input">{(['public', 'private'] as const).map(type => <option key={type} value={type}>{t(`editRoom.types.${type}`)}</option>)}</select>
+          {room.type === 'private' && <span id="room-type-help" className="block mt-1 text-sm text-[var(--text2)]">{t('editRoom.staysPrivate')}</span>}
         </label>
         <button className="btn btn-primary w-full">{t('editRoom.save')}</button>
       </form>

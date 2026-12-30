@@ -256,7 +256,6 @@
       "userOffline": "Esa persona no está conectada ahora mismo",
       "cooldown": "Debes esperar {minutes} min para volver a invitar",
       "cooldownUser": "Debes esperar {minutes} min para volver a invitar a {name}",
-      "blocked": "No puedes invitar a esta persona",
       "sendError": "No se pudo enviar la invitación privada",
       "modalTitle": "{name} quiere chatear contigo por privado",
       "accept": "Aceptar",
@@ -435,7 +434,7 @@
       "forever": "Permanente",
       "unban": "Readmitir"
     },
-    "writeFirst": "Esta persona solo recibe mensajes de quien ella escribe primero."
+    "cannotWrite": "Ahora mismo no puedes escribir a esta persona."
   },
   "Dashboard": {
     "title": "Administración",
@@ -570,7 +569,8 @@
         "public": "Pública",
         "private": "Privada",
         "daily": "Temático diario"
-      }
+      },
+      "staysPrivate": "Una sala privada no se puede hacer pública: se verían sus mensajes."
     },
     "moderation": {
       "floodTitle": "Muchos mensajes seguidos",
@@ -1315,9 +1315,9 @@
     "report": "Reportar",
     "viewProfile": "Ver perfil",
     "findPeople": "Encontrar con quién hablar",
-    "writeFirst": "Esta persona solo recibe mensajes de quien ella escribe primero.",
     "loadError": "No se pudieron cargar tus conversaciones.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "cannotWrite": "Ahora mismo no puedes escribir a esta persona."
   },
   "VocabularyPage": {
     "title": "Vocabulario",

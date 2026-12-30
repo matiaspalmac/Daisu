@@ -49,11 +49,10 @@ export default function MiniProfileModal({ userId, myId, onClose }: { userId: nu
   const invite = async () => {
     setBusy(true)
     try {
-      const { status, retryAfterMs = 0 } = await socket.request<{ status: 'sent' | 'offline' | 'blocked' | 'write_first' | 'cooldown'; retryAfterMs?: number }>('private-chat-invite', { toUserId: userId })
+      const { status, retryAfterMs = 0 } = await socket.request<{ status: 'sent' | 'offline' | 'unavailable' | 'cooldown'; retryAfterMs?: number }>('private-chat-invite', { toUserId: userId })
       if (status === 'sent') { toast.success(t('privateInvite.sent')); onClose() }
       else if (status === 'offline') toast.error(t('privateInvite.userOffline'))
-      else if (status === 'blocked') toast.error(t('privateInvite.blocked'))
-      else if (status === 'write_first') toast.error(t('writeFirst'))
+      else if (status === 'unavailable') toast.error(t('cannotWrite'))
       else toast.error(t('privateInvite.cooldown', { minutes: Math.ceil(retryAfterMs / 60_000) }))
     } catch {
       toast.error(t('privateInvite.sendError'))
@@ -68,7 +67,7 @@ export default function MiniProfileModal({ userId, myId, onClose }: { userId: nu
       const res = await apiFetch('/api/dms', { method: 'POST', body: JSON.stringify({ userId }) })
       const answer = await res.json()
       if (res.ok) return router.push(`/messages?conversation=${answer.id}`)
-      toast.error(t(answer.code === 'WRITE_FIRST' ? 'writeFirst' : 'toast.actionError'))
+      toast.error(t(answer.code === 'CANNOT_WRITE' ? 'cannotWrite' : 'toast.actionError'))
     } catch {
       toast.error(t('toast.actionError'))
     } finally {
