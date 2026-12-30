@@ -73,7 +73,7 @@ export default function EditUserModal({ user, onSave, onBirthDate, onClose }: { 
     <Modal title={t('editUser.title')} closeLabel={t('close')} onClose={onClose} className="max-w-md">
       <form onSubmit={save} className="space-y-4">
         <p className="text-sm break-all text-[var(--text2)]">#{user.id} · {user.email}</p>
-        <div><span className="label">{t('editUser.image')}</span><span className="flex items-center gap-3"><Avatar name={draft.name} image={draft.image} size={48} />{picture('image')}</span></div>
+        <div><span className="label">{t('editUser.image')}</span><span className="flex items-center gap-3"><Avatar id={user.id} name={draft.name} image={draft.image} size={48} />{picture('image')}</span></div>
         <div>
           <span className="label">{t('editUser.cover')}</span>
           {draft.cover_image && <img src={draft.cover_image} alt="" className="w-full h-20 mb-2 rounded-xl object-cover" />}

@@ -32,7 +32,7 @@ export default function RoomMembersPanel({ room, canAppoint, onClose }: { room: 
       <ul className="space-y-1">
         {members?.map(m => (
           <li key={m.id} className="flex items-center gap-3 p-2 rounded-xl">
-            <Avatar name={m.name} image={m.image} size={32} />
+            <Avatar id={m.id} name={m.name} image={m.image} size={32} />
             <span className="flex-1 min-w-0 flex items-center gap-1.5 text-sm font-semibold"><span className="truncate">{m.name}</span> <Languages speaks={m.nativelang} learns={m.target_lang} /></span>
             <span className="flex items-center gap-1 text-xs text-[var(--text3)]">{m.role === 'owner' && <CrownIcon size={13} className="text-[var(--warning)]" />} {m.role === 'moderator' && <ShieldIcon size={13} className="text-[var(--primary-text)]" />} {t(`roomMembers.${m.role}`)}</span>
             {canAppoint && !room.is_direct && m.role !== 'owner' && (

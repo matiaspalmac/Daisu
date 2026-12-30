@@ -35,7 +35,7 @@ export default function Connections({ user }: { user: string }) {
             {followers.data.map(f => (
               <li key={f.id}>
                 <Link href={`/chat?user=${f.id}`} className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--surface2)]">
-                  <Avatar name={f.name} image={f.image} size={40} /><span className="text-sm font-semibold truncate">{f.name}</span>
+                  <Avatar id={f.id} name={f.name} image={f.image} size={40} /><span className="text-sm font-semibold truncate">{f.name}</span>
                 </Link>
               </li>
             ))}
@@ -58,7 +58,7 @@ export default function Connections({ user }: { user: string }) {
           <ul className="space-y-2">
             {blocked.data.map(u => (
               <li key={u.id} className="flex items-center gap-2.5">
-                <Avatar name={u.name} image={u.image} size={36} /><span className="flex-1 min-w-0 truncate text-sm font-semibold">{u.name}</span>
+                <Avatar id={u.id} name={u.name} image={u.image} size={36} /><span className="flex-1 min-w-0 truncate text-sm font-semibold">{u.name}</span>
                 <button onClick={() => unblock(u.id)} className="btn btn-quiet btn-sm">{t('connections.unblock')}</button>
               </li>
             ))}

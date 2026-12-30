@@ -65,7 +65,7 @@ export default function EditProfile({ me, onSave, onClose }: { me: SessionUser; 
     <form onSubmit={submit} className={`${card} space-y-5 mb-6`}>
       <h2 className="text-xl font-bold">{t('editTitle')}</h2>
       <div className="flex flex-wrap items-center gap-3">
-        <Avatar name={draft.name} image={draft.image} size={72} />
+        <Avatar id={me.id} name={draft.name} image={draft.image} size={72} />
         {picture('image', t('photoChange'))}
         {picture('cover_image', t('coverChange'))}
         {draft.cover_image && <img src={draft.cover_image} alt="" className="h-18 w-40 rounded-xl object-cover" />}

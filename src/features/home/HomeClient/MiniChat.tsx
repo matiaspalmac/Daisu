@@ -48,7 +48,7 @@ function MiniRoom({ room, me }: { room: ChatRoom; me: SessionUser }) {
         {state === 'ready' && messages.length === 0 && <p className="text-center text-xs py-4 text-[var(--text3)]">{t('rooms.openChat')}</p>}
         {messages.map(m => (
           <div key={m.clientTempId ?? m.id} className={`flex gap-2 text-sm ${m.status ? 'opacity-60' : ''}`}>
-            <Avatar name={m.username} image={m.userImage} size={20} />
+            <Avatar id={m.senderId} name={m.username} image={m.userImage} size={20} />
             <p className="min-w-0 break-words"><b className="text-[var(--primary-text)]">{m.username}</b> <span className="text-[var(--text2)]">{m.content}</span></p>
           </div>
         ))}

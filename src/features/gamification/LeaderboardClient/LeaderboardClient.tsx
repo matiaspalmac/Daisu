@@ -37,7 +37,7 @@ export default function LeaderboardClient() {
                 const entry = entries[rank - 1]
                 return (
                   <div key={rank} className="text-center min-w-0">
-                    <Avatar name={entry.name} image={entry.image} size={rank === 1 ? 96 : 64} className="mx-auto mb-2 ring-4 ring-[var(--surface)]" />
+                    <Avatar id={entry.id} name={entry.name} image={entry.image} size={rank === 1 ? 96 : 64} className="mx-auto mb-2 ring-4 ring-[var(--surface)]" />
                     <p className="text-sm font-semibold truncate">{entry.name}</p>
                     <p className="text-xs mb-2 text-[var(--text2)]">{t('xpValue', { xp: entry.xp.toLocaleString(locale) })}</p>
                     <div className={`rounded-t-2xl flex items-center justify-center text-4xl font-extrabold ${style}`} style={{ fontFamily: 'var(--font-display)' }}>{rank}</div>
@@ -62,7 +62,7 @@ export default function LeaderboardClient() {
                     <td className="px-3 sm:px-4 py-3 font-bold text-[var(--text2)]">{i + 1}</td>
                     <th scope="row" className="px-2 py-3 text-left max-w-0 w-full">
                       <span className="flex items-center gap-2.5">
-                        <Avatar name={entry.name} image={entry.image} size={36} />
+                        <Avatar id={entry.id} name={entry.name} image={entry.image} size={36} />
                         <span className="truncate font-semibold">{entry.name}</span>
                         {entry.id === me && <span className="tag tone-primary">{t('you')}</span>}
                       </span>

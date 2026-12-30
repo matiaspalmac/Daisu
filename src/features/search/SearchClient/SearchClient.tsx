@@ -168,7 +168,7 @@ export default function SearchClient() {
           {usersTotal > 0 && (
             <Section title={browsing ? undefined : t("users")}>
               {results.users!.map((u) => (
-                <Result key={u.id} href={`/chat?user=${u.id}`} picture={<Avatar name={u.name} image={u.image} size={48} />} title={u.name}>
+                <Result key={u.id} href={`/chat?user=${u.id}`} picture={<Avatar id={u.id} name={u.name} image={u.image} size={48} />} title={u.name}>
                   <Languages speaks={u.nativelang} learns={u.target_lang || u.learninglang} size={18} />
                   {u.level && <span className="tag tone-primary">{u.level}</span>}
                   {u.country && <span className="tag max-w-full break-words">{u.country}</span>}

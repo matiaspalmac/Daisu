@@ -16,11 +16,13 @@ interface EventDetailProps {
 
 export default function EventDetail({ event, onClose, onRegister, onUnregister, onCancel }: EventDetailProps) {
   const t = useTranslations('EventsPage');
+  const languages = useTranslations('Languages');
   const date = useDate();
   const { data: attendees = [] } = useApi<Array<{ user_id: number; name: string; image: string }>>(`/api/events/${event.id}/attendees`);
   const full = isFull(event);
 
   const facts = [
+    [t('create.langLabel'), event.language ? languages(event.language) : '—'],
     [t('detail.starts'), date(event.starts_at)],
     [t('detail.ends'), date(event.ends_at)],
     [t('detail.host'), event.host_name || '—'],
@@ -56,7 +58,7 @@ export default function EventDetail({ event, onClose, onRegister, onUnregister, 
             <h3 className="text-sm font-bold mb-2">{t('detail.attendeeList')}</h3>
             <ul className="flex flex-wrap gap-1.5">
               {attendees.map(a => (
-                <li key={a.user_id} className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs bg-[var(--surface2)]"><Avatar name={a.name} image={a.image} size={20} /> {a.name}</li>
+                <li key={a.user_id} className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs bg-[var(--surface2)]"><Avatar id={a.user_id} name={a.name} image={a.image} size={20} /> {a.name}</li>
               ))}
             </ul>
           </section>

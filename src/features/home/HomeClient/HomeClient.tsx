@@ -78,7 +78,7 @@ export default function HomeClient() {
               </motion.h1>
               <p className="text-lg sm:text-xl font-medium max-w-md mx-auto lg:mx-0 mb-8" style={{ color: 'var(--text)' }}>{t('hero.subtitle')}</p>
               <div className="flex flex-wrap justify-center lg:justify-start gap-3">
-                <Link href={signedIn ? '/chat' : '/register'} className="px-7 py-4 rounded-2xl font-bold text-lg text-white bg-[var(--primary)] hover:-translate-y-1 transition-transform">{t('hero.ctaPrimary')}</Link>
+                <Link href={signedIn ? '/chat' : '/register'} className="inline-flex items-center gap-3 px-6 sm:px-9 py-5 rounded-2xl font-bold text-lg sm:text-xl text-white bg-[var(--primary)] hover:-translate-y-1 transition-transform">{t('hero.ctaPrimary')} <ArrowRightIcon size={22} weight="bold" className="flex-shrink-0" /></Link>
                 {SHOW_PLANS && <Link href="/membership" className="px-7 py-4 rounded-2xl font-bold text-lg text-[var(--text)] bg-[var(--surface)] border border-[var(--border)] hover:-translate-y-1 transition-transform">{t('hero.ctaSecondary')}</Link>}
               </div>
             </div>

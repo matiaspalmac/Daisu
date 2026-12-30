@@ -37,7 +37,7 @@ export default function RoomInvitationsPanel({ invites, onClose, onAnswered }: R
         {invites.map(invite => (
           <li key={invite.id} className="p-3 rounded-xl bg-[var(--surface2)]">
             <p className="flex items-center gap-2 text-sm mb-2">
-              <Avatar name={invite.inviter_name} image={invite.inviter_image} size={28} />
+              <Avatar id={invite.inviter_id} name={invite.inviter_name} image={invite.inviter_image} size={28} />
               <span className="min-w-0"><b>{invite.inviter_name}</b> {t('invitations.invitedYouTo')} <b>{invite.room_name}</b></span>
             </p>
             <div className="flex gap-2">

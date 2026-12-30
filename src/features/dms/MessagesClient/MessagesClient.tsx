@@ -123,7 +123,7 @@ function ConversationItem({ conversation: c, active, onClick }: { conversation: 
     <button onClick={onClick} aria-current={active || undefined}
       className="w-full flex items-center gap-3 px-4 py-3 text-left border-l-2 border-transparent hover:bg-[var(--surface2)] aria-[current]:bg-[var(--primary-light)] aria-[current]:border-[var(--primary)]">
       <span className="relative flex-shrink-0">
-        <Avatar name={c.otherUser.name} image={c.otherUser.image} size={44} />
+        <Avatar id={c.otherUser.id} name={c.otherUser.name} image={c.otherUser.image} size={44} />
         {presence && <OnlineIndicator isOnline={presence.isOnline} size={12} className="absolute bottom-0 right-0" />}
         {c.unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-white text-xs font-bold flex items-center justify-center">{c.unreadCount > 99 ? '99+' : c.unreadCount}</span>

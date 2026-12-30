@@ -22,7 +22,7 @@ const HEIGHT = { chica: 476, chico: 448 };
 /** The message that was closed last. While it is there, the balloon does not open by itself. */
 const CLOSED = 'daisu-helper';
 
-/** One of the characters offers things to do. The messages are written beforehand: it is neither a person nor an AI, and must not look like one. */
+/** One of the characters (on small screens, the mascot) offers things to do. The messages are written beforehand: it is neither a person nor an AI, and must not look like one. */
 export default function Helper({ rooms, me }: { rooms: ChatRoom[]; me?: SessionUser }) {
   const t = useTranslations('HomePage.helper');
   const [index, setIndex] = useState(0);
@@ -59,12 +59,13 @@ export default function Helper({ rooms, me }: { rooms: ChatRoom[]; me?: SessionU
       {chat && me ? <MiniChat rooms={rooms} me={me} onClose={() => { setChat(false); requestAnimationFrame(() => character.current?.focus({ preventScroll: true })); }} /> : (
         <div className="absolute bottom-0 right-1 sm:right-4 flex flex-row-reverse items-end pointer-events-none" onKeyDown={e => { if (e.key === 'Escape' && open) close(); }}>
           <button ref={character} onClick={open ? close : next} aria-expanded={open} aria-controls="helper-message" aria-label={t('open')}
-            className="rise pointer-events-auto flex-shrink-0 w-16 lg:w-40 rounded-t-3xl transition-transform hover:-translate-y-1 motion-reduce:transform-none">
-            <Image src={`/brand/${who}.webp`} alt="" width={480} height={HEIGHT[who]} sizes="(min-width: 1024px) 160px, 64px" className="w-full h-auto" />
+            className="rise pointer-events-auto flex-shrink-0 w-20 lg:w-40 rounded-t-3xl transition-transform hover:-translate-y-1 motion-reduce:transform-none">
+            <Image src={`/brand/${who}.webp`} alt="" width={480} height={HEIGHT[who]} sizes="160px" className="max-lg:hidden w-full h-auto" />
+            <Image src="/brand/mascota.webp" alt="" width={403} height={350} sizes="80px" className="lg:hidden w-full h-auto" />
           </button>
           <div id="helper-message" role="status" className="mb-6 lg:mb-14">
             {open && (
-              <div className="rise pointer-events-auto relative w-[min(17.25rem,calc(100vw-5.5rem))] p-4 rounded-3xl shadow-2xl bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]">
+              <div className="rise pointer-events-auto relative w-[min(17.25rem,calc(100vw-6.5rem))] p-4 rounded-3xl shadow-2xl bg-[var(--surface)] text-[var(--text)] border border-[var(--border)]">
                 <span aria-hidden="true" className="absolute -right-[7px] bottom-6 w-3 h-3 rotate-45 bg-[var(--surface)] border-t border-r border-[var(--border)]" />
                 <p className="pr-8 mb-3 font-semibold leading-snug">{t(`${id}.text`)}</p>
                 {id === 'room' && rooms.length > 0

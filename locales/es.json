@@ -1365,7 +1365,7 @@
     "filters": {
       "search": "Buscar una palabra",
       "allLangs": "Todos los idiomas",
-      "allLevels": "Todas",
+      "allLevels": "Todas las palabras",
       "refresh": "Actualizar",
       "mastery": "Cuánto la dominas"
     },
@@ -1407,7 +1407,8 @@
     "review": {
       "title": "{count, plural, one {Tienes # palabra para repasar} other {Tienes # palabras para repasar}}",
       "text": "Son solo unos minutos y ayuda a no olvidarlas."
-    }
+    },
+    "more": "¿Quieres guardar otra palabra?"
   },
   "EventsPage": {
     "title": "Eventos",
