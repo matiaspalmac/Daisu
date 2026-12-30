@@ -61,17 +61,18 @@ export default function TalkPanel({ roomId, myId, canModerate }: { roomId: numbe
   }
 
   return (
-    <details open aria-label={t('title')} className="group flex-shrink-0 max-h-[40%] overflow-y-auto bg-[var(--primary-light)] text-[var(--text)] border-b border-[var(--border)]">
-      <summary className="flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+    <details aria-label={t('title')} className="group flex-shrink-0 max-h-[40%] overflow-y-auto bg-[var(--primary-light)] text-[var(--text)] border-b border-[var(--border)]">
+      <summary className="flex flex-wrap items-center gap-x-2 px-4 py-1.5 text-sm font-semibold cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <ChatsIcon size={17} weight="fill" className="flex-shrink-0 text-[var(--primary-text)]" />
         <span className="flex-1 min-w-0 truncate">{talk.topic || talk.title}</span>
+        {half > 0 && now >= half && <span className="max-sm:order-last max-sm:basis-full flex items-center gap-1.5 text-xs text-[var(--primary-text)]"><ArrowsClockwiseIcon size={14} className="flex-shrink-0" /> {t('switchNow')}</span>}
         <span className="flex-shrink-0 text-xs font-medium text-[var(--text2)]">{now < starts ? t('startsAt', { time: time(starts) }) : t('until', { time: time(ends) })}</span>
         <CaretDownIcon size={14} className="flex-shrink-0 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="px-4 pb-3 space-y-2">
-        {half > 0 && (
-          <p className={`flex items-center gap-2 text-sm ${now >= half ? 'font-semibold' : 'text-[var(--text2)]'}`}>
-            <ArrowsClockwiseIcon size={16} className="flex-shrink-0" /> {now >= half ? t('switchNow') : t('switchAt', { time: time(half) })}
+      <div className="px-4 pt-1.5 pb-3 space-y-2">
+        {now < half && (
+          <p className="flex items-center gap-2 text-sm text-[var(--text2)]">
+            <ArrowsClockwiseIcon size={16} className="flex-shrink-0" /> {t('switchAt', { time: time(half) })}
           </p>
         )}
         {talk.questions.length > 0 && (

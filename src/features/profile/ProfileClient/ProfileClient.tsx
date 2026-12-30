@@ -66,7 +66,7 @@ function Profile({ me }: { me: SessionUser }) {
           )}
       </div>
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3 px-2 sm:px-6 mb-6">
-        <Avatar name={me.name} image={me.image} size={112} className="relative -mt-14 border-4 border-[var(--bg)]" />
+        <Avatar id={me.id} name={me.name} image={me.image} size={112} className="relative -mt-14 border-4 border-[var(--bg)]" />
         <div className="flex-1 min-w-56 pt-3">
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight break-words">{me.name}</h1>
           <div className="flex flex-wrap items-center gap-2 mt-1.5">

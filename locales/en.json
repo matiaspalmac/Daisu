@@ -1365,7 +1365,7 @@
     "filters": {
       "search": "Search for a word",
       "allLangs": "All languages",
-      "allLevels": "All",
+      "allLevels": "All words",
       "refresh": "Refresh",
       "mastery": "How well you know it"
     },
@@ -1407,7 +1407,8 @@
     "review": {
       "title": "{count, plural, one {You have # word to review} other {You have # words to review}}",
       "text": "It only takes a few minutes and helps you remember them."
-    }
+    },
+    "more": "Want to save another word?"
   },
   "EventsPage": {
     "title": "Events",

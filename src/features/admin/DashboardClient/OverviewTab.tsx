@@ -56,7 +56,7 @@ export default function OverviewTab({ stats, pending, newUsers, analytics, onUse
               {newUsers.slice(0, 8).map(u => (
                 <li key={u.id}>
                   <button onClick={() => onUser(u.id)} className="w-full flex items-center gap-2.5 p-2 -mx-2 rounded-xl text-left cursor-pointer hover:bg-[var(--surface2)]">
-                    <Avatar name={u.name} image={u.image} size={32} />
+                    <Avatar id={u.id} name={u.name} image={u.image} size={32} />
                     <span className="flex-1 min-w-0 truncate text-sm font-semibold">{u.name}</span>
                     <span className="text-sm text-[var(--text2)]">{format.relativeTime(new Date(u.created_at), now)}</span>
                   </button>

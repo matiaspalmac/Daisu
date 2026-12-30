@@ -154,7 +154,7 @@ export default function ConversationView({ conversation, myId, onBack, onRead }:
       <header className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border)]">
         <button onClick={onBack} aria-label={t('back')} className="md:hidden w-8 h-8 flex items-center justify-center rounded-full hover:bg-[var(--surface2)] text-[var(--text2)]"><ArrowLeftIcon size={18} /></button>
         <span className="relative">
-          <Avatar name={otherUser.name} image={otherUser.image} size={36} />
+          <Avatar id={otherUser.id} name={otherUser.name} image={otherUser.image} size={36} />
           {presence && <OnlineIndicator isOnline={presence.isOnline} size={11} className="absolute bottom-0 right-0" />}
         </span>
         <div className="min-w-0">

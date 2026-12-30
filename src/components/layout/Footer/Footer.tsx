@@ -44,14 +44,14 @@ export default function Footer() {
                 { href: '/resources', icon: BookOpenIcon, label: t('resources') },
               ].map(item => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm flex items-center gap-2 transition-colors text-[var(--text2)] hover:text-[#FFC531]">
+                  <Link href={item.href} className="text-sm flex items-center gap-2 min-h-6 transition-colors text-[var(--text2)] hover:text-[#FFC531]">
                     <item.icon size={13} /> {item.label}
                   </Link>
                 </li>
               ))}
               <SignedIn>
                 <li>
-                  <Link href="/chat" className="text-sm flex items-center gap-2 transition-colors text-[var(--text2)] hover:text-[#FFC531]">
+                  <Link href="/chat" className="text-sm flex items-center gap-2 min-h-6 transition-colors text-[var(--text2)] hover:text-[#FFC531]">
                     <ChatCircleIcon size={13} /> {t('chat')}
                   </Link>
                 </li>

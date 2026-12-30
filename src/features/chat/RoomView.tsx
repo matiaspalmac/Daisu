@@ -14,6 +14,7 @@ import { socket } from '@/lib/socket'
 import { toast } from '@/lib/toast'
 import type { ChatRoom, ChatSettings, Message, Moderation, OnlineUser } from '@/lib/types/chat'
 import type { SessionUser } from '@/lib/types/user'
+import { startsRun } from '@/lib/utils/format'
 import CallBar from './CallBar'
 import MessageBubble from './MessageBubble'
 import ModerationPanel from './ModerationPanel'
@@ -176,52 +177,61 @@ export default function RoomView({ room, me, settings, changeSettings, moderatio
 
   return (
     <section className="flex-1 flex flex-col overflow-hidden min-w-0">
-      <header className="flex items-center gap-2 px-4 py-2.5 flex-shrink-0 bg-[var(--surface)] border-b border-[var(--border)]">
-        <button onClick={onSidebar} className="md:hidden h-8 px-2 flex items-center rounded-lg gap-1 bg-[var(--surface2)] text-[var(--text2)]">
-          <ListIcon size={16} /> <span className="sr-only">{t('sidebar.sections.rooms')}</span>
-        </button>
-        <span className="hidden sm:flex w-10 h-10 rounded-xl items-center justify-center flex-shrink-0 bg-[var(--primary-light)]">{room.language ? <Flag code={room.language} size={24} /> : <ChatCircleIcon size={20} className="text-[var(--primary-text)]" />}</span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <h1 className="text-lg font-extrabold leading-tight truncate">{room.name}</h1>
-            {room.level && (
-              <span className="tag tone-primary flex-shrink-0">{room.level}</span>
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-1.5 flex-shrink-0 bg-[var(--surface)] border-b border-[var(--border)]">
+        <div className="flex items-center gap-2 flex-1 min-w-0 basis-full xl:basis-0">
+          <button onClick={onSidebar} className="md:hidden h-8 px-2 flex items-center rounded-lg gap-1 bg-[var(--surface2)] text-[var(--text2)]">
+            <ListIcon size={16} /> <span className="sr-only">{t('sidebar.sections.rooms')}</span>
+          </button>
+          <span className="hidden sm:flex w-9 h-9 rounded-xl items-center justify-center flex-shrink-0 bg-[var(--primary-light)]">{room.language ? <Flag code={room.language} size={24} /> : <ChatCircleIcon size={20} className="text-[var(--primary-text)]" />}</span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-lg font-extrabold leading-tight truncate">{room.name}</h1>
+              {room.level && (
+                <span className="tag tone-primary flex-shrink-0">{room.level}</span>
+              )}
+            </div>
+            {room.description && <p className="max-sm:hidden text-xs truncate text-[var(--text3)]">{room.description}</p>}
+          </div>
+          <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+            <div className="flex gap-1">
+              {online.slice(0, 3).map(u => (
+                <button key={u.userId} onClick={() => onProfile(u.userId)} title={u.name} aria-label={u.name} className="rounded-full ring-2 ring-[var(--surface)]">
+                  <Avatar id={u.userId} name={u.name} image={showImages ? u.image : ''} size={24} />
+                </button>
+              ))}
+            </div>
+            {online.length > 0 && (
+              <span className="text-xs font-medium text-[var(--text3)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] inline-block mr-1" />{t('header.online', { count: online.length })}
+              </span>
             )}
           </div>
-          {room.description && <p className="text-xs truncate text-[var(--text3)]">{room.description}</p>}
-        </div>
-        <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
-          <div className="flex -space-x-2">
-            {online.slice(0, 3).map(u => (
-              <button key={u.userId} onClick={() => onProfile(u.userId)} title={u.name} aria-label={u.name} className="rounded-full ring-2 ring-[var(--surface)]">
-                <Avatar name={u.name} image={showImages ? u.image : ''} size={24} />
-              </button>
-            ))}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {room.type === 'private' && !room.role && <span className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text3)]`}><LockIcon size={11} /> {t('header.inviteOnly')}</span>}
+            {room.type === 'public' && !room.role && (
+              <button onClick={() => membership('join')} disabled={busy} className={`${HEADER_BUTTON} bg-[var(--primary)] text-white`}><PlusIcon size={11} /> {t('header.join')}</button>
+            )}
+            {(room.role === 'member' || room.role === 'moderator') && (
+              <button onClick={() => membership('leave')} disabled={busy} className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text2)]`}><XIcon size={11} /> {t('header.leave')}</button>
+            )}
+            {canModerate && (
+              <button onClick={() => setDialog({ kind: 'invite' })} className={`${HEADER_BUTTON} bg-[var(--primary-light)] text-[var(--primary-text)]`}><UserPlusIcon size={14} /> <span className="sr-only sm:not-sr-only">{t('header.invite')}</span></button>
+            )}
+            {canModerate && (
+              <button onClick={() => setDialog({ kind: 'moderation' })} title={t('modPanel.title')} aria-label={t('modPanel.title')} className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text2)]`}><ShieldIcon size={14} /></button>
+            )}
+            <button onClick={() => setDialog({ kind: 'members' })} className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text2)]`}>
+              <UsersIcon size={14} /> <span className="sr-only sm:not-sr-only">{t('header.members')}</span>
+            </button>
           </div>
-          {online.length > 0 && (
-            <span className="text-xs font-medium text-[var(--text3)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] inline-block mr-1" />{t('header.online', { count: online.length })}
-            </span>
-          )}
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          {room.type === 'private' && !room.role && <span className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text3)]`}><LockIcon size={11} /> {t('header.inviteOnly')}</span>}
-          {room.type === 'public' && !room.role && (
-            <button onClick={() => membership('join')} disabled={busy} className={`${HEADER_BUTTON} bg-[var(--primary)] text-white`}><PlusIcon size={11} /> {t('header.join')}</button>
-          )}
-          {(room.role === 'member' || room.role === 'moderator') && (
-            <button onClick={() => membership('leave')} disabled={busy} className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text2)]`}><XIcon size={11} /> {t('header.leave')}</button>
-          )}
-          {canModerate && (
-            <button onClick={() => setDialog({ kind: 'invite' })} className={`${HEADER_BUTTON} bg-[var(--primary-light)] text-[var(--primary-text)]`}><UserPlusIcon size={14} /> <span className="sr-only sm:not-sr-only">{t('header.invite')}</span></button>
-          )}
-          {canModerate && (
-            <button onClick={() => setDialog({ kind: 'moderation' })} title={t('modPanel.title')} aria-label={t('modPanel.title')} className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text2)]`}><ShieldIcon size={14} /></button>
-          )}
-          <button onClick={() => setDialog({ kind: 'members' })} className={`${HEADER_BUTTON} bg-[var(--surface3)] text-[var(--text2)]`}>
-            <UsersIcon size={14} /> <span className="sr-only sm:not-sr-only">{t('header.members')}</span>
-          </button>
-        </div>
+        {state !== 'denied' && (
+          <CallBar
+            call={call} people={inCall.filter(p => !moderation[p.userId]?.blocked)} myId={me.id} showImages={showImages} canModerate={canModerate}
+            nameOf={nameOf} onProfile={onProfile} onBlock={id => moderate(id, { blocked: true })} onBan={ban}
+            onSilence={(targetUserId, silenced) => { socket.request('voice-silence', { roomId: room.id, targetUserId, silenced }).catch(() => toast.error(t('toast.actionError'))) }}
+          />
+        )}
       </header>
 
       {state === 'offline' && <p role="status" className="px-4 py-1.5 text-sm font-semibold text-center bg-[#FFC531] text-[#130F54]">{t('messages.reconnecting')}</p>}
@@ -231,14 +241,6 @@ export default function RoomView({ room, me, settings, changeSettings, moderatio
           <span className="truncate" title={dailyPrompt}>{dailyPrompt}</span>
           <button onClick={() => setDailyPrompt('')} aria-label={t('miniProfile.close')} className="ml-auto p-1 flex-shrink-0 rounded-full hover:bg-[var(--surface3)]"><XIcon size={14} /></button>
         </div>
-      )}
-
-      {state !== 'denied' && (
-        <CallBar
-          call={call} people={inCall.filter(p => !moderation[p.userId]?.blocked)} myId={me.id} showImages={showImages} canModerate={canModerate}
-          nameOf={nameOf} onProfile={onProfile} onBlock={id => moderate(id, { blocked: true })} onBan={ban}
-          onSilence={(targetUserId, silenced) => { socket.request('voice-silence', { roomId: room.id, targetUserId, silenced }).catch(() => toast.error(t('toast.actionError'))) }}
-        />
       )}
 
       {room.type === 'public' && state !== 'denied' && <TalkPanel roomId={room.id} myId={me.id} canModerate={canModerate} />}
@@ -258,7 +260,7 @@ export default function RoomView({ room, me, settings, changeSettings, moderatio
           <div className="space-y-1">
             {visible.map((message, i) => (
               <MessageBubble
-                key={message.clientTempId ?? message.id} message={message} first={visible[i - 1]?.senderId !== message.senderId}
+                key={message.clientTempId ?? message.id} message={message} first={startsRun(visible[i - 1], message)}
                 me={me} name={nameOf(message.senderId, message.username)} settings={settings} showImages={showImages}
                 moderation={moderation[message.senderId]} canModerate={canModerate} actions={actions}
               />
@@ -292,7 +294,7 @@ export default function RoomView({ room, me, settings, changeSettings, moderatio
           </div>
         )}
         <form onSubmit={submit} className="relative flex items-center gap-2">
-          <Avatar name={me.name} image={showImages ? me.image : ''} size={avatarSize} className="max-sm:hidden" />
+          <Avatar id={me.id} name={me.name} image={showImages ? me.image : ''} size={avatarSize} className="max-sm:hidden" />
           <div className="flex-1 relative min-w-0">
             <input ref={inputRef} value={text} onChange={e => write(e.target.value)} maxLength={5000} autoComplete="off" disabled={state === 'denied'}
               placeholder={t('messages.inputPlaceholder', { room: room.name })} aria-label={t('messages.inputPlaceholder', { room: room.name })}
@@ -301,7 +303,7 @@ export default function RoomView({ room, me, settings, changeSettings, moderatio
               <div className="absolute bottom-full mb-2 inset-x-0 rounded-xl shadow-xl max-h-52 overflow-y-auto z-50 bg-[var(--surface)] border border-[var(--border)]">
                 {mentionable.map(user => (
                   <button key={user.userId} type="button" onClick={() => insertMention(user)} className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-[var(--surface2)]">
-                    <Avatar name={user.name} image={showImages ? user.image : ''} size={20} /> <span className="truncate">{user.name}</span> <Languages speaks={user.speaks} learns={user.learns} />
+                    <Avatar id={user.userId} name={user.name} image={showImages ? user.image : ''} size={20} /> <span className="truncate">{user.name}</span> <Languages speaks={user.speaks} learns={user.learns} />
                   </button>
                 ))}
               </div>

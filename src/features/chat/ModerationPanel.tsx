@@ -54,7 +54,7 @@ export default function ModerationPanel({ room, onBan, onClose }: { room: ChatRo
       <ul className="space-y-1">
         {bans.data?.map(b => (
           <li key={b.id} className="flex items-center gap-3 py-1">
-            <Avatar name={b.name} image={b.image} size={32} />
+            <Avatar id={b.id} name={b.name} image={b.image} size={32} />
             <span className="flex-1 min-w-0">
               <span className="block truncate text-sm font-semibold">{b.name}</span>
               <span className="block text-xs text-[var(--text2)]">{b.expires_at ? t('modPanel.until', { date: format.dateTime(new Date(b.expires_at), { dateStyle: 'short', timeStyle: 'short' }) }) : t('modPanel.forever')}</span>

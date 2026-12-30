@@ -84,7 +84,7 @@ export default function MiniProfileModal({ userId, myId, onClose }: { userId: nu
           {profile.cover_image && <img src={profile.cover_image} alt="" className="w-full h-20 rounded-xl object-cover" />}
           <div className="flex items-center gap-3">
             <span className="relative">
-              <Avatar name={profile.name} image={profile.image} size={64} />
+              <Avatar id={profile.id} name={profile.name} image={profile.image} size={64} />
               {presence && <OnlineIndicator isOnline={presence.isOnline} size={14} className="absolute bottom-0 right-0" />}
             </span>
             <div className="min-w-0 space-y-1">

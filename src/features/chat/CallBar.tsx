@@ -24,7 +24,7 @@ interface CallBarProps {
 const BUTTON = 'btn btn-sm rounded-full flex-shrink-0'
 const ITEM = 'gap-2 px-3 py-2 cursor-pointer'
 
-/** Who is talking and who is listening in the room, and the controls of the own microphone. */
+/** Who is talking and who is listening in the room, and the controls of the own microphone. Its parts sit in the header of the room, which wraps. */
 export default function CallBar({ call, people, myId, showImages, canModerate, nameOf, onProfile, onBlock, onSilence, onBan }: CallBarProps) {
   const t = useTranslations('Voice')
   const tc = useTranslations('ChatPage')
@@ -39,7 +39,7 @@ export default function CallBar({ call, people, myId, showImages, canModerate, n
       <li key={p.userId} className="min-w-0">
         <DropdownMenu>
           <DropdownMenuTrigger disabled={p.userId === myId} className="flex items-center gap-1.5 max-w-full pl-1 pr-2 h-8 rounded-full text-xs font-semibold bg-[var(--surface)] border border-[var(--border)]">
-            <Avatar name={p.name} image={showImages ? p.image : ''} size={22} />
+            <Avatar id={p.userId} name={p.name} image={showImages ? p.image : ''} size={22} />
             <span className="max-w-24 truncate">{nameOf(p.userId, p.name)}</span>
             <Languages speaks={p.speaks} learns={p.learns} size={13} />
             {!p.listening && off && <MicrophoneSlashIcon size={13} className="flex-shrink-0 text-[var(--danger)]" aria-label={t(p.silenced ? 'silencedByMod' : 'muted')} />}
@@ -60,17 +60,7 @@ export default function CallBar({ call, people, myId, showImages, canModerate, n
   }
 
   return (
-    <section aria-label={t('title')} className="px-4 py-2 flex items-center gap-2 flex-wrap bg-[var(--surface2)] border-b border-[var(--border)]">
-      <div className="flex-1 min-w-40 max-h-24 overflow-y-auto space-y-1.5">
-        {people.length === 0 && <p className="text-xs text-[var(--text2)]">{t('empty')}</p>}
-        {speakers.length > 0 && <ul aria-label={t('speakers')} className="flex items-center gap-1.5 flex-wrap">{speakers.map(person)}</ul>}
-        {listeners.length > 0 && (
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="flex items-center gap-1 text-xs font-semibold text-[var(--text2)]"><HeadphonesIcon size={14} /> {t('listeners', { count: listeners.length })}</span>
-            <ul aria-label={t('listeners', { count: listeners.length })} className="flex items-center gap-1.5 flex-wrap min-w-0">{listeners.map(person)}</ul>
-          </div>
-        )}
-      </div>
+    <section aria-label={t('title')} className="contents">
       <div className="flex items-center gap-2 flex-wrap">
         {call.state === 'joining' && <span role="status" className="flex items-center gap-1.5 text-xs text-[var(--text2)]"><CircleNotchIcon size={14} className="animate-spin" /> {t('connecting')}</span>}
         {inside && call.blocked && <button onClick={call.unblock} className={`${BUTTON} btn-primary`}><SpeakerHighIcon size={14} weight="fill" /> {t('unblock')}</button>}
@@ -85,6 +75,17 @@ export default function CallBar({ call, people, myId, showImages, canModerate, n
         )}
         {call.state !== 'out' && <button onClick={call.leave} className={`${BUTTON} btn-danger`}><PhoneDisconnectIcon size={14} weight="fill" /> {t('leave')}</button>}
       </div>
+      {people.length === 0 ? <p className="sr-only">{t('empty')}</p> : (
+        <div className="basis-full max-h-20 overflow-y-auto space-y-1.5">
+          {speakers.length > 0 && <ul aria-label={t('speakers')} className="flex items-center gap-1.5 flex-wrap">{speakers.map(person)}</ul>}
+          {listeners.length > 0 && (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="flex items-center gap-1 text-xs font-semibold text-[var(--text2)]"><HeadphonesIcon size={14} /> {t('listeners', { count: listeners.length })}</span>
+              <ul aria-label={t('listeners', { count: listeners.length })} className="flex items-center gap-1.5 flex-wrap min-w-0">{listeners.map(person)}</ul>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   )
 }

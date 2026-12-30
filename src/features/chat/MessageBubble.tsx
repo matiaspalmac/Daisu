@@ -17,7 +17,7 @@ import { textOn } from '@/lib/utils/format'
 
 interface MessageBubbleProps {
   message: Message
-  /** The first one of a run by the same person shows the name and the time */
+  /** The first one of a run by the same person shows the picture, the name and the time */
   first: boolean
   me: SessionUser
   name: string
@@ -57,19 +57,24 @@ export default function MessageBubble({ message, first, me, name, settings, show
   const reactions = Map.groupBy(message.reactions, r => r.emoji)
 
   return (
-    <div id={`msg-${message.id}`} className={`flex items-end gap-2 group relative ${settings.effectsEnabled ? 'rise' : ''} ${mine ? 'flex-row-reverse' : ''}`}>
-      {!settings.textOnlyMode && (
-        <button onClick={() => actions.profile(message.senderId)} aria-label={name} title={name} className="flex-shrink-0 rounded-full">
-          <Avatar name={name} image={showImages ? message.userImage : ''} size={FONT_AVATAR_SIZE[settings.fontSize]} />
+    <div id={`msg-${message.id}`} className={`flex items-end gap-2 group relative ${settings.effectsEnabled ? 'rise' : ''} ${first ? 'pt-2' : ''} ${mine ? 'flex-row-reverse' : ''}`}>
+      {!settings.textOnlyMode && (first ? (
+        <button onClick={() => actions.profile(message.senderId)} aria-label={name} title={name} className="self-start flex-shrink-0 rounded-full">
+          <Avatar id={message.senderId} name={name} image={showImages ? message.userImage : ''} size={FONT_AVATAR_SIZE[settings.fontSize]} />
         </button>
-      )}
+      ) : <span className="flex-shrink-0" style={{ width: FONT_AVATAR_SIZE[settings.fontSize] }} />)}
       <div className={`max-w-[75%] min-w-0 flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-        {first && !mine && <p className="flex items-center gap-1.5 max-w-full text-xs font-semibold mb-0.5 px-1 text-[var(--text2)]"><span className="truncate">{name}</span> <Languages speaks={message.speaks} learns={message.learns} size={14} /></p>}
+        {first && (
+          <p className="flex items-center gap-1.5 max-w-full text-xs mb-0.5 px-1 text-[var(--text3)]">
+            {!mine && <><span className="truncate font-semibold text-[var(--text2)]">{name}</span> <Languages speaks={message.speaks} learns={message.learns} size={14} /></>}
+            <time dateTime={message.timestamp}>{new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</time>
+          </p>
+        )}
         <div
           onDoubleClick={() => sent && actions.reply(message)}
           onTouchStart={e => { touchX.current = e.changedTouches[0].clientX }}
           onTouchEnd={e => { if (sent && touchX.current !== null && Math.abs(e.changedTouches[0].clientX - touchX.current) > 70) actions.reply(message) }}
-          className={`max-w-full px-3.5 py-2 break-words whitespace-pre-wrap rounded-[18px] ${mine ? 'rounded-br-[4px]' : 'rounded-bl-[4px] border border-[var(--border)]'} ${message.status === 'sending' ? 'opacity-60' : ''}`}
+          className={`max-w-full px-3.5 py-2 break-words whitespace-pre-wrap rounded-[18px] ${mine ? '' : 'border border-[var(--border)]'} ${first ? (mine ? 'rounded-tr-[4px]' : 'rounded-tl-[4px]') : ''} ${message.status === 'sending' ? 'opacity-60' : ''}`}
           style={{ background, color: textOn(background, mine ? '#fff' : 'var(--text)'), fontSize: FONT_SIZE_MAP[settings.fontSize] }}
         >
           {message.replyTo && (
@@ -107,11 +112,6 @@ export default function MessageBubble({ message, first, me, name, settings, show
             className="flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary-light)] text-[var(--primary-text)]">
             <PencilSimpleLineIcon size={11} /> {t('corrections.badge', { count: message.corrections.length })}
           </button>
-        )}
-        {first && (
-          <time dateTime={message.timestamp} className="text-xs mt-0.5 px-1 text-[var(--text3)]">
-            {new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
-          </time>
         )}
       </div>
 

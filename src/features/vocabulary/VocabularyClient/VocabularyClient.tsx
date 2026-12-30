@@ -25,6 +25,8 @@ interface Word {
 
 const LEVELS = [0, 1, 2, 3] as const
 const TONES = ['', 'tone-info', 'tone-warning', 'tone-success']
+/** With fewer words than these, the page invites to save another one */
+const FEW = 5
 const level = (word: Word) => LEVELS[word.mastery_level] ?? 0
 
 export default function VocabularyClient() {
@@ -84,21 +86,19 @@ export default function VocabularyClient() {
         </section>
       )}
 
-      <div className="flex flex-col gap-3 mb-6">
-        <label className="relative block">
+      <div className="flex flex-wrap gap-3 mb-6">
+        <label className="relative block flex-1 basis-full sm:basis-0">
           <MagnifyingGlassIcon size={18} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text3)]" />
           <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('filters.search')} aria-label={t('filters.search')} className="input pl-10 bg-[var(--surface)]" />
         </label>
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
-          <div role="group" aria-label={t('addWord.language')} className="flex flex-wrap gap-2">
-            <button onClick={() => setLanguage('')} aria-pressed={!language} className="chip">{t('filters.allLangs')}</button>
-            {LANGUAGES.map(l => <button key={l} onClick={() => setLanguage(l)} aria-pressed={language === l} className="chip"><Flag code={l} /> {tl(l)}</button>)}
-          </div>
-          <div role="group" aria-label={t('filters.mastery')} className="flex flex-wrap gap-2">
-            <button onClick={() => setMastery('')} aria-pressed={!mastery} className="chip">{t('filters.allLevels')} {stats && <b>{total}</b>}</button>
-            {LEVELS.map(n => <button key={n} onClick={() => setMastery(String(n))} aria-pressed={mastery === String(n)} className="chip">{t(`mastery.${n}`)} {stats && <b>{count(n)}</b>}</button>)}
-          </div>
-        </div>
+        <select value={language} onChange={e => setLanguage(e.target.value)} aria-label={t('addWord.language')} className="input filter-select">
+          <option value="">{t('filters.allLangs')}</option>
+          {LANGUAGES.map(l => <option key={l} value={l}>{tl(l)}</option>)}
+        </select>
+        <select value={mastery} onChange={e => setMastery(e.target.value)} aria-label={t('filters.mastery')} className="input filter-select">
+          <option value="">{t('filters.allLevels')}{stats && ` (${total})`}</option>
+          {LEVELS.map(n => <option key={n} value={n}>{t(`mastery.${n}`)}{stats && ` (${count(n)})`}</option>)}
+        </select>
       </div>
 
       <p role="status" className="sr-only">{words && t('wordCount', { count: words.length })}</p>
@@ -115,21 +115,31 @@ export default function VocabularyClient() {
           <h2 className="text-lg font-bold">{t(filtered ? 'noMatches' : 'empty.title')}</h2>
           {!filtered && <p className="text-sm text-[var(--text2)]">{t('empty.subtitle')}</p>}
         </div>
-      ) : (
+      ) : <>
         <ul className="panel divide-y divide-[var(--border)]">
           {words.map(word => (
             <li key={word.id} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3">
               <Flag code={word.language} size={24} />
               <div className="flex-1 min-w-0 break-words">
-                <p><span className="font-bold" lang={word.language}>{word.word}</span> <span className="text-sm text-[var(--text2)]">{word.translation}</span></p>
+                <p className="text-xl font-extrabold leading-tight" style={{ fontFamily: 'var(--font-display)' }} lang={word.language}>{word.word}</p>
+                <p className="text-[var(--text2)]">{word.translation}</p>
                 {word.context_sentence && <p lang={word.language} className="text-sm italic text-[var(--text3)]">{word.context_sentence}</p>}
               </div>
-              <span className={`tag ${TONES[level(word)]}`}>{t(`mastery.${level(word)}`)}</span>
+              <p className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5">
+                <span className="tag">{LANGUAGES.some(l => l === word.language) ? tl(word.language as Language) : word.language}</span>
+                <span className={`tag ${TONES[level(word)]}`}>{t(`mastery.${level(word)}`)}</span>
+              </p>
               <button onClick={() => remove(word)} aria-label={t('deleteTitle', { word: word.word })} title={t('deleteWord')} className="btn btn-icon text-[var(--text3)] hover:text-[var(--danger)] hover:bg-[var(--surface2)]"><TrashIcon size={16} /></button>
             </li>
           ))}
         </ul>
-      )}
+        {!filtered && words.length < FEW && (
+          <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 p-6 rounded-2xl text-center sm:text-left border-2 border-dashed border-[var(--border)]">
+            <h2 className="text-xl font-bold">{t('more')}</h2>
+            <button onClick={() => setDialog('add')} className="btn btn-secondary"><PlusIcon size={16} /> {t('addButton')}</button>
+          </div>
+        )}
+      </>}
 
       {dialog === 'add' && <AddWord onAdd={add} onClose={() => setDialog(null)} />}
       {dialog === 'review' && (

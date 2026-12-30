@@ -45,7 +45,7 @@ export default function RoomInviteModal({ room, onClose }: { room: ChatRoom; onC
               <ul className="space-y-1">
                 {found.users.map(user => (
                   <li key={user.id} className="flex items-center gap-3 p-2">
-                    <Avatar name={user.name} image={user.image} size={32} />
+                    <Avatar id={user.id} name={user.name} image={user.image} size={32} />
                     <span className="flex-1 min-w-0 truncate text-sm font-semibold">{user.name}</span>
                     <button onClick={() => invite(user.id)} disabled={!!invited[user.id]} className="btn btn-primary btn-sm">
                       {t(`roomInvite.${invited[user.id] ?? 'invite'}`)}

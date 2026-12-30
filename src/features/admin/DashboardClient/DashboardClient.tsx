@@ -166,7 +166,7 @@ export default function DashboardClient() {
             <ul className="panel divide-y divide-[var(--border)]">
               {usersApi.data!.map(u => (
                 <li key={u.id} className="flex flex-wrap items-center gap-3 p-4">
-                  <Avatar name={u.name} image={u.image} size={40} />
+                  <Avatar id={u.id} name={u.name} image={u.image} size={40} />
                   <div className="flex-1 min-w-48 text-sm break-words">
                     <p className="flex flex-wrap items-center gap-1.5">
                       <span className="font-semibold min-w-0">{u.name}</span>

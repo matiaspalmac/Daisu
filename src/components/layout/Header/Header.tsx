@@ -88,7 +88,7 @@ export default function Header() {
                             <DropdownMenuTrigger asChild>
                                 <button className="flex flex-shrink-0 items-center gap-2 p-0.5 xl:pr-2.5 rounded-full transition-colors bg-[var(--surface2)] hover:bg-[var(--surface3)]">
                                     <span className="sr-only">{t('account')}: </span>
-                                    <Avatar name={user.name} image={user.image} size={32} />
+                                    <Avatar id={user.id} name={user.name} image={user.image} size={32} />
                                     <span className="text-sm font-medium max-xl:sr-only max-w-32 truncate">{user.name}</span>
                                     <CaretDownIcon size={14} aria-hidden="true" className="max-xl:hidden text-[var(--text3)]" />
                                 </button>
