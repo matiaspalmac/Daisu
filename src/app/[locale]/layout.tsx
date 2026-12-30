@@ -8,6 +8,7 @@ import AppShell from '@/components/layout/AppShell';
 import Footer from '@/components/layout/Footer';
 import ClientMessages from '@/i18n/client-messages';
 import { routing } from '@/i18n/config';
+import { SITE_URL } from '@/lib/constants/site';
 import { SessionProvider } from '@/lib/session';
 import { Toaster } from '@/lib/toast';
 
@@ -19,11 +20,14 @@ export const generateStaticParams = () => routing.locales.map(locale => ({ local
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Meta');
   return {
-    metadataBase: new URL(process.env.APP_URL || 'http://localhost:3000'),
+    metadataBase: new URL(SITE_URL),
     title: { default: t('home.title'), template: '%s · Daisu' },
     description: t('home.description'),
     applicationName: 'Daisu',
-    icons: '/brand/icon.svg',
+    icons: {
+      icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/brand/icon-48.png', sizes: '48x48', type: 'image/png' }, { url: '/brand/icon.svg', type: 'image/svg+xml' }],
+      apple: '/apple-touch-icon.png',
+    },
     twitter: { card: 'summary_large_image' },
   };
 }

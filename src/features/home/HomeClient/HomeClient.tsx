@@ -11,17 +11,17 @@ import { apiFetch } from '@/lib/api/client';
 import { useSession } from '@/lib/session';
 import type { ChatRoom } from '@/lib/types/chat';
 import ChatDemo from './ChatDemo';
-import MiniChat from './MiniChat';
+import Helper from './Helper';
 import Playground from './Playground';
 
 interface TrendingWord { word: string; count: number; }
 
 const STICKERS = [
-  { src: 'hello', w: 280, h: 122, className: 'top-[2%] left-[34%] w-[24%]', rotate: 4 },
-  { src: 'ola', w: 200, h: 134, className: 'top-[6%] right-0 w-[17%]', rotate: 8 },
-  { src: 'hola', w: 240, h: 107, className: 'bottom-[2%] left-[24%] w-[23%]', rotate: -7 },
-  { src: 'omg', w: 200, h: 198, className: 'top-[4%] left-[2%] w-[15%]', rotate: -10 },
-  { src: 'smile', w: 160, h: 160, className: 'bottom-[4%] right-[4%] w-[13%]', rotate: 10 },
+  { src: 'hello', w: 491, h: 234, className: 'top-[2%] left-[34%] w-[24%]', rotate: 4 },
+  { src: 'ola', w: 387, h: 287, className: 'top-[6%] right-0 w-[17%]', rotate: 8 },
+  { src: 'hola', w: 441, h: 224, className: 'bottom-[2%] left-[24%] w-[23%]', rotate: -7 },
+  { src: 'omg', w: 478, h: 386, className: 'top-[4%] left-[2%] w-[15%]', rotate: -10 },
+  { src: 'smile', w: 337, h: 337, className: 'max-sm:hidden bottom-[4%] right-[4%] w-[13%]', rotate: 10 },
 ];
 const GREETINGS = ['Hola', 'Hello', 'Olá', '¿Qué tal?', 'What’s up?', 'Tudo bem?', '¡Vamos!', 'Let’s talk', 'Bora!'];
 const ROOM_COLORS = [['#FFB170', '#130F54'], ['#6C4DE6', '#FFFFFF'], ['#FFC531', '#130F54'], ['#C9B8FF', '#130F54']];
@@ -99,7 +99,7 @@ export default function HomeClient() {
                   transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.5 + i * 0.12 }}
                   className={`absolute z-10 cursor-grab active:cursor-grabbing ${s.className}`}
                 >
-                  <Image src={`/brand/${s.src}.webp`} alt="" width={s.w} height={s.h} draggable={false} className="w-full h-auto" />
+                  <Image src={`/brand/stickers/${s.src}.webp`} alt="" width={s.w} height={s.h} sizes="(min-width: 1024px) 160px, 24vw" draggable={false} className="w-full h-auto" />
                 </motion.div>
               ))}
             </div>
@@ -202,7 +202,7 @@ export default function HomeClient() {
           </div>
         </section>
 
-        <MiniChat rooms={rooms} me={session?.user} />
+        <Helper rooms={rooms} me={session?.user} />
       </div>
     </MotionConfig>
   );

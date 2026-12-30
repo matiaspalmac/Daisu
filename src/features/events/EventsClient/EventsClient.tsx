@@ -83,8 +83,8 @@ export default function EventsClient() {
               <svg aria-hidden="true" viewBox="0 0 900 260" preserveAspectRatio="xMaxYMid slice" className="hidden sm:block absolute inset-0 w-full h-full" fill="none">
                 <path d="M520 300C560 180 640 220 700 140S640 20 610 90 760 200 940 40" stroke="#FF6B00" strokeWidth="30" strokeLinecap="round" />
               </svg>
-              <Image src="/brand/hello.webp" alt="" width={280} height={122} className="hidden md:block absolute right-10 top-6 w-44 h-auto rotate-6" />
-              <Image src="/brand/flower.webp" alt="" width={160} height={166} className="hidden md:block absolute right-56 bottom-5 w-20 h-auto -rotate-6" />
+              <Image src="/brand/stickers/hello.webp" alt="" width={491} height={234} sizes="208px" className="hidden md:block absolute right-10 top-6 w-44 h-auto rotate-6" />
+              <Image src="/brand/stickers/flower.webp" alt="" width={406} height={399} sizes="208px" className="hidden md:block absolute right-56 bottom-5 w-20 h-auto -rotate-6" />
               <div className="relative md:max-w-[55%]">
                 <p className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-[#130F54] mb-3">{t(`types.${featured.type}`)}</p>
                 <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight mb-2 break-words">{featured.title}</h2>

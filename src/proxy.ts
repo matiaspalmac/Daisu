@@ -1,9 +1,11 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/config';
-import { PRIVATE_ROUTES } from './lib/constants/routes';
+import { ARTICLES } from './features/news/articles';
+import { ALL_ROUTES, PRIVATE_ROUTES } from './lib/constants/routes';
 
 const localize = createMiddleware(routing);
+const KNOWN = new Set([...ALL_ROUTES, ...ARTICLES.map(a => `/news/${a.slug}`)]);
 const PRIVATE = new RegExp(`^(/(?:en|es|br))?(?:${PRIVATE_ROUTES.join('|')})(?:/|$)`);
 
 const policy = (scripts: string) => [
@@ -19,6 +21,15 @@ const policy = (scripts: string) => [
 
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const [, prefix = '', path] = /^(?:\/(en|br)(?=\/|$))?(.*?)\/?$/.exec(pathname)!;
+
+  if (!KNOWN.has(path || '/')) {
+    const response = localize(request);
+    if (response.headers.has('location')) return response; // to the address in the language of the visitor
+    const locale = prefix === 'br' ? 'pt-BR' : prefix || routing.defaultLocale;
+    return NextResponse.rewrite(new URL(`/${locale}/404`, request.url), { status: 404, headers: { 'Content-Security-Policy': policy("'unsafe-inline'") } });
+  }
+
   const match = PRIVATE.exec(pathname);
 
   if (!match) {

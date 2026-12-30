@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { isDown } from '@/lib/api/client'
 import { returnPath } from '@/lib/utils/return-path'
 import { Link } from '@/i18n/routing';
 import { CircleNotchIcon, EnvelopeIcon, LockIcon } from '@phosphor-icons/react'
@@ -24,8 +25,8 @@ export default function LoginClient() {
             })
             // A full page load, so the private pages start with their own security policy
             if (res.ok) return window.location.assign(returnPath(window.location.href))
-            setError(t(res.status === 401 ? 'errorInvalid' : res.status === 403 ? 'errorBanned' : res.status === 429 ? 'errorTooMany' : 'errorGeneric'))
-        } catch { setError(t('errorGeneric')) }
+            setError(t(res.status === 401 ? 'errorInvalid' : res.status === 403 ? 'errorBanned' : res.status === 429 ? 'errorTooMany' : isDown(res.status) ? 'errorUnavailable' : 'errorGeneric'))
+        } catch { setError(t('errorUnavailable')) }
         setLoading(false)
     }
 

@@ -80,7 +80,7 @@ export default function VocabularyClient() {
             <p className="text-sm mt-1 text-[var(--text2)]">{t('review.text')}</p>
           </div>
           <button onClick={() => setDialog('review')} className="btn btn-primary min-h-12 px-6 sm:mr-24"><ArrowCounterClockwiseIcon size={18} /> {t('reviewButton')}</button>
-          <Image src="/brand/flower.webp" alt="" width={160} height={166} className="absolute top-3 right-3 w-20 h-auto rotate-12 pointer-events-none" />
+          <Image src="/brand/stickers/flower.webp" alt="" width={406} height={399} sizes="208px" className="absolute top-3 right-3 w-20 h-auto rotate-12 pointer-events-none" />
         </section>
       )}
 

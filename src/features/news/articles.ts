@@ -12,7 +12,11 @@ export interface Article {
   date: string;
   /** In public/media/news, 3:2 */
   image: { src: string; alt: Text };
+  /** The one shown when the page is shared, 1200x630 */
+  shareImage: string;
   title: Text;
+  /** For search engines: at most 160 characters */
+  description: Text;
   summary: Text;
   /** Paragraphs separated by an empty line. Without it the page only has the summary. */
   body?: Text;
@@ -47,10 +51,16 @@ export const ARTICLES: Article[] = [{
       'pt-BR': 'Uma pessoa com uma chave e uma caixa olha confusa para uma casa, e outra descansa feliz numa poltrona com uma manta.',
     },
   },
+  shareImage: '/media/news/og-house-home.jpg',
   title: {
     es: '«Vivienda» es la palabra del año. ¿Y en inglés, house o home?',
     en: 'Spanish picked “vivienda” as its word of the year. Is that house or home?',
     'pt-BR': '“Vivienda” é a palavra do ano em espanhol. E em inglês, house ou home?',
+  },
+  description: {
+    es: '«Vivienda» es la palabra del año 2026 en español. En inglés la idea se reparte entre house y home: mira cuándo se usa cada una.',
+    en: '“Vivienda” is Spanish\'s 2026 word of the year. English splits the idea into house and home: see when to use each one.',
+    'pt-BR': '“Vivienda” é a palavra do ano de 2026 em espanhol. O inglês divide a ideia entre house e home: veja quando usar cada uma.',
   },
   summary: {
     es: 'FundéuRAE eligió «vivienda» como palabra del año 2026, por lo difícil que se ha vuelto encontrar una. El inglés reparte la idea en dos: «house» es el edificio y «home» es el lugar al que sientes que perteneces, aunque sea una habitación diminuta. Por eso se dice «go home» y nunca «go house».',
@@ -111,10 +121,16 @@ export const ARTICLES: Article[] = [{
       'pt-BR': 'Um cozinheiro serve orgulhoso um hambúrguer gigante e outra pessoa olha de boca aberta.',
     },
   },
+  shareImage: '/media/news/og-x-tudo.jpg',
   title: {
     es: '¿Qué es un «x-tudo»? La hamburguesa que enseña portugués',
     en: 'What\'s an “x-tudo”? The burger that teaches you Portuguese',
     'pt-BR': 'X-tudo: quando o “cheese” deixou de ser queijo',
+  },
+  description: {
+    es: '¿Por qué en Brasil una hamburguesa con todo se llama «x-tudo»? La respuesta está en cómo suena «cheese». Aprende a pedirla en portugués.',
+    en: 'Why is a burger with everything called an “x-tudo” in Brazil? It\'s all in how “cheese” sounds. Learn to order one in Portuguese.',
+    'pt-BR': 'Por que x-tudo começa com x? O “cheese” do inglês virou “xis” na lanchonete. Entenda a história e aprenda a pedir em três idiomas.',
   },
   summary: {
     es: 'En los bares de Brasil, el «cheese» de «cheeseburger» ya casi no significa queso: sirve para nombrar cualquier sándwich a la plancha. Lo cuentan dos lingüistas en el Jornal da USP. De ahí salen x-bacon, x-frango y x-tudo, que lleva de todo. La letra x se llama «xis» en portugués, y suena casi como «cheese».',
@@ -161,10 +177,16 @@ export const ARTICLES: Article[] = [{
       'pt-BR': 'Uma pessoa com fones de ouvido toca música enquanto outras duas dançam e conversam ao lado de um microfone.',
     },
   },
+  shareImage: '/media/news/og-irlandes.jpg',
   title: {
     es: 'Sacar un idioma de clase y llevarlo de fiesta',
     en: 'Taking a language out of the classroom and into the party',
     'pt-BR': 'Tirar um idioma da sala de aula e levar pra festa',
+  },
+  description: {
+    es: 'Fiestas de tecno, un pódcast y TikTok, casi siempre en irlandés: así saca Cúán de Búrca un idioma del aula para vivir en él.',
+    en: 'Techno nights, a podcast and TikTok, almost always in Irish: how Cúán de Búrca takes a language out of the classroom.',
+    'pt-BR': 'Festas de techno, podcast e TikTok, quase sempre em irlandês: assim Cúán de Búrca tira um idioma da sala de aula.',
   },
   summary: {
     es: 'Cúán de Búrca organiza fiestas de tecno, copresenta un pódcast sobre folclore y cuenta su día a día en TikTok, casi siempre en irlandés. Quiere sacar el idioma del aula y mostrar que se puede vivir en él. En el censo de 2022, casi 1,9 millones de personas dijeron que sabían hablarlo.',
@@ -208,10 +230,16 @@ export const ARTICLES: Article[] = [{
       'pt-BR': 'Uma pessoa ri do próprio erro e dois amigos riem junto, com uma caneca apoiada num livro de gramática.',
     },
   },
+  shareImage: '/media/news/og-errores.jpg',
   title: {
     es: '¿Te da vergüenza equivocarte? No esperes a hablar perfecto',
     en: 'Embarrassed about mistakes? Don\'t wait until you\'re perfect',
     'pt-BR': 'Tem vergonha de errar? Não espere falar perfeito',
+  },
+  description: {
+    es: 'Equivocarse no es un drama y no hace falta esperar a tener nivel para hablar. Dos mitos sobre aprender idiomas que conviene olvidar.',
+    en: 'Mistakes are no big deal, and you don\'t have to reach a level before you speak. Two language-learning myths worth forgetting.',
+    'pt-BR': 'Errar não é um drama, e ninguém precisa esperar ter nível para falar. Dois mitos sobre aprender idiomas que vale esquecer.',
   },
   summary: {
     es: 'Dos profesoras de la Universidad de Sheffield desmontan cinco mitos sobre aprender idiomas. Los dos que más nos gustan: los errores no son un drama, porque también los cometemos en nuestra propia lengua y nos entienden; y no hace falta aprender a solas ni esperar a tener nivel para hablar con otros.',

@@ -2,11 +2,13 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { CaretLeftIcon } from '@phosphor-icons/react/ssr';
+import JsonLd from '@/components/json-ld';
 import Flag from '@/components/ui/flag';
 import { ARTICLES, type Article } from '@/features/news/articles';
-import { languageAlternates } from '@/i18n/metadata';
+import { publicMetadata } from '@/i18n/metadata';
+import { SITE_URL } from '@/lib/constants/site';
 import { languageInSentence } from '@/lib/utils/language-name';
 import { getPathname, Link } from '@/i18n/routing';
 
@@ -21,18 +23,33 @@ const find = async (params: Promise<{ slug: string }>) => {
 export async function generateMetadata({ params }: PageProps<'/[locale]/news/[slug]'>): Promise<Metadata> {
   const article = await find(params);
   const locale = await getLocale();
-  const title = article.title[locale];
-  const description = article.summary[locale];
-  const path = `/news/${article.slug}`;
-  return {
-    title, description,
-    alternates: { canonical: getPathname({ href: path, locale }), languages: languageAlternates(path) },
-    openGraph: { title, description, images: article.image.src, locale: locale.replace('-', '_'), siteName: 'Daisu', type: 'article', publishedTime: article.date },
-  };
+  return publicMetadata({
+    path: `/news/${article.slug}`, locale, title: article.title[locale], description: article.description[locale],
+    image: { src: article.shareImage, alt: article.image.alt[locale] }, article,
+  });
+}
+
+/** The article and the way to it, for search engines. */
+async function structuredData({ slug, title, description, shareImage, date, sources, license }: Article) {
+  const locale = await getLocale();
+  const t = await getTranslations('News');
+  const address = (path: string) => SITE_URL + getPathname({ href: path, locale });
+  const daisu = { '@type': 'Organization', name: 'Daisu', url: SITE_URL, logo: `${SITE_URL}/brand/icon-512.png` };
+  return [
+    {
+      '@type': 'Article', headline: title[locale], description: description[locale], image: SITE_URL + shareImage, datePublished: date, inLanguage: locale,
+      mainEntityOfPage: address(`/news/${slug}`), author: daisu, publisher: daisu, isBasedOn: sources.map(s => s.url), license: license?.url,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [['Daisu', '/'], [t('title'), '/news'], [title[locale], `/news/${slug}`]].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: address(path) })),
+    },
+  ];
 }
 
 export default async function NewsArticlePage({ params }: PageProps<'/[locale]/news/[slug]'>) {
-  return <ArticleView article={await find(params)} />;
+  const article = await find(params);
+  return <><JsonLd data={await structuredData(article)} /><ArticleView article={article} /></>;
 }
 
 function ArticleView({ article: { date, image, title, summary, body, learn, audio, sources, license } }: { article: Article }) {

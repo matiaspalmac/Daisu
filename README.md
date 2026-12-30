@@ -29,6 +29,10 @@ bun dev            # http://localhost:3000
 - `src/proxy.ts`: idioma, redirección al inicio de sesión y política de seguridad de contenido.
 - `locales`: textos en español, inglés y portugués. Los componentes de cliente solo reciben los de `ClientMessages`.
 
+**Variables al compilar.** `APP_URL` es la dirección pública, que va en las canónicas y el sitemap (en Vercel, si falta, se usa la del proyecto). `API_URL` es la de la API; sin ella, `/api` responde 503. `NOINDEX=1` pide a los buscadores que no guarden nada: ponla en cualquier servidor o túnel de prueba, nunca en producción.
+
+**Páginas nuevas.** Se añaden también a `src/lib/constants/routes.ts`: el proxy responde 404 a lo que no está ahí. `bun run test:site` pide el sitio compilado y revisa códigos, títulos, canónicas y sitemap.
+
 El navegador habla siempre con este mismo origen: Next.js reenvía `/api` a `API_URL` y la sesión es una cookie
 `HttpOnly`. La única conexión aparte es el audio de las llamadas, que va directo al servidor por WebRTC.
 El micrófono solo funciona con HTTPS o en `localhost`.

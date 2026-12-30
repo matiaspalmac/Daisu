@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Link } from '@/i18n/routing'
+import { isDown } from '@/lib/api/client'
 import { toast } from '@/lib/toast'
 import { ArrowLeftIcon, CircleNotchIcon, EnvelopeIcon } from '@phosphor-icons/react'
 import { useTranslations } from 'next-intl'
@@ -21,9 +22,9 @@ export default function ForgotPasswordClient() {
             const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
             // The API answers the same whether the address exists or not
             if (res.ok) setSent(true)
-            else toast.error(t(res.status === 429 ? 'errorTooMany' : 'errorGeneric'))
+            else toast.error(t(res.status === 429 ? 'errorTooMany' : isDown(res.status) ? 'errorUnavailable' : 'errorGeneric'))
         } catch {
-            toast.error(t('errorGeneric'))
+            toast.error(t('errorUnavailable'))
         }
         setLoading(false)
     }
