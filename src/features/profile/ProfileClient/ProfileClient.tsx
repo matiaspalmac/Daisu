@@ -1,14 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
-import { showToast as toast } from 'nextjs-toast-notify'
-import { useState, useEffect, useRef } from 'react'
-import { useSession } from 'next-auth/react'
-import { FileText, Globe, BookOpen, Camera, Edit2, Check, X, Plus, Tag, Users, Lock, Bell, Palette, Eye, Heart, MessageCircle, AlertTriangle, Crown, Trophy, Star, BarChart2, TrendingUp, TrendingDown, Flame, BookMarked, Hash, Loader2, KeyRound } from 'lucide-react'
-import Image from 'next/image'
+import { useRef, useState } from 'react'
+import {
+  BellIcon, BookOpenIcon, BookmarkSimpleIcon, CameraIcon, ChartBarIcon, ChatCircleIcon,
+  CheckIcon, CircleNotchIcon, CrownIcon, EyeIcon, FileTextIcon, FlameIcon,
+  GlobeIcon, HashIcon, HeartIcon, KeyIcon, LockIcon, PaletteIcon,
+  PencilSimpleIcon, PlusIcon, StarIcon, TagIcon, TrendDownIcon, TrendUpIcon,
+  TrophyIcon, UsersIcon, WarningIcon, XIcon,
+} from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { useTranslations, useLocale } from 'next-intl'
-import { apiFetch } from '@/lib/api'
-import { OnlineIndicator, usePresence, PresenceBadge } from '@/components/OnlineIndicator'
+import { SHOW_PLANS } from '@/lib/constants/routes';
+import Avatar from '@/components/ui/avatar'
+import Modal from '@/components/ui/modal'
+import { Link } from '@/i18n/routing'
+import { apiFetch, uploadImage } from '@/lib/api/client'
+import { useApi } from '@/lib/hooks/use-api'
+import { useSession } from '@/lib/session'
+import { toast } from '@/lib/toast'
+import type { SessionUser } from '@/lib/types/user'
 
 
 const LEVEL_OPTIONS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
@@ -20,19 +30,17 @@ const LEVEL_COLORS: Record<string, { bg: string; text: string }> = {
 const LANG_OPTS = ['es', 'en', 'pt'] as const
 const BUBBLE_COLORS = ['#2d88ff', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#14b8a6'] as const
 
-interface UserProfile {
-  id: number; name: string; email: string; image: string; cover_image: string;
-  isAdmin: boolean; bio: string; nativelang: string; learninglang: string;
-  targetLang: string; level: string; country: string;
-  interests: string[]; tandem_goal: string; created_at: string;
-  bubble_color?: string; is_public?: boolean; hide_old_messages?: boolean;
+interface Stats {
+  messages_sent: number; words_sent: number; corrections_given: number; streak: number
+  unique_words_this_week: number; longest_sentence_words: number
+  favorite_rooms: Array<{ name: string; message_count: number }>
+  languages_stats: Array<{ language: string; percentage: number }>
 }
-interface Stats { messages_sent: number; corrections_given: number; streak: number; unique_words_this_week: number; longest_sentence_words: number; messages_this_week: number; last_active: string; favorite_rooms?: Array<{name: string; message_count: number}>; languages_stats?: Array<{language: string; percentage: number}>; }
 interface Follower { id: number; name: string; image: string; }
-interface MembershipInfo { tier: string; plan_name?: string; expires_at?: string | null; }
+interface MembershipInfo { tier: string; plan_name: string; expires_at: string | null; }
 
 interface Achievement {
-  id: number
+  id: string
   name: string
   description: string
   icon: string
@@ -49,56 +57,35 @@ interface XpData {
 }
 
 interface HeatmapDay { date: string; count: number }
-interface ProgressWeek { week_start: string; messages: number; vocabulary: number }
+interface ProgressWeek { week: string; messages: number; words_added: number }
 interface WeeklyDigest {
-  messages_this_week: number
-  messages_prev_week: number
-  vocabulary_this_week: number
-  vocabulary_prev_week: number
-  current_streak: number
-  most_active_room?: string
-  language_distribution?: Array<{ language: string; percentage: number }>
-}
-interface UserStatsDetail {
-  messages_sent: number
-  words_sent: number
+  messages: { current: number; change_pct: number }
+  words_added: number
   streak: number
-  unique_words: number
-  longest_sentence: number
+  top_room: { name: string } | null
+  languages: Array<{ language: string; percentage: number }>
 }
+interface Activity { days: HeatmapDay[]; weeks: ProgressWeek[]; digest: WeeklyDigest }
 
 type Tab = 'overview' | 'connections' | 'privacy' | 'customization' | 'achievements' | 'stats'
 
 export default function ProfileClient() {
+  const { data: session } = useSession()
+  return session
+    ? <Profile me={session.user} />
+    : <div className="min-h-[60vh] flex items-center justify-center"><CircleNotchIcon size={32} className="animate-spin text-[var(--primary-text)]" /></div>
+}
+
+function Profile({ me }: { me: SessionUser }) {
   const t = useTranslations('ProfilePage')
+  const tAchievements = useTranslations('Achievements')
   const locale = useLocale()
-  const { data: session, update } = useSession()
-  const profileFetchRef = useRef<{ userId?: number; ts: number }>({ ts: 0 })
+  const { update } = useSession()
   const [tab, setTab] = useState<Tab>('overview')
-  const [profile, setProfile] = useState<UserProfile>({
-    id: 0, name: '', email: '', image: '', cover_image: '', isAdmin: false,
-    bio: '', nativelang: '', learninglang: '', targetLang: '', level: 'A1',
-    country: '', interests: [], tandem_goal: '', created_at: '',
-    bubble_color: '#2d88ff', is_public: true, hide_old_messages: false,
-  })
-  const [stats, setStats] = useState<Stats | null>(null)
-  const [membership, setMembership] = useState<MembershipInfo | null>(null)
-  const [isEditing, setIsEditing] = useState(false)
+  const [draft, setDraft] = useState<SessionUser | null>(null) // what is being edited
+  const [saving, setSaving] = useState(false)
   const [newInterest, setNewInterest] = useState('')
-  const [followers, setFollowers] = useState<Follower[]>([])
-  const [blockedUsers, setBlockedUsers] = useState<Follower[]>([])
-  const [profileViews, setProfileViews] = useState<Array<{id: number; name: string; viewed_at: string}>>([])
-  const [achievements, setAchievements] = useState<Achievement[]>([])
-  const [xpData, setXpData] = useState<XpData | null>(null)
   const [achievementCategory, setAchievementCategory] = useState<string>('all')
-  const [heatmapData, setHeatmapData] = useState<HeatmapDay[]>([])
-  const [progressData, setProgressData] = useState<ProgressWeek[]>([])
-  const [digestData, setDigestData] = useState<WeeklyDigest | null>(null)
-  const [statsDetail, setStatsDetail] = useState<UserStatsDetail | null>(null)
-  const [statsLoading, setStatsLoading] = useState(false)
-  const [cpCurrent, setCpCurrent] = useState('')
-  const [cpNew, setCpNew] = useState('')
-  const [cpConfirm, setCpConfirm] = useState('')
   const [cpLoading, setCpLoading] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleteEmailInput, setDeleteEmailInput] = useState('')
@@ -106,317 +93,92 @@ export default function ProfileClient() {
   const [exportLoading, setExportLoading] = useState(false)
   const avatarInputRef = useRef<HTMLInputElement>(null)
   const coverInputRef = useRef<HTMLInputElement>(null)
-  const profileCacheTtlMs = 2 * 60 * 1000
 
-  // ── Own presence (the logged-in user's profile is always "you") ──────────────
-  const selfId = profile.id > 0 ? profile.id : null
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const selfPresence = usePresence(selfId, 60_000)
+  const profile = draft ?? me
+  const isEditing = !!draft
+  const setProfile = (change: (p: SessionUser) => SessionUser) => setDraft(change(profile))
+
+  const user = `/api/users/${me.id}`
+  const { data: stats } = useApi<Stats>(`${user}/stats`)
+  const { data: xpData } = useApi<XpData>(`${user}/xp`)
+  const { data: achievements = [] } = useApi<Achievement[]>('/api/achievements')
+  const { data: membership } = useApi<MembershipInfo>('/api/memberships/my')
+  const { data: followers = [] } = useApi<Follower[]>(tab === 'connections' ? `${user}/followers` : null)
+  const { data: blockedUsers = [], reload: reloadBlocked } = useApi<Follower[]>(tab === 'connections' ? `${user}/blocked` : null)
+  const { data: profileViews = [] } = useApi<Array<{ id: number; name: string; viewed_at: string }>>(tab === 'connections' ? `${user}/profile-views` : null)
+  const { data: activity, error: activityError } = useApi<Activity>(tab === 'stats' ? `${user}/activity` : null)
 
   // Suggestions from locale keys
   const INTEREST_SUGGESTIONS = Array.from({ length: 14 }, (_, i) => t(`interests.s${i}` as any))
 
-  useEffect(() => {
-    if (!session?.user) return
-    const s = session.user as any
-    let interests: string[] = []
-    try { interests = Array.isArray(s.interests) ? s.interests : JSON.parse(s.interests || '[]') } catch { interests = [] }
-    setProfile(prev => ({
-      ...prev,
-      id: s.id ?? prev.id,
-      name: s.name ?? prev.name,
-      email: s.email ?? prev.email,
-      image: s.image || prev.image,
-      cover_image: s.cover_image || prev.cover_image,
-      isAdmin: typeof s.isAdmin === 'boolean' ? s.isAdmin : Boolean(s.isAdmin ?? prev.isAdmin),
-      bio: s.bio ?? prev.bio,
-      nativelang: s.nativelang ?? prev.nativelang,
-      learninglang: s.learninglang ?? prev.learninglang,
-      targetLang: s.targetLang ?? prev.targetLang,
-      level: s.level ?? prev.level,
-      country: s.country ?? prev.country,
-      interests: interests.length > 0 ? interests : prev.interests,
-      tandem_goal: s.tandem_goal ?? prev.tandem_goal,
-      created_at: s.created_at ?? prev.created_at,
-      bubble_color: s.bubble_color ?? prev.bubble_color,
-      is_public: s.is_public !== undefined ? s.is_public !== false : prev.is_public,
-      hide_old_messages: s.hide_old_messages !== undefined ? Boolean(s.hide_old_messages) : prev.hide_old_messages,
-    }))
-  }, [session])
-
-  useEffect(() => {
-    if (!session?.user?.id) return
-    const userId = Number(session.user.id)
-    const cacheKey = `daisu-profile-${userId}`
-    const now = Date.now()
-
-    if (profileFetchRef.current.userId === userId && (now - profileFetchRef.current.ts) < profileCacheTtlMs) {
-      return
-    }
-
-    try {
-      const cachedRaw = sessionStorage.getItem(cacheKey)
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw)
-        if (cached?.ts && (now - Number(cached.ts)) < profileCacheTtlMs && cached?.profile) {
-          const u = cached.profile
-          let interests: string[] = []
-          try { interests = Array.isArray(u.interests) ? u.interests : JSON.parse(u.interests || '[]') } catch { interests = [] }
-          setProfile(p => ({
-            ...p,
-            id: u.id ?? p.id,
-            name: u.name || p.name,
-            email: u.email || p.email,
-            image: u.image || p.image,
-            cover_image: u.cover_image || p.cover_image,
-            isAdmin: Boolean(u.isAdmin),
-            bio: u.bio || p.bio,
-            nativelang: u.nativelang || p.nativelang,
-            learninglang: u.learninglang || p.learninglang,
-            targetLang: u.targetLang || p.targetLang,
-            level: u.level || p.level,
-            country: u.country || p.country,
-            interests: interests.length > 0 ? interests : p.interests,
-            tandem_goal: u.tandem_goal || p.tandem_goal,
-            created_at: u.created_at || p.created_at,
-            bubble_color: u.bubble_color || p.bubble_color,
-            is_public: u.is_public !== false,
-            hide_old_messages: Boolean(u.hide_old_messages),
-          }))
-          profileFetchRef.current = { userId, ts: now }
-        }
-      }
-    } catch { }
-
-    apiFetch(`/api/users/${session.user.id}`)
-      .then(r => r.json())
-      .then(u => {
-        if (!u || u.error) return
-        profileFetchRef.current = { userId, ts: Date.now() }
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), profile: u }))
-        } catch { }
-        let interests: string[] = []
-        try { interests = Array.isArray(u.interests) ? u.interests : JSON.parse(u.interests || '[]') } catch { interests = [] }
-        setProfile(p => ({
-          ...p,
-          id: u.id,
-          name: u.name || '',
-          email: u.email || '',
-          image: u.image || '',
-          cover_image: u.cover_image || '',
-          isAdmin: Boolean(u.isAdmin),
-          bio: u.bio || '',
-          nativelang: u.nativelang || '',
-          learninglang: u.learninglang || '',
-          targetLang: u.targetLang || '',
-          level: u.level || 'A1',
-          country: u.country || '',
-          interests,
-          tandem_goal: u.tandem_goal || '',
-          created_at: u.created_at || p.created_at,
-          bubble_color: u.bubble_color || '#2d88ff',
-          is_public: u.is_public !== false,
-          hide_old_messages: u.hide_old_messages || false,
-        }))
-      })
-      .catch(() => { })
-  }, [session?.user?.id])
-
-  useEffect(() => {
-    if (!session?.user?.id) return
-    apiFetch(`/api/user/stats/${session.user.id}`)
-      .then(r => r.json()).then(d => { if (!d.error) setStats(d) }).catch(() => { })
-  }, [session?.user?.id])
-
-  useEffect(() => {
-    if (!session?.user?.id) return
-    apiFetch('/api/memberships/my')
-      .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d && !d.error && d.tier) setMembership(d) })
-      .catch(() => { })
-  }, [session?.user?.id])
-
-  // Fetch social data
-  useEffect(() => {
-    if (!session?.user?.id) return
-    Promise.all([
-      apiFetch(`/api/users/${session.user.id}/followers`).then(r => r.json()).catch(() => ({})),
-      apiFetch(`/api/users/${session.user.id}/blocked`).then(r => r.json()).catch(() => ({})),
-      apiFetch(`/api/users/${session.user.id}/profile-views`).then(r => r.json()).catch(() => ({})),
-    ]).then(([followers, blocked, views]) => {
-      if (Array.isArray(followers)) setFollowers(followers)
-      if (Array.isArray(blocked)) setBlockedUsers(blocked)
-      if (Array.isArray(views)) setProfileViews(views)
-    })
-  }, [session?.user?.id])
-
-  // Fetch achievements & XP when tab is active
-  useEffect(() => {
-    if (tab !== 'achievements' || !session?.user?.id) return
-    apiFetch('/api/achievements')
-      .then(r => r.json())
-      .then(d => { if (Array.isArray(d)) setAchievements(d) })
-      .catch(() => { })
-    apiFetch(`/api/users/${session.user.id}/xp`)
-      .then(r => r.json())
-      .then(d => { if (d && !d.error) setXpData(d) })
-      .catch(() => { })
-  }, [tab, session?.user?.id])
-
-  // Fetch stats dashboard data when stats tab is active
-  useEffect(() => {
-    if (tab !== 'stats' || !session?.user?.id) return
-    const uid = session.user.id
-    setStatsLoading(true)
-    Promise.all([
-      apiFetch('/api/user/stats/' + uid).then(r => r.ok ? r.json() : null).catch(() => null),
-      apiFetch('/api/user/stats/' + uid + '/heatmap').then(r => r.ok ? r.json() : null).catch(() => null),
-      apiFetch('/api/user/stats/' + uid + '/progress').then(r => r.ok ? r.json() : null).catch(() => null),
-      apiFetch('/api/user/stats/' + uid + '/digest').then(r => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([detail, heatmap, progress, digest]) => {
-      if (detail && !detail.error) setStatsDetail(detail)
-      if (Array.isArray(heatmap)) setHeatmapData(heatmap)
-      if (Array.isArray(progress)) setProgressData(progress)
-      if (digest && !digest.error) setDigestData(digest)
-    }).finally(() => setStatsLoading(false))
-  }, [tab, session?.user?.id])
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, field: 'image' | 'cover_image') => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'image' | 'cover_image') => {
     const file = e.target.files?.[0]
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
-      toast.error(t('toast.invalidImage'))
-      e.target.value = ''
-      return
-    }
-    if (file.size > 3 * 1024 * 1024) {
-      toast.error(t('toast.imageTooLarge'))
-      e.target.value = ''
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = ev => {
-      const result = ev.target?.result as string
-      if (!result) return
-      setProfile(p => ({ ...p, [field]: result }))
-    }
-    reader.readAsDataURL(file)
     e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) return toast.error(t('toast.invalidImage'))
+    if (file.size > 5 * 1024 * 1024) return toast.error(t('toast.imageTooLarge'))
+    try {
+      const url = await uploadImage(file, field === 'image' ? 'avatar' : 'cover')
+      setDraft(current => ({ ...(current ?? me), [field]: url }))
+    } catch {
+      toast.error(t('toast.invalidImage'))
+    }
+  }
+
+  const save = async (changes: Partial<SessionUser>, message: string) => {
+    setSaving(true)
+    try {
+      const res = await apiFetch('/api/updateuser', { method: 'PUT', body: JSON.stringify({ id: me.id, ...changes }) })
+      if (!res.ok) throw new Error()
+      await update()
+      toast.success(message)
+      return true
+    } catch {
+      toast.error(t('toast.error'))
+      return false
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleSave = async () => {
-    try {
-      const res = await apiFetch(`/api/updateuser`, {
-        method: 'PUT',
-        body: JSON.stringify({ ...profile, isAdmin: profile.isAdmin ? 1 : 0 }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        toast.error(data?.error || t('toast.error'))
-        return
-      }
-
-      const saved = data?.user || profile
-      let interests: string[] = []
-      try { interests = Array.isArray(saved.interests) ? saved.interests : JSON.parse(saved.interests || '[]') } catch { interests = [] }
-      const normalizedProfile = {
-        ...profile,
-        ...saved,
-        isAdmin: Boolean(saved.isAdmin),
-        interests,
-      }
-      setProfile(normalizedProfile)
-      await update({
-        ...session,
-        user: {
-          ...session?.user,
-          id: normalizedProfile.id,
-          name: normalizedProfile.name,
-          email: normalizedProfile.email,
-          image: normalizedProfile.image,
-          isAdmin: normalizedProfile.isAdmin,
-          nativelang: normalizedProfile.nativelang,
-          learninglang: normalizedProfile.learninglang,
-          created_at: normalizedProfile.created_at,
-          bubble_color: normalizedProfile.bubble_color,
-          is_public: normalizedProfile.is_public,
-        },
-      })
-      setIsEditing(false)
-      toast.success(t('toast.saved'))
-    } catch { toast.error(t('toast.error')) }
+    const { name, image, cover_image, bio, nativelang, targetLang, level, country, interests } = profile
+    if (await save({ name, image, cover_image, bio, nativelang, targetLang, level, country, interests }, t('toast.saved'))) setDraft(null)
   }
 
-  const togglePrivacy = async () => {
-    const newValue = !profile.is_public
-    const updated = { ...profile, is_public: newValue }
-    setProfile(updated)
-    await apiFetch(`/api/updateuser`, {
-      method: 'PUT',
-      body: JSON.stringify({ ...updated, isAdmin: updated.isAdmin ? 1 : 0 }),
-    }).then(() => toast.success(newValue ? t('social.public') : t('social.private')))
-      .catch(() => { setProfile(p => ({ ...p, is_public: !newValue })); toast.error(t('toast.error')) })
-  }
+  const togglePrivacy = () => save({ is_public: !me.is_public }, t(me.is_public ? 'social.private' : 'social.public'))
+  const toggleHideOldMessages = () => save({ hide_old_messages: !me.hide_old_messages }, t(me.hide_old_messages ? 'privacy.oldMessagesVisible' : 'privacy.oldMessagesHidden'))
 
-  const toggleHideOldMessages = async () => {
-    const newValue = !profile.hide_old_messages
-    const updated = { ...profile, hide_old_messages: newValue }
-    setProfile(updated)
-    await apiFetch(`/api/updateuser`, {
-      method: 'PUT',
-      body: JSON.stringify({ ...updated, isAdmin: updated.isAdmin ? 1 : 0 }),
-    }).then(() => toast.success(newValue ? t('privacy.oldMessagesHidden') : t('privacy.oldMessagesVisible')))
-      .catch(() => { setProfile(p => ({ ...p, hide_old_messages: !newValue })); toast.error(t('toast.error')) })
-  }
-
-  const handleChangePassword = async (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (cpNew !== cpConfirm) {
-      toast.error(t('privacy.changePasswordErrorMismatch'), { duration: 5000 })
-      return
-    }
+    const form = e.currentTarget
+    const { current, next, confirm } = Object.fromEntries(new FormData(form)) as Record<string, string>
+    if (next !== confirm) return toast.error(t('privacy.changePasswordErrorMismatch'))
     setCpLoading(true)
     try {
-      const res = await apiFetch('/api/change-password', {
-        method: 'POST',
-        body: JSON.stringify({ currentPassword: cpCurrent, newPassword: cpNew }),
-      })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        if (res.status === 401 || res.status === 400) {
-          toast.error(data.message || t('privacy.changePasswordErrorCurrent'), { duration: 5000 })
-        } else {
-          toast.error(t('privacy.changePasswordError'), { duration: 5000 })
-        }
-        return
+      const res = await apiFetch('/api/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: current, newPassword: next }) })
+      if (res.ok) {
+        toast.success(t('privacy.changePasswordSuccess'))
+        form.reset()
+      } else {
+        toast.error(t(res.status < 500 ? 'privacy.changePasswordErrorCurrent' : 'privacy.changePasswordError'))
       }
-      toast.success(t('privacy.changePasswordSuccess'), { duration: 3000 })
-      setCpCurrent('')
-      setCpNew('')
-      setCpConfirm('')
     } catch {
-      toast.error(t('privacy.changePasswordError'), { duration: 5000 })
+      toast.error(t('privacy.changePasswordError'))
     } finally {
       setCpLoading(false)
     }
   }
 
   const handleDeleteAccount = async () => {
-    if (deleteEmailInput.trim().toLowerCase() !== profile.email.toLowerCase()) {
-      toast.error(t('privacy.deleteAccountEmailMismatch'), { duration: 4000 })
-      return
-    }
+    if (deleteEmailInput.trim().toLowerCase() !== me.email.toLowerCase()) return toast.error(t('privacy.deleteAccountEmailMismatch'))
     setDeleteLoading(true)
     try {
-      const res = await apiFetch(`/api/deleteuser/${profile.id}`, { method: 'DELETE' })
+      const res = await apiFetch(`/api/deleteuser/${me.id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error()
-      toast.success(t('privacy.deleteAccountSuccess'), { duration: 5000 })
-      setShowDeleteModal(false)
-      setTimeout(() => { window.location.href = '/login' }, 2000)
+      window.location.assign('/') // the session ended with the account
     } catch {
-      toast.error(t('privacy.deleteAccountError'), { duration: 5000 })
-    } finally {
+      toast.error(t('privacy.deleteAccountError'))
       setDeleteLoading(false)
     }
   }
@@ -424,33 +186,27 @@ export default function ProfileClient() {
   const handleExportData = async () => {
     setExportLoading(true)
     try {
-      const res = await apiFetch(`/api/users/${profile.id}/export`)
+      const res = await apiFetch(`${user}/export`)
       if (!res.ok) throw new Error()
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
+      const url = URL.createObjectURL(await res.blob())
       const a = document.createElement('a')
       a.href = url
-      a.download = `daisu-data-${profile.id}-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `daisu-data-${me.id}-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success(t('privacy.exportDataSuccess'), { duration: 3000 })
+      toast.success(t('privacy.exportDataSuccess'))
     } catch {
-      toast.error(t('privacy.exportDataError'), { duration: 5000 })
+      toast.error(t('privacy.exportDataError'))
     } finally {
       setExportLoading(false)
     }
   }
 
   const unblockUser = async (userId: number) => {
-    await apiFetch(`/api/users/${session?.user?.id}/unblock`, {
-      method: 'POST',
-      body: JSON.stringify({ blockedUserId: userId })
-    })
-      .then(() => {
-        setBlockedUsers(p => p.filter(u => u.id !== userId))
-        toast.success(t('connections.unblocked'))
-      })
-      .catch(() => toast.error(t('toast.error')))
+    const res = await apiFetch(`${user}/unblock`, { method: 'POST', body: JSON.stringify({ blockedUserId: userId }) }).catch(() => null)
+    if (!res?.ok) return toast.error(t('toast.error'))
+    reloadBlocked()
+    toast.success(t('connections.unblocked'))
   }
 
   const addInterest = (tag: string) => {
@@ -461,14 +217,7 @@ export default function ProfileClient() {
   const removeInterest = (tag: string) => setProfile(p => ({ ...p, interests: p.interests.filter(i => i !== tag) }))
 
   const levelColor = LEVEL_COLORS[profile.level] || { bg: 'var(--surface2)', text: 'var(--text2)' }
-  const memberSince = profile.created_at ? new Date(profile.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) : ''
-  const getHoursSinceLastActive = (value?: string) => {
-    if (!value) return 0
-    const parsed = new Date(value)
-    if (Number.isNaN(parsed.getTime())) return 0
-    const diffMs = Date.now() - parsed.getTime()
-    return Math.max(0, Math.round(diffMs / 3600000))
-  }
+  const memberSince = new Date(me.created_at).toLocaleDateString(locale, { year: 'numeric', month: 'long' })
 
   // XP helpers
   const xpLevel = xpData ? xpData.level : 1
@@ -478,115 +227,102 @@ export default function ProfileClient() {
   const xpProgressPct = Math.min(100, xpInCurrentLevel)
 
   const TABS: Array<{ id: Tab; label: string; icon: React.ElementType }> = [
-    { id: 'overview', label: `👤 ${t('tabs.overview')}`, icon: MessageCircle },
-    { id: 'connections', label: `👥 ${t('tabs.connections')}`, icon: Users },
-    { id: 'privacy', label: `🔐 ${t('tabs.privacy')}`, icon: Lock },
-    { id: 'customization', label: `✨ ${t('tabs.customization')}`, icon: Palette },
-    { id: 'achievements', label: `🏆 ${t('tabs.achievements')}`, icon: Trophy },
-    { id: 'stats', label: `📊 ${t('tabs.stats')}`, icon: BarChart2 },
+    { id: 'overview', label: t('tabs.overview'), icon: ChatCircleIcon },
+    { id: 'connections', label: t('tabs.connections'), icon: UsersIcon },
+    { id: 'privacy', label: t('tabs.privacy'), icon: LockIcon },
+    { id: 'customization', label: t('tabs.customization'), icon: PaletteIcon },
+    { id: 'achievements', label: t('tabs.achievements'), icon: TrophyIcon },
+    { id: 'stats', label: t('tabs.stats'), icon: ChartBarIcon },
   ]
-
-  const ACHIEVEMENT_CATEGORIES = ['all', 'chat', 'streak', 'vocabulary', 'social', 'special']
 
   const filteredAchievements = achievementCategory === 'all'
     ? achievements
     : achievements.filter(a => a.category === achievementCategory)
 
+  const digest = activity?.digest
   const earnedCount = achievements.filter(a => a.earned).length
 
   return (
     <div className="min-h-screen pb-12 bg-[var(--bg)]">
-      {/* Cover photo */}
-      <div className="relative h-36 sm:h-48 overflow-hidden" style={{ background: 'linear-gradient(135deg, #1a1f35, #0f1117)' }}>
-        {profile.cover_image && <Image src={profile.cover_image} alt="cover" fill className="object-cover" />}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, var(--primary)30, #8b5cf630)' }} />
-        {isEditing && (
-          <>
-            <button onClick={() => coverInputRef.current?.click()}
-              className="absolute bottom-3 right-3 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl font-medium bg-[rgba(0,0,0,0.6)] text-white backdrop-blur-sm">
-              <Camera size={13} /> {t('coverChange')}
-            </button>
-            <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={e => handleImageUpload(e, 'cover_image')} />
-          </>
-        )}
-      </div>
-
-      <div className="max-w-3xl mx-auto px-4">
-        {/* Avatar + name row */}
-        <div className="relative -mt-14 mb-6">
-          <div className="relative inline-block">
-            <div className="relative w-24 h-24 rounded-full overflow-hidden" style={{ outline: '4px solid var(--bg)' }}>
-              {profile.image
-                ? <Image src={profile.image} alt={profile.name} fill className="object-cover rounded-full" />
-                : <div className="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-white bg-[var(--primary)]">{profile.name[0]}</div>}
-            </div>
-            {isEditing && (
-              <button onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full flex items-center justify-center bg-[var(--primary)] border-2 border-[var(--bg)]">
-                <Camera size={13} className="text-white" />
-              </button>
+      <div className="max-w-5xl mx-auto px-4 pt-4">
+        <div className="relative mb-20">
+          <div className="relative h-52 sm:h-56 rounded-3xl overflow-hidden flex items-end px-5 pb-16 sm:pb-6 sm:pl-48 bg-[#6C4DE6]">
+            {profile.cover_image ? (
+              <>
+                <img src={profile.cover_image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+              </>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 1000 224" preserveAspectRatio="xMaxYMid slice" className="hidden sm:block absolute inset-0 w-full h-full" fill="none">
+                <path d="M560 280C600 150 700 190 760 110S700-10 670 60 830 170 1040 10" stroke="#FF6B00" strokeWidth="30" strokeLinecap="round" />
+              </svg>
             )}
-            {!isEditing && selfPresence && (
-              <OnlineIndicator
-                isOnline={selfPresence.isOnline}
-                size={16}
-                className="absolute bottom-1 right-1"
-              />
-            )}
-            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={e => handleImageUpload(e, 'image')} />
-          </div>
-
-          <div className="absolute top-14 left-28 sm:left-32 flex items-center gap-2 flex-wrap">
-            {profile.isAdmin && <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-[rgba(45,136,255,0.15)] text-[#2d88ff]">{t('adminBadge')}</span>}
-            {profile.level && <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold" style={{ background: levelColor.bg, color: levelColor.text }}>{profile.level}</span>}
-            {!profile.is_public && <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-[#ef444220] text-[#ef4444]">{t('privacy.privateBadge')}</span>}
+            <div className="relative min-w-0 flex-1 text-white">
+              {isEditing
+                ? <input value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} className="text-3xl font-bold outline-none border-b-2 w-full max-w-sm text-white border-white bg-transparent" />
+                : <h1 className="text-4xl font-extrabold leading-tight truncate">{profile.name}</h1>}
+              <div className="flex items-center gap-2 flex-wrap mt-1">
+            {profile.isAdmin && <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-white text-[#130F54]">{t('adminBadge')}</span>}
+            {profile.level && <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold" style={{ background: '#ffffff', color: '#130F54' }}>{profile.level}</span>}
+            {!profile.is_public && <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-white text-[#130F54]">{t('privacy.privateBadge')}</span>}
             {membership && membership.tier && membership.tier !== 'free' && membership.tier !== 'basic' && (
-              <span className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-bold bg-[#f59e0b20] text-[#f59e0b]">
-                <Crown size={10} /> {membership.plan_name || membership.tier}
+              <span className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-bold bg-white text-[#130F54]">
+                <CrownIcon size={10} /> {membership.plan_name || membership.tier}
               </span>
             )}
-          </div>
-
-          <div className="absolute top-0 right-0 flex gap-2">
+              </div>
+            </div>
+            <div className="absolute top-4 right-4 flex gap-2">
+              {isEditing && (
+                <button onClick={() => coverInputRef.current?.click()}
+                  className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl font-medium bg-black/60 text-white">
+                  <CameraIcon size={13} /> {t('coverChange')}
+                </button>
+              )}
+              <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={e => handleImageUpload(e, 'cover_image')} />
             {isEditing ? (
               <>
-                <button onClick={handleSave} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--primary)]">
-                  <Check size={14} /> {t('saveButton')}
+                <button onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--primary)]">
+                  <CheckIcon size={14} /> {t('saveButton')}
                 </button>
-                <button onClick={() => setIsEditing(false)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--text2)]">
-                  <X size={14} />
+                <button onClick={() => setDraft(null)} aria-label={t('privacy.deleteAccountCancelButton')} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm bg-[var(--surface)] border border-[var(--border)] text-[var(--text2)]">
+                  <XIcon size={14} />
                 </button>
               </>
             ) : (
-              <button onClick={() => setIsEditing(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]">
-                <Edit2 size={14} /> {t('editButton')}
+              <button onClick={() => setDraft(me)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]">
+                <PencilSimpleIcon size={14} /> {t('editButton')}
               </button>
             )}
+            </div>
+          </div>
+          <div className="absolute left-5 sm:left-6 -bottom-14">
+            <Avatar name={profile.name} image={profile.image} size={112} className="border-4 border-[var(--surface)]" />
+            {isEditing && (
+              <button onClick={() => avatarInputRef.current?.click()} aria-label={t('editButton')}
+                className="absolute bottom-1 right-1 w-9 h-9 rounded-full flex items-center justify-center bg-[var(--primary)] border-2 border-[var(--bg)]">
+                <CameraIcon size={15} className="text-white" />
+              </button>
+            )}
+            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={e => handleImageUpload(e, 'image')} />
+          </div>
+          <div className="absolute -bottom-9 left-36 sm:left-48 right-0 flex flex-wrap items-center gap-x-3 text-xs text-[var(--text2)]">
+            <span>{t('since', { date: memberSince })}</span>
           </div>
         </div>
 
-        {/* Name + meta */}
-        <div className="mb-6">
-          <div className="flex items-center gap-2 flex-wrap mb-0.5">
-            {isEditing
-              ? <input value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} className="text-2xl font-bold outline-none border-b-2 w-full text-[var(--text)] border-[var(--primary)] bg-transparent" />
-              : <h1 className="text-2xl font-bold text-[var(--text)]">{profile.name}</h1>}
-            {selfPresence && (
-              <PresenceBadge
-                presence={selfPresence}
-                locale={locale}
-                labels={{
-                  online: t('presence.online'),
-                  lastSeen: t('presence.lastSeen'),
-                }}
-              />
-            )}
+        {/* XP */}
+        {xpData && (
+          <div className="mb-6">
+            <div className="flex justify-between text-sm mb-1.5 text-[var(--text2)]">
+              <span className="font-bold text-[var(--text)]">{t('achievements.level', { level: xpLevel })} · {t('achievements.xpProgress', { xp: xpTotal.toLocaleString() })}</span>
+              <span>{t('achievements.xpToNext', { remaining: xpToNextLevel })}</span>
+            </div>
+            <div className="h-2.5 rounded-full overflow-hidden bg-[var(--surface3)]">
+              <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${xpProgressPct}%` }} />
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 text-xs mt-1 text-[var(--text3)]">
-            {memberSince && <span>{t('since', { date: memberSince })}</span>}
-            {stats?.last_active && <span>{t('lastActive', { hours: getHoursSinceLastActive(stats.last_active) })}</span>}
-          </div>
-        </div>
+        )}
 
         {/* Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
@@ -609,23 +345,38 @@ export default function ProfileClient() {
             {stats && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 {[
-                  { icon: '💬', value: stats.messages_sent || 0, label: t('stats.totalMessages') },
-                  { icon: '✅', value: stats.streak || 0, label: t('stats.streakDays') },
-                  { icon: '🏆', value: stats.corrections_given || 0, label: t('stats.correctionsTotal') },
-                  { icon: '📊', value: stats.unique_words_this_week || 0, label: t('stats.uniqueWordsTotal') },
-                ].map((s, i) => (
-                  <div key={i} className="p-3 rounded-xl text-center bg-[var(--surface)] border border-[var(--border)]">
-                    <p className="text-xl mb-0.5">{s.icon}</p>
-                    <p className="text-lg font-bold text-[var(--text)]">{s.value}</p>
-                    <p className="text-[10px] text-[var(--text3)]">{s.label}</p>
+                  { icon: ChatCircleIcon, color: 'var(--primary-text)', value: stats.messages_sent || 0, label: t('stats.totalMessages') },
+                  { icon: FlameIcon, color: '#F56200', value: stats.streak || 0, label: t('stats.streakDays') },
+                  { icon: CheckIcon, color: '#10b981', value: stats.corrections_given || 0, label: t('stats.correctionsTotal') },
+                  { icon: BookmarkSimpleIcon, color: '#e0a100', value: stats.unique_words_this_week || 0, label: t('stats.uniqueWordsTotal') },
+                ].map(({ icon: Icon, color, value, label }) => (
+                  <div key={label} className="flex items-center gap-3 p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+                    <Icon size={32} weight="fill" color={color} className="flex-shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-2xl font-bold leading-tight text-[var(--text)]">{value}</p>
+                      <p className="text-xs text-[var(--text2)]">{label}</p>
+                    </div>
                   </div>
                 ))}
               </motion.div>
             )}
 
+            {earnedCount > 0 && (
+              <FieldCard icon={<TrophyIcon size={15} />} label={t('achievements.title')}>
+                <div className="flex flex-wrap gap-4">
+                  {achievements.filter(a => a.earned).slice(0, 6).map(a => (
+                    <div key={a.id} className="w-24 text-center">
+                      <div className="w-16 h-16 mx-auto mb-1.5 rounded-full flex items-center justify-center text-3xl bg-[var(--primary-light)] border-4 border-white shadow-md">{a.icon}</div>
+                      <p className="text-xs font-semibold text-[var(--text)]">{tAchievements(`${a.id}.name` as 'first_message.name')}</p>
+                    </div>
+                  ))}
+                </div>
+              </FieldCard>
+            )}
+
             {/* Membership */}
-            {membership && (
-              <FieldCard icon={<Crown size={15} />} label={t('membership.title')}>
+            {SHOW_PLANS && membership && (
+              <FieldCard icon={<CrownIcon size={15} />} label={t('membership.title')}>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-[var(--text)]">
@@ -635,7 +386,7 @@ export default function ProfileClient() {
                     </p>
                     {membership.expires_at && (
                       <p className="text-xs mt-0.5 text-[var(--text3)]">
-                        {t('membership.expiresAt', { date: new Date(membership.expires_at).toLocaleDateString() })}
+                        {t('membership.expiresAt', { date: new Date(membership.expires_at).toLocaleDateString(locale) })}
                       </p>
                     )}
                     {(!membership.tier || membership.tier === 'free' || membership.tier === 'basic') && (
@@ -643,12 +394,12 @@ export default function ProfileClient() {
                     )}
                   </div>
                   {(membership.tier === 'free' || membership.tier === 'basic' || !membership.tier) ? (
-                    <a href="/membership" className="text-xs px-3 py-1.5 rounded-lg font-semibold text-white bg-[var(--primary)]">
+                    <Link href="/membership" className="text-xs px-3 py-1.5 rounded-lg font-semibold text-white bg-[var(--primary)]">
                       {t('membership.upgrade')}
-                    </a>
+                    </Link>
                   ) : (
                     <span className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg font-bold bg-[#f59e0b20] text-[#f59e0b]">
-                      <Crown size={11} /> {t('membership.active')}
+                      <CrownIcon size={11} /> {t('membership.active')}
                     </span>
                   )}
                 </div>
@@ -662,7 +413,7 @@ export default function ProfileClient() {
                   {stats.favorite_rooms.slice(0, 5).map((room, idx) => (
                     <div key={idx} className="flex items-center justify-between text-sm">
                       <span className="text-[var(--text2)]">{room.name}</span>
-                      <span className="text-xs px-2 py-1 rounded-lg bg-[var(--primary)20] text-[var(--primary)]">{t('overview.msgs', { count: room.message_count })}</span>
+                      <span className="text-xs px-2 py-1 rounded-lg bg-[var(--primary-light)] text-[var(--primary-text)]">{t('overview.msgs', { count: room.message_count })}</span>
                     </div>
                   ))}
                 </div>
@@ -671,7 +422,7 @@ export default function ProfileClient() {
 
             {/* Languages Stats */}
             {stats?.languages_stats && stats.languages_stats.length > 0 && (
-              <FieldCard icon={<Globe size={15} />} label={t('overview.languagesPracticed')}>
+              <FieldCard icon={<GlobeIcon size={15} />} label={t('overview.languagesPracticed')}>
                 <div className="space-y-2">
                   {stats.languages_stats.map((lang, idx) => (
                     <div key={idx}>
@@ -689,19 +440,19 @@ export default function ProfileClient() {
             )}
 
             {/* Bio */}
-            <FieldCard icon={<FileText size={15} />} label={t('sections.bio')}>
+            <FieldCard icon={<FileTextIcon size={15} />} label={t('sections.bio')}>
               {isEditing
                 ? <textarea value={profile.bio} onChange={e => setProfile(p => ({ ...p, bio: e.target.value }))} rows={3} placeholder={t('bio.placeholder')} className="w-full resize-none outline-none text-sm p-2 rounded-lg bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)]" />
                 : <p className="text-sm" style={{ color: profile.bio ? 'var(--text2)' : 'var(--text3)' }}>{profile.bio || t('bio.empty')}</p>}
             </FieldCard>
 
             {/* Interests */}
-            <FieldCard icon={<Tag size={15} />} label={t('sections.interests')}>
+            <FieldCard icon={<TagIcon size={15} />} label={t('sections.interests')}>
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {profile.interests.map(tag => (
-                  <span key={tag} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-[var(--primary-light)] text-[var(--primary)]">
+                  <span key={tag} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-[var(--primary-light)] text-[var(--primary-text)]">
                     #{tag}
-                    {isEditing && <button onClick={() => removeInterest(tag)} className="ml-0.5 opacity-60 hover:opacity-100"><X size={10} /></button>}
+                    {isEditing && <button onClick={() => removeInterest(tag)} className="ml-0.5 opacity-60 hover:opacity-100"><XIcon size={10} /></button>}
                   </span>
                 ))}
                 {profile.interests.length === 0 && !isEditing && <p className="text-sm text-[var(--text3)]">{t('interests.noInterests')}</p>}
@@ -713,7 +464,7 @@ export default function ProfileClient() {
                       onKeyDown={e => e.key === 'Enter' && addInterest(newInterest)}
                       className="flex-1 px-3 py-1.5 rounded-lg text-xs outline-none bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)]" />
                     <button onClick={() => addInterest(newInterest)} className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--primary)]">
-                      <Plus size={13} />
+                      <PlusIcon size={13} />
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -731,17 +482,14 @@ export default function ProfileClient() {
         {tab === 'connections' && (
           <div className="space-y-4">
             {/* Followers */}
-            <FieldCard icon={<Heart size={15} />} label={t('connections.followers', { count: followers.length })}>
+            <FieldCard icon={<HeartIcon size={15} />} label={t('connections.followers', { count: followers.length })}>
               {followers.length === 0 ? (
                 <p className="text-sm text-[var(--text3)]">{t('connections.noFollowers')}</p>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {followers.map(f => (
                     <div key={f.id} className="p-2 rounded-lg text-center bg-[var(--surface2)]">
-                      <div className="w-12 h-12 rounded-full mx-auto mb-1 overflow-hidden">
-                        {f.image ? <Image src={f.image} alt={f.name} width={48} height={48} className="object-cover w-full h-full" />
-                          : <div className="w-full h-full flex items-center justify-center bg-primary text-white font-bold">{f.name[0]}</div>}
-                      </div>
+                      <Avatar name={f.name} image={f.image} size={48} className="mx-auto mb-1" />
                       <p className="text-xs font-semibold truncate text-[var(--text)]">{f.name}</p>
                     </div>
                   ))}
@@ -751,15 +499,12 @@ export default function ProfileClient() {
 
             {/* Blocked Users */}
             {blockedUsers.length > 0 && (
-              <FieldCard icon={<AlertTriangle size={15} />} label={t('connections.blockedUsers', { count: blockedUsers.length })}>
+              <FieldCard icon={<WarningIcon size={15} />} label={t('connections.blockedUsers', { count: blockedUsers.length })}>
                 <div className="space-y-2">
                   {blockedUsers.map(u => (
                     <div key={u.id} className="flex items-center justify-between p-2 rounded-lg bg-[var(--surface2)]">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full overflow-hidden">
-                          {u.image ? <Image src={u.image} alt={u.name} width={32} height={32} className="object-cover w-full h-full" />
-                            : <div className="w-full h-full flex items-center justify-center bg-primary text-white text-xs font-bold">{u.name[0]}</div>}
-                        </div>
+                        <Avatar name={u.name} image={u.image} size={32} />
                         <span className="text-xs font-semibold text-[var(--text2)]">{u.name}</span>
                       </div>
                       <button onClick={() => unblockUser(u.id)} className="text-xs px-2 py-1 rounded-lg font-semibold bg-[#10b98120] text-[#10b981]">
@@ -773,13 +518,13 @@ export default function ProfileClient() {
 
             {/* Profile Views */}
             {profileViews.length > 0 && (
-              <FieldCard icon={<Eye size={15} />} label={t('connections.profileViews', { count: profileViews.length })}>
+              <FieldCard icon={<EyeIcon size={15} />} label={t('connections.profileViews', { count: profileViews.length })}>
                 <div className="space-y-2 max-h-[300px] overflow-y-auto">
                   {profileViews.map(view => (
                     <div key={view.id} className="flex items-center justify-between p-2 rounded-lg text-xs bg-[var(--surface2)]">
                       <span className="text-[var(--text2)]">{view.name}</span>
                       <span className="text-[var(--text3)]">
-                        {new Date(view.viewed_at).toLocaleDateString()}
+                        {new Date(view.viewed_at).toLocaleDateString(locale)}
                       </span>
                     </div>
                   ))}
@@ -792,7 +537,7 @@ export default function ProfileClient() {
         {/* PRIVACY TAB */}
         {tab === 'privacy' && (
           <div className="space-y-4">
-            <FieldCard icon={<Lock size={15} />} label={t('privacy.title')}>
+            <FieldCard icon={<LockIcon size={15} />} label={t('privacy.title')}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3 rounded-lg bg-[var(--surface2)]">
                   <div>
@@ -801,7 +546,7 @@ export default function ProfileClient() {
                       {profile.is_public ? t('privacy.publicDesc') : t('privacy.privateDesc')}
                     </p>
                   </div>
-                  <button onClick={togglePrivacy}
+                  <button onClick={togglePrivacy} disabled={saving}
                     className="px-4 py-2 rounded-lg font-semibold text-sm text-white"
                     style={{ background: profile.is_public ? '#ef4444' : '#10b981' }}>
                     {profile.is_public ? t('privacy.makePrivate') : t('privacy.makePublic')}
@@ -815,7 +560,7 @@ export default function ProfileClient() {
                       {profile.hide_old_messages ? t('privacy.hideOldMessagesOn') : t('privacy.hideOldMessagesOff')}
                     </p>
                   </div>
-                  <button onClick={toggleHideOldMessages}
+                  <button onClick={toggleHideOldMessages} disabled={saving}
                     className="px-4 py-2 rounded-lg font-semibold text-sm text-white"
                     style={{ background: profile.hide_old_messages ? '#10b981' : '#3b82f6' }}>
                     {profile.hide_old_messages ? t('privacy.showAll') : t('privacy.hide')}
@@ -824,18 +569,20 @@ export default function ProfileClient() {
               </div>
             </FieldCard>
 
-            <FieldCard icon={<Bell size={15} />} label={t('privacy.notificationsTitle')}>
+            <FieldCard icon={<BellIcon size={15} />} label={t('privacy.notificationsTitle')}>
               <p className="text-sm text-[var(--text3)]">{t('privacy.notificationsDesc')}</p>
             </FieldCard>
 
-            <FieldCard icon={<KeyRound size={15} />} label={t('privacy.changePasswordTitle')}>
+            <FieldCard icon={<KeyIcon size={15} />} label={t('privacy.changePasswordTitle')}>
               <form onSubmit={handleChangePassword} className="space-y-2">
                 <div className="relative">
-                  <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text3)' }} />
+                  <LockIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text3)' }} />
                   <input
                     type="password"
-                    value={cpCurrent}
-                    onChange={e => setCpCurrent(e.target.value)}
+                    name="current"
+                    autoComplete="current-password"
+                    maxLength={128}
+                    aria-label={t('privacy.currentPasswordPlaceholder')}
                     required
                     placeholder={t('privacy.currentPasswordPlaceholder')}
                     className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
@@ -843,26 +590,30 @@ export default function ProfileClient() {
                   />
                 </div>
                 <div className="relative">
-                  <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text3)' }} />
+                  <LockIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text3)' }} />
                   <input
                     type="password"
-                    value={cpNew}
-                    onChange={e => setCpNew(e.target.value)}
+                    name="next"
+                    autoComplete="new-password"
+                    maxLength={128}
+                    aria-label={t('privacy.newPasswordPlaceholder')}
                     required
-                    minLength={6}
+                    minLength={8}
                     placeholder={t('privacy.newPasswordPlaceholder')}
                     className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
                     style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }}
                   />
                 </div>
                 <div className="relative">
-                  <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text3)' }} />
+                  <LockIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text3)' }} />
                   <input
                     type="password"
-                    value={cpConfirm}
-                    onChange={e => setCpConfirm(e.target.value)}
+                    name="confirm"
+                    autoComplete="new-password"
+                    maxLength={128}
+                    aria-label={t('privacy.confirmPasswordPlaceholder')}
                     required
-                    minLength={6}
+                    minLength={8}
                     placeholder={t('privacy.confirmPasswordPlaceholder')}
                     className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm outline-none"
                     style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }}
@@ -872,17 +623,15 @@ export default function ProfileClient() {
                   type="submit"
                   disabled={cpLoading}
                   className="w-full py-2.5 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2"
-                  style={{ background: 'var(--primary)' }}
-                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--primary-hover)'}
-                  onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'var(--primary)'}>
-                  {cpLoading ? <Loader2 size={14} className="animate-spin" /> : null}
+                  style={{ background: 'var(--primary)' }}>
+                  {cpLoading ? <CircleNotchIcon size={14} className="animate-spin" /> : null}
                   {cpLoading ? t('privacy.changePasswordSubmitting') : t('privacy.changePasswordSubmit')}
                 </button>
               </form>
             </FieldCard>
 
             {/* Export Data */}
-            <FieldCard icon={<FileText size={15} />} label={t('privacy.exportDataTitle')}>
+            <FieldCard icon={<FileTextIcon size={15} />} label={t('privacy.exportDataTitle')}>
               <div className="flex items-center justify-between p-3 rounded-lg bg-[var(--surface2)]">
                 <div>
                   <p className="text-sm font-semibold text-[var(--text)]">{t('privacy.exportDataTitle')}</p>
@@ -894,14 +643,14 @@ export default function ProfileClient() {
                   className="ml-4 flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-sm text-white"
                   style={{ background: '#3b82f6' }}
                 >
-                  {exportLoading ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />}
+                  {exportLoading ? <CircleNotchIcon size={13} className="animate-spin" /> : <FileTextIcon size={13} />}
                   {t('privacy.exportDataButton')}
                 </button>
               </div>
             </FieldCard>
 
             {/* Danger Zone — Delete Account */}
-            <FieldCard icon={<AlertTriangle size={15} />} label={t('privacy.deleteAccountTitle')}>
+            <FieldCard icon={<WarningIcon size={15} />} label={t('privacy.deleteAccountTitle')}>
               <div className="flex items-center justify-between p-3 rounded-lg bg-[#ef444412] border border-[#ef444430]">
                 <div>
                   <p className="text-sm font-semibold text-[#ef4444]">{t('privacy.deleteAccountTitle')}</p>
@@ -920,14 +669,7 @@ export default function ProfileClient() {
 
         {/* Delete Account Confirmation Modal */}
         {showDeleteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(0,0,0,0.75)]" onClick={() => !deleteLoading && setShowDeleteModal(false)}>
-            <div className="rounded-2xl p-6 w-full max-w-sm bg-[var(--surface)] border border-[#ef444440]" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#ef444420]">
-                  <AlertTriangle size={20} className="text-[#ef4444]" />
-                </div>
-                <h3 className="font-bold text-[var(--text)]">{t('privacy.deleteAccountConfirmTitle')}</h3>
-              </div>
+          <Modal title={<><WarningIcon size={20} className="text-[#ef4444]" /> {t('privacy.deleteAccountConfirmTitle')}</>} closeLabel={t('privacy.deleteAccountCancelButton')} onClose={() => setShowDeleteModal(false)}>
               <p className="text-sm text-[var(--text3)] mb-4">{t('privacy.deleteAccountConfirmDesc')}</p>
               <input
                 type="email"
@@ -950,25 +692,21 @@ export default function ProfileClient() {
                   disabled={deleteLoading || !deleteEmailInput.trim()}
                   className="flex-1 py-2.5 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-1.5 bg-[#ef4444] disabled:opacity-50"
                 >
-                  {deleteLoading ? <Loader2 size={13} className="animate-spin" /> : null}
+                  {deleteLoading ? <CircleNotchIcon size={13} className="animate-spin" /> : null}
                   {t('privacy.deleteAccountConfirmButton')}
                 </button>
               </div>
-            </div>
-          </div>
+          </Modal>
         )}
 
         {/* CUSTOMIZATION TAB */}
         {tab === 'customization' && (
           <div className="space-y-4">
             {/* Bubble Color */}
-            <FieldCard icon={<Palette size={15} />} label={t('customization.bubbleColor')}>
+            <FieldCard icon={<PaletteIcon size={15} />} label={t('customization.bubbleColor')}>
               <div className="grid grid-cols-4 gap-2">
                 {BUBBLE_COLORS.map(color => (
-                  <button key={color} onClick={() => {
-                    setProfile(p => ({ ...p, bubble_color: color }))
-                    handleSave()
-                  }}
+                  <button key={color} onClick={() => save({ bubble_color: color }, t('toast.saved'))} disabled={saving} aria-label={color}
                     className={`w-12 h-12 rounded-lg transition-all ${profile.bubble_color === color ? 'scale-110 ring-2' : ''}`}
                     style={{
                       background: color,
@@ -978,7 +716,7 @@ export default function ProfileClient() {
             </FieldCard>
 
             {/* Languages Settings */}
-            <FieldCard icon={<BookOpen size={15} />} label={t('sections.languages')}>
+            <FieldCard icon={<BookOpenIcon size={15} />} label={t('sections.languages')}>
               <div className="space-y-3">
                 {([
                   { labelKey: 'langs.native', key: 'nativelang' },
@@ -1014,7 +752,7 @@ export default function ProfileClient() {
             </FieldCard>
 
             {/* Location */}
-            <FieldCard icon={<Globe size={15} />} label={t('sections.location')}>
+            <FieldCard icon={<GlobeIcon size={15} />} label={t('sections.location')}>
               {isEditing
                 ? <input value={profile.country} onChange={e => setProfile(p => ({ ...p, country: e.target.value }))} placeholder={t('country.placeholder')} className="w-full outline-none text-sm px-2 py-1.5 rounded-lg bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)]" />
                 : <p className="text-sm text-[var(--text2)]">{profile.country || t('country.empty')}</p>}
@@ -1028,7 +766,7 @@ export default function ProfileClient() {
             {/* XP & Level card */}
             <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
               <div className="flex items-center gap-2 mb-3">
-                <Star size={15} className="text-[var(--primary)]" />
+                <StarIcon size={15} className="text-[var(--primary-text)]" />
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--text3)]">{t('achievements.xpTitle')}</p>
               </div>
               <div className="flex items-center justify-between mb-3">
@@ -1076,7 +814,7 @@ export default function ProfileClient() {
             {/* Achievements grid */}
             {filteredAchievements.length === 0 ? (
               <div className="text-center py-12 text-[var(--text3)]">
-                <Trophy size={40} className="mx-auto mb-3 opacity-30" />
+                <TrophyIcon size={40} className="mx-auto mb-3 opacity-30" />
                 <p className="text-sm">{t('achievements.noAchievements')}</p>
               </div>
             ) : (
@@ -1099,19 +837,19 @@ export default function ProfileClient() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
-                          <p className="text-sm font-semibold truncate text-[var(--text)]">{achievement.name}</p>
+                          <p className="text-sm font-semibold truncate text-[var(--text)]">{tAchievements(`${achievement.id}.name` as 'first_message.name')}</p>
                           {achievement.earned && (
                             <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 bg-[#10b98120] text-[#10b981]">✓</span>
                           )}
                         </div>
-                        <p className="text-xs mb-2 leading-relaxed text-[var(--text3)]">{achievement.description}</p>
+                        <p className="text-xs mb-2 leading-relaxed text-[var(--text3)]">{tAchievements(`${achievement.id}.description` as 'first_message.description')}</p>
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold text-[var(--primary)]">
+                          <span className="text-[10px] font-bold text-[var(--primary-text)]">
                             {t('achievements.xpReward', { xp: achievement.xp_reward })}
                           </span>
                           {achievement.earned && achievement.earned_at ? (
                             <span className="text-[10px] text-[var(--text3)]">
-                              {t('achievements.earnedOn', { date: new Date(achievement.earned_at).toLocaleDateString() })}
+                              {t('achievements.earnedOn', { date: new Date(achievement.earned_at).toLocaleDateString(locale) })}
                             </span>
                           ) : !achievement.earned ? (
                             <span className="text-[10px] text-[var(--text3)]">{t('achievements.locked')}</span>
@@ -1129,7 +867,7 @@ export default function ProfileClient() {
         {/* STATS TAB */}
         {tab === 'stats' && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-            {statsLoading ? (
+            {!activity && !activityError ? (
               <div className="flex items-center justify-center py-20 text-[var(--text3)]">
                 <svg className="animate-spin w-8 h-8 opacity-60" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
@@ -1139,14 +877,14 @@ export default function ProfileClient() {
             ) : (
               <>
                 {/* General stats cards */}
-                {statsDetail && (
+                {stats && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {[
-                      { icon: '💬', value: statsDetail.messages_sent, label: t('statsTab.messagesSent') },
-                      { icon: '📝', value: statsDetail.words_sent, label: t('statsTab.wordsSent') },
-                      { icon: '🔥', value: statsDetail.streak, label: t('statsTab.streak') },
-                      { icon: '📖', value: statsDetail.unique_words, label: t('statsTab.uniqueWords') },
-                      { icon: '✍️', value: statsDetail.longest_sentence, label: t('statsTab.longestSentence') },
+                      { icon: '💬', value: stats.messages_sent, label: t('statsTab.messagesSent') },
+                      { icon: '📝', value: stats.words_sent, label: t('statsTab.wordsSent') },
+                      { icon: '🔥', value: stats.streak, label: t('statsTab.streak') },
+                      { icon: '📖', value: stats.unique_words_this_week, label: t('statsTab.uniqueWords') },
+                      { icon: '✍️', value: stats.longest_sentence_words, label: t('statsTab.longestSentence') },
                     ].map((s, i) => (
                       <div key={i} className="p-3 rounded-xl text-center bg-[var(--surface)] border border-[var(--border)]">
                         <p className="text-xl mb-0.5">{s.icon}</p>
@@ -1158,23 +896,21 @@ export default function ProfileClient() {
                 )}
 
                 {/* Weekly digest */}
-                {digestData && (
-                  <FieldCard icon={<BarChart2 size={15} />} label={t('statsTab.weeklyDigest')}>
+                {digest && (
+                  <FieldCard icon={<ChartBarIcon size={15} />} label={t('statsTab.weeklyDigest')}>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--surface2)]">
                         <div>
                           <p className="text-xs text-[var(--text3)] mb-0.5">{t('statsTab.messagesThisWeek')}</p>
-                          <p className="text-2xl font-bold text-[var(--text)]">{digestData.messages_this_week}</p>
+                          <p className="text-2xl font-bold text-[var(--text)]">{digest.messages.current}</p>
                         </div>
                         <div className="flex items-center gap-1">
                           {(() => {
-                            const prev = digestData.messages_prev_week || 0
-                            const curr = digestData.messages_this_week || 0
-                            const pct = prev > 0 ? Math.round(((curr - prev) / prev) * 100) : (curr > 0 ? 100 : 0)
-                            const up = curr >= prev
+                            const pct = digest.messages.change_pct
+                            const up = pct >= 0
                             return (
                               <div className={'flex items-center gap-1 text-sm font-bold ' + (up ? 'text-[#10b981]' : 'text-[#ef4444]')}>
-                                {up ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                                {up ? <TrendUpIcon size={16} /> : <TrendDownIcon size={16} />}
                                 <span>{up && pct > 0 ? '+' : ''}{pct}%</span>
                               </div>
                             )
@@ -1183,32 +919,32 @@ export default function ProfileClient() {
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-[var(--text2)]">
-                          <BookMarked size={14} className="text-[var(--primary)]" />
+                          <BookmarkSimpleIcon size={14} className="text-[var(--primary-text)]" />
                           <span>{t('statsTab.vocabThisWeek')}</span>
                         </div>
-                        <span className="text-sm font-semibold text-[var(--text)]">{digestData.vocabulary_this_week ?? 0}</span>
+                        <span className="text-sm font-semibold text-[var(--text)]">{digest.words_added}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-[var(--text2)]">
-                          <Flame size={14} className="text-[#f59e0b]" />
+                          <FlameIcon size={14} className="text-[#f59e0b]" />
                           <span>{t('statsTab.currentStreak')}</span>
                         </div>
-                        <span className="text-sm font-semibold text-[var(--text)]">{digestData.current_streak ?? 0} {t('statsTab.days')}</span>
+                        <span className="text-sm font-semibold text-[var(--text)]">{digest.streak} {t('statsTab.days')}</span>
                       </div>
-                      {digestData.most_active_room && (
+                      {digest.top_room && (
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-sm text-[var(--text2)]">
-                            <Hash size={14} className="text-[var(--primary)]" />
+                            <HashIcon size={14} className="text-[var(--primary-text)]" />
                             <span>{t('statsTab.mostActiveRoom')}</span>
                           </div>
-                          <span className="text-sm font-semibold text-[var(--text)] truncate max-w-[120px]">{digestData.most_active_room}</span>
+                          <span className="text-sm font-semibold text-[var(--text)] truncate max-w-[120px]">{digest.top_room.name}</span>
                         </div>
                       )}
-                      {digestData.language_distribution && digestData.language_distribution.length > 0 && (
+                      {digest.languages.length > 0 && (
                         <div>
                           <p className="text-xs text-[var(--text3)] mb-2">{t('statsTab.languageDistribution')}</p>
                           <div className="space-y-1.5">
-                            {digestData.language_distribution.map((lang, i) => (
+                            {digest.languages.map((lang, i) => (
                               <div key={i}>
                                 <div className="flex justify-between text-xs mb-0.5 text-[var(--text2)]">
                                   <span>{lang.language}</span>
@@ -1227,17 +963,17 @@ export default function ProfileClient() {
                 )}
 
                 {/* Activity Heatmap */}
-                {heatmapData.length > 0 && (
-                  <FieldCard icon={<TrendingUp size={15} />} label={t('statsTab.heatmapTitle')}>
-                    <ActivityHeatmap data={heatmapData} />
+                {activity && activity.days.length > 0 && (
+                  <FieldCard icon={<TrendUpIcon size={15} />} label={t('statsTab.heatmapTitle')}>
+                    <ActivityHeatmap data={activity.days} locale={locale} />
                   </FieldCard>
                 )}
 
                 {/* Progress Bar Chart */}
-                {progressData.length > 0 && (
-                  <FieldCard icon={<BarChart2 size={15} />} label={t('statsTab.progressTitle')}>
+                {activity && activity.weeks.length > 0 && (
+                  <FieldCard icon={<ChartBarIcon size={15} />} label={t('statsTab.progressTitle')}>
                     <ProgressChart
-                      data={progressData}
+                      data={activity.weeks}
                       labelMessages={t('statsTab.messages')}
                       labelVocab={t('statsTab.vocabulary')}
                     />
@@ -1245,9 +981,9 @@ export default function ProfileClient() {
                 )}
 
                 {/* Empty state */}
-                {!statsDetail && !digestData && heatmapData.length === 0 && progressData.length === 0 && (
+                {!activity && (
                   <div className="text-center py-16 text-[var(--text3)]">
-                    <BarChart2 size={40} className="mx-auto mb-3 opacity-30" />
+                    <ChartBarIcon size={40} className="mx-auto mb-3 opacity-30" />
                     <p className="text-sm">{t('statsTab.noData')}</p>
                   </div>
                 )}
@@ -1264,7 +1000,7 @@ function FieldCard({ icon, label, children }: { icon: React.ReactNode; label: st
   return (
     <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[var(--primary)]">{icon}</span>
+        <span className="text-[var(--primary-text)]">{icon}</span>
         <p className="text-xs font-bold uppercase tracking-wider text-[var(--text3)]">{label}</p>
       </div>
       {children}
@@ -1274,23 +1010,25 @@ function FieldCard({ icon, label, children }: { icon: React.ReactNode; label: st
 
 
 // ─── Activity Heatmap (GitHub-style 365-day grid) ───────────────────────────
-function ActivityHeatmap({ data }: { data: Array<{ date: string; count: number }> }) {
+function ActivityHeatmap({ data, locale }: { data: HeatmapDay[]; locale: string }) {
+  const t = useTranslations('ProfilePage.statsTab')
+  const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
   // Build a map of date -> count
   const countMap: Record<string, number> = {}
   data.forEach(d => { countMap[d.date] = d.count })
 
   // Build 365 days ending today
   const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  today.setUTCHours(0, 0, 0, 0) // the API counts by UTC days
   const days: Date[] = []
   for (let i = 364; i >= 0; i--) {
     const d = new Date(today)
-    d.setDate(today.getDate() - i)
+    d.setUTCDate(today.getUTCDate() - i)
     days.push(d)
   }
 
   // Pad start so week starts on Sunday
-  const firstDay = days[0].getDay() // 0=Sun
+  const firstDay = days[0].getUTCDay() // 0=Sun
   const paddedDays: (Date | null)[] = [
     ...Array(firstDay).fill(null),
     ...days,
@@ -1307,23 +1045,22 @@ function ActivityHeatmap({ data }: { data: Array<{ date: string; count: number }
   function getColor(count: number): string {
     if (count === 0) return 'var(--surface2)'
     const intensity = count / maxCount
-    if (intensity < 0.25) return '#0e4429'
-    if (intensity < 0.5) return '#006d32'
-    if (intensity < 0.75) return '#26a641'
-    return '#39d353'
+    if (intensity < 0.25) return 'color-mix(in srgb, var(--primary) 30%, var(--surface2))'
+    if (intensity < 0.5) return 'color-mix(in srgb, var(--primary) 55%, var(--surface2))'
+    if (intensity < 0.75) return 'color-mix(in srgb, var(--primary) 80%, var(--surface2))'
+    return 'var(--primary)'
   }
 
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-  const DAYS_LABEL = ['S','M','T','W','T','F','S']
+  const DAYS_LABEL = Array.from({ length: 7 }, (_, i) => format({ weekday: 'narrow' }).format(Date.UTC(2023, 0, 1 + i))) // a Sunday
 
   // Month labels: find first week each month appears
   const monthLabels: { weekIdx: number; label: string }[] = []
   let lastMonth = -1
   weeks.forEach((week, wi) => {
     const firstReal = week.find(d => d !== null) as Date | undefined
-    if (firstReal && firstReal.getMonth() !== lastMonth) {
-      lastMonth = firstReal.getMonth()
-      monthLabels.push({ weekIdx: wi, label: MONTHS[lastMonth] })
+    if (firstReal && firstReal.getUTCMonth() !== lastMonth) {
+      lastMonth = firstReal.getUTCMonth()
+      monthLabels.push({ weekIdx: wi, label: format({ month: 'short' }).format(firstReal) })
     }
   })
 
@@ -1361,13 +1098,12 @@ function ActivityHeatmap({ data }: { data: Array<{ date: string; count: number }
                 return (
                   <div
                     key={di}
-                    title={dateStr + ': ' + count + ' messages'}
+                    title={`${dateStr}: ${count}`}
                     style={{
                       width: 10,
                       height: 10,
                       borderRadius: 2,
                       background: getColor(count),
-                      cursor: count > 0 ? 'default' : 'default',
                     }}
                   />
                 )
@@ -1377,11 +1113,11 @@ function ActivityHeatmap({ data }: { data: Array<{ date: string; count: number }
         </div>
         {/* Legend */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, paddingLeft: 18, marginTop: 4 }}>
-          <span style={{ fontSize: 9, color: 'var(--text3)' }}>Less</span>
-          {['var(--surface2)', '#0e4429', '#006d32', '#26a641', '#39d353'].map((c, i) => (
+          <span style={{ fontSize: 9, color: 'var(--text3)' }}>{t('less')}</span>
+          {[0, 0.1, 0.3, 0.6, 1].map(ratio => getColor(ratio * maxCount)).map((c, i) => (
             <div key={i} style={{ width: 10, height: 10, borderRadius: 2, background: c }} />
           ))}
-          <span style={{ fontSize: 9, color: 'var(--text3)' }}>More</span>
+          <span style={{ fontSize: 9, color: 'var(--text3)' }}>{t('more')}</span>
         </div>
       </div>
     </div>
@@ -1390,11 +1126,11 @@ function ActivityHeatmap({ data }: { data: Array<{ date: string; count: number }
 
 // ─── Progress Bar Chart (12-week messages + vocabulary) ─────────────────────
 function ProgressChart({ data, labelMessages, labelVocab }: {
-  data: Array<{ week_start: string; messages: number; vocabulary: number }>
+  data: ProgressWeek[]
   labelMessages: string
   labelVocab: string
 }) {
-  const maxVal = Math.max(...data.flatMap(d => [d.messages, d.vocabulary]), 1)
+  const maxVal = Math.max(...data.flatMap(d => [d.messages, d.words_added]), 1)
 
   return (
     <div>
@@ -1414,7 +1150,7 @@ function ProgressChart({ data, labelMessages, labelVocab }: {
         <svg width="100%" height="120" viewBox={'0 0 ' + (data.length * 30) + ' 120'} preserveAspectRatio="none">
           {data.map((w, i) => {
             const msgH = Math.round((w.messages / maxVal) * 100)
-            const vocH = Math.round((w.vocabulary / maxVal) * 100)
+            const vocH = Math.round((w.words_added / maxVal) * 100)
             const x = i * 30
             return (
               <g key={i}>
@@ -1428,11 +1164,9 @@ function ProgressChart({ data, labelMessages, labelVocab }: {
       {/* X-axis labels */}
       <div className="flex mt-1 overflow-hidden">
         {data.map((w, i) => {
-          const d = new Date(w.week_start)
-          const label = (d.getMonth() + 1) + '/' + d.getDate()
           return (
             <div key={i} style={{ width: (100 / data.length) + '%', textAlign: 'center' }} className="text-[9px] text-[var(--text3)] truncate">
-              {label}
+              {w.week.split('-')[1]}
             </div>
           )
         })}

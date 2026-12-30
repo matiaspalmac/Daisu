@@ -1,40 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-    --bg: #f0f2f5;
+    --bg: #fff8f0;
     --surface: #ffffff;
-    --surface2: #f0f2f5;
-    --surface3: #e4e6eb;
-    --primary: #1877f2;
-    --primary-hover: #166fe5;
-    --primary-light: #e7f0fd;
-    --accent: #f97316;
-    --accent-hover: #ea6c00;
-    --text: #050505;
-    --text2: #65676b;
-    --text3: #8a8d91;
-    --border: #ced0d4;
-    --shadow: rgba(0, 0, 0, 0.10);
+    --surface2: #f6f1fb;
+    --surface3: #e6def5;
+    --primary: #6c4de6;
+    --primary-text: #6c4de6;
+    --primary-hover: #5a3cd4;
+    --primary-light: #eee9ff;
+    --accent: #f56200;
+    --accent-hover: #db5700;
+    --text: #130f54;
+    --text2: #5b5685;
+    --text3: #746f9b;
+    --border: #e2daf0;
+    --shadow: rgba(19, 15, 84, 0.10);
     --radius: 12px;
     --nav-h: 56px;
 }
 
 .dark {
-    --bg: #18191a;
-    --surface: #242526;
-    --surface2: #3a3b3c;
-    --surface3: #4e4f50;
-    --primary: #2d88ff;
-    --primary-hover: #4199ff;
-    --primary-light: #1c3a5e;
-    --accent: #fb923c;
-    --accent-hover: #f97316;
-    --text: #e4e6eb;
-    --text2: #b0b3b8;
-    --text3: #8a8d91;
-    --border: #3e4042;
+    --bg: #100c3a;
+    --surface: #1c1758;
+    --surface2: #28226b;
+    --surface3: #3a3385;
+    --primary: #7f66f2;
+    --primary-text: #ab99ff;
+    --primary-hover: #8f78f7;
+    --primary-light: #2e2578;
+    --accent: #ff8a3d;
+    --accent-hover: #ff7a1f;
+    --text: #f4f1ff;
+    --text2: #c5c0e6;
+    --text3: #9c96c8;
+    --border: #352e78;
     --shadow: rgba(0, 0, 0, 0.40);
 }
 
@@ -43,11 +45,39 @@
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-body), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background-color: var(--bg);
     color: var(--text);
     transition: background-color 0.25s ease, color 0.25s ease;
     -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+    font-family: var(--font-display), var(--font-body), sans-serif;
+}
+
+/* Die-cut sticker headline */
+.sticker-text {
+    color: #f56200;
+    filter: url(#sticker-outline) drop-shadow(0 3px 5px rgba(19, 15, 84, 0.22));
+}
+
+/* The list is rendered twice, so -50% loops seamlessly */
+.marquee {
+    animation: marquee 30s linear infinite;
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee {
+        animation: none;
+    }
 }
 
 /* Scrollbar styling */
@@ -144,4 +174,19 @@ textarea:focus {
     0% { opacity: 1; transform: scale(0.5) translateY(0); }
     50% { opacity: 1; transform: scale(1.2) translateY(-30px); }
     100% { opacity: 0; transform: scale(1) translateY(-60px); }
+}
+
+/* Entrance of cards and menus */
+.rise {
+    animation: rise 0.4s ease-out backwards;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rise {
+        animation: none;
+    }
 }

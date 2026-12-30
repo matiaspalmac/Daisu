@@ -1,4 +1,8 @@
-import TextbooksClient from '@/features/resources/TextbooksClient'
+import ResourceList from '@/features/resources/ResourceList';
+import { pageMetadata } from '@/i18n/metadata';
+
+export const generateMetadata = pageMetadata('textbooks', '/resources/textbooks');
+
 export default function TextbooksPage() {
-  return <TextbooksClient />
+  return <ResourceList type="textbooks" />;
 }

@@ -1,49 +1,62 @@
-import type { Metadata } from "next";
-import localFont from "next/font/local";
-import "./globals.css";
-import { Providers } from "./providers";
-import { NextIntlClientProvider } from 'next-intl';
-import { ThemeProvider } from "@/components/layout/ThemeProvider";
-import AppShell from "@/components/layout/AppShell";
-import { getMessages } from "next-intl/server";
+import type { Metadata, Viewport } from 'next';
+import { Baloo_2, Poppins } from 'next/font/google';
+import './globals.css';
+import { getTranslations } from 'next-intl/server';
+import { locale as rootLocale } from 'next/root-params';
+import AppShell from '@/components/layout/AppShell';
+import Footer from '@/components/layout/Footer';
+import ClientMessages from '@/i18n/client-messages';
+import { routing } from '@/i18n/config';
+import { SessionProvider } from '@/lib/session';
+import { Toaster } from '@/lib/toast';
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
+const display = Baloo_2({ subsets: ['latin', 'latin-ext'], weight: ['700', '800'], variable: '--font-display' });
+const body = Poppins({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], variable: '--font-body' });
 
-export const metadata: Metadata = {
-  title: "Daisu",
-  description: "Intercambia idiomas con hablantes nativos",
+export const generateStaticParams = () => routing.locales.map(locale => ({ locale }));
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Meta');
+  return {
+    metadataBase: new URL(process.env.APP_URL || 'http://localhost:3000'),
+    title: { default: t('home.title'), template: '%s · Daisu' },
+    description: t('home.description'),
+    applicationName: 'Daisu',
+    icons: '/brand/icon.svg',
+    twitter: { card: 'summary_large_image' },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#fff8f0' }, { media: '(prefers-color-scheme: dark)', color: '#100c3a' }],
 };
 
-export default async function RootLayout({
-  children,
-  params
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-
-  const { locale } = await params;
-
-  const messages = await getMessages();
+export default async function RootLayout({ children }: LayoutProps<'/[locale]'>) {
   return (
-    <html lang={locale}>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <ThemeProvider>
-          <NextIntlClientProvider messages={messages}>
-            <Providers>
-              <AppShell>{children}</AppShell>
-            </Providers>
-          </NextIntlClientProvider>
-        </ThemeProvider>
+    <html lang={await rootLocale()} suppressHydrationWarning>
+      <head>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- it must run before the first paint */}
+        <script src="/theme.js" />
+      </head>
+      <body className={`${display.variable} ${body.variable} antialiased`}>
+        {/* White die-cut outline of .sticker-text: grow, shrink back to fill the gaps, then round it */}
+        <svg aria-hidden="true" width="0" height="0" className="absolute">
+          <filter id="sticker-outline" x="-15%" y="-30%" width="130%" height="160%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="24" />
+            <feMorphology operator="erode" radius="13" />
+            <feGaussianBlur stdDeviation="6" />
+            <feComponentTransfer result="shape"><feFuncA type="linear" slope="10" intercept="-4" /></feComponentTransfer>
+            <feFlood floodColor="#fff" />
+            <feComposite in2="shape" operator="in" />
+            <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </svg>
+        <ClientMessages use={['Header', 'Notifications', 'Achievements', 'SystemAnnouncement', 'ErrorPages']}>
+          <SessionProvider>
+            <AppShell footer={<Footer />}>{children}</AppShell>
+            <Toaster />
+          </SessionProvider>
+        </ClientMessages>
       </body>
     </html>
   );

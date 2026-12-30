@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { XIcon } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 
 interface Announcement {
@@ -10,13 +10,11 @@ interface Announcement {
 }
 
 const TYPE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
-  info:    { bg: '#2d88ff12', border: '#2d88ff40', text: '#2d88ff' },
+  info:    { bg: '#6C4DE612', border: '#6C4DE640', text: '#6C4DE6' },
   warning: { bg: '#f59e0b12', border: '#f59e0b40', text: '#f59e0b' },
   error:   { bg: '#ef444412', border: '#ef444440', text: '#ef4444' },
   success: { bg: '#10b98112', border: '#10b98140', text: '#10b981' },
 };
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 export default function SystemAnnouncementBanner() {
   const t = useTranslations('SystemAnnouncement');
@@ -26,7 +24,7 @@ export default function SystemAnnouncementBanner() {
   useEffect(() => {
     const fetchAnnouncement = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/admin/system-announcement`);
+        const res = await fetch('/api/announcement');
         if (res.ok) {
           const data = await res.json();
           if (data?.message) {
@@ -59,7 +57,7 @@ export default function SystemAnnouncementBanner() {
         aria-label={t('dismiss')}
         className="flex-shrink-0 opacity-70 hover:opacity-100 transition-opacity"
       >
-        <X size={16} />
+        <XIcon size={16} />
       </button>
     </div>
   );

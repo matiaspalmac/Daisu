@@ -23,35 +23,36 @@
   "HomePage": {
     "hero": {
       "badge": "Chat en vivo 24/7",
-      "title": "Daisu",
-      "subtitle": "Practica idiomas reales con nativos",
-      "subtitleHighlight": "Correcciones IA · Chat en vivo · Comunidad global",
-      "statsActive": "usuarios activos ahora",
-      "statsMessages": "mensajes hoy",
-      "statsLanguages": "Idiomas disponibles",
+      "title": "Habla más idiomas",
+      "subtitle": "Entra en una sala, escribe a gente de todo el mundo y aprende mientras te corrigen.",
       "ctaPrimary": "Empieza a chatear gratis",
-      "ctaSecondary": "Ver membresías"
+      "ctaSecondary": "Ver membresías",
+      "drag": "Arrastra las pegatinas"
     },
-    "features": {
-      "title": "¿Por qué Daisu?",
-      "subtitle": "Todo lo que necesitas para hablar con fluidez",
-      "chat": {
-        "title": "Chat en vivo 24/7",
-        "desc": "Conecta con hablantes nativos en tiempo real, cualquier hora"
-      },
-      "languages": {
-        "title": "3 idiomas principales",
-        "desc": "Español, Inglés y Portugués — más idiomas en camino"
-      },
-      "ai": {
-        "title": "Corrección IA",
-        "desc": "Feedback inmediato sobre gramática y pronunciación"
-      },
-      "tandem": {
-        "title": "Matching de tandem",
-        "desc": "Te emparejamos con el compañero perfecto para tu nivel"
-      }
+    "demo": {
+      "title": "Equivocarse es parte del plan",
+      "text": "Escribe sin miedo. Quien ya habla tu idioma puede corregir tu mensaje ahí mismo, sin cortar la conversación.",
+      "cta": "Entrar al chat",
+      "corrected": "Mateo ha corregido tu mensaje"
     },
+    "play": {
+      "title": "Aprender también es jugar",
+      "subtitle": "Prueba aquí mismo cómo se practica en Daisu.",
+      "quizTag": "Quiz diario",
+      "quizQuestion": "¿Cómo se dice «gracias» en portugués?",
+      "right": "¡Eso es!",
+      "wrong": "Casi. Era «obrigado».",
+      "cardTag": "Tu vocabulario",
+      "cardHint": "Toca para girar",
+      "cardWord": "journey",
+      "cardMeaning": "viaje",
+      "xpTag": "Sube de nivel",
+      "xpText": "Cada acierto suma XP y te hace subir en la clasificación.",
+      "eventsTag": "Eventos",
+      "eventsText": "Sesiones, talleres y retos para practicar en grupo.",
+      "eventsCta": "Ver eventos"
+    },
+    "words": "Lo que más se escribe estos días",
     "rooms": {
       "title": "Salas populares ahora",
       "subtitle": "Únete y empieza a practicar",
@@ -60,80 +61,35 @@
       "online": "online",
       "openChat": "Chat abierto"
     },
-    "testimonials": {
-      "title": "Lo que dicen nuestros usuarios",
-      "t0": {
-        "name": "Sofía R.",
-        "country": "🇲🇽 México",
-        "quote": "Subí de A2 a B1 en 2 meses. Las correcciones son increíbles.",
-        "level": "B1"
-      },
-      "t1": {
-        "name": "Marco V.",
-        "country": "🇮🇹 Italia",
-        "quote": "Encontré mi compañero de tandem en la primera semana. Ahora somos amigos.",
-        "level": "B2"
-      },
-      "t2": {
-        "name": "Yuki S.",
-        "country": "🇯🇵 Japón",
-        "quote": "El chat en vivo 24/7 es perfecto para mi horario. Lo recomiendo 100%.",
-        "level": "A2"
-      },
-      "t3": {
-        "name": "Ana P.",
-        "country": "🇧🇷 Brasil",
-        "quote": "Aprendí más en 1 mes que en 2 años de clases tradicionales.",
-        "level": "C1"
-      }
-    },
     "faq": {
       "title": "Preguntas frecuentes",
       "q0": "¿Es gratis?",
-      "a0": "Sí, el plan básico es 100% gratis. Accedés a chat, idiomas y recursos sin pagar nada.",
+      "a0": "Sí. El chat, las llamadas, los eventos y los recursos son gratis, y no pedimos tarjeta.",
       "q1": "¿Cómo funciona el intercambio de idiomas?",
-      "a1": "Conectás con hablantes nativos que quieren aprender tu idioma. Vos les enseñás el tuyo, ellos te enseñan el suyo.",
+      "a1": "Conectas con hablantes nativos que quieren aprender tu idioma. Tú les enseñas el tuyo, ellos te enseñan el suyo.",
       "q2": "¿Necesito ser nativo para enseñar?",
-      "a2": "No. Podés practicar con gente de tu mismo nivel o chatear con nativos que te corrijan de forma natural.",
+      "a2": "No. Puedes practicar con gente de tu mismo nivel o chatear con nativos que te corrijan de forma natural.",
       "q3": "¿Qué diferencia a Daisu de otras apps?",
-      "a3": "Chat en vivo 24/7, detección automática de idioma, correcciones comunitarias, y matching de tandem real."
+      "a3": "Se aprende conversando: salas en vivo a cualquier hora, correcciones de la propia comunidad, vocabulario para repasar y un quiz cada día."
     },
     "cta": {
       "title": "Empieza a hablar hoy",
-      "subtitle": "Gratis para siempre. Sin tarjeta de crédito.",
-      "buttonLoggedIn": "🚀 Ir al chat",
-      "buttonAnon": "✨ Crear cuenta gratis"
+      "subtitle": "Es gratis y no pide tarjeta.",
+      "buttonLoggedIn": "Ir al chat",
+      "buttonAnon": "Crear cuenta gratis"
     },
     "miniChat": {
       "title": "Chat en vivo",
       "loginTitle": "¡Únete al chat en vivo!",
       "loginDesc": "Inicia sesión para chatear con hablantes nativos en tiempo real",
       "loginButton": "Iniciar sesión",
-      "selectRoom": "Selecciona una sala arriba"
-    },
-    "trending": {
-      "badge": "Tendencia ahora",
-      "title": "Lo que pasa en Daisu",
-      "subtitle": "Actividad en tiempo real de nuestra comunidad en los últimos 7 días",
-      "rooms": {
-        "title": "Salas más activas",
-        "badge": "Actividad 24h"
-      },
-      "users": {
-        "title": "Usuarios más activos",
-        "badge": "Últimos 7 días"
-      },
-      "words": {
-        "title": "Palabras en tendencia",
-        "badge": "Últimos 7 días"
-      },
-      "reactions": {
-        "title": "Reacciones top",
-        "badge": "Últimos 7 días"
-      }
+      "selectRoom": "Selecciona una sala arriba",
+      "close": "Cerrar chat",
+      "send": "Enviar"
     }
   },
   "Header": {
+    "menu": "Menú",
     "home": "Inicio",
     "languages": "Idiomas",
     "chat": "Chat",
@@ -148,7 +104,14 @@
     "about": "Acerca de",
     "contact": "Contacto",
     "membership": "Membresía",
-    "quiz": "Quiz Diario"
+    "quiz": "Quiz Diario",
+    "leaderboard": "Clasificación",
+    "messages": "Mensajes",
+    "vocabulary": "Vocabulario",
+    "events": "Eventos",
+    "search": "Buscar",
+    "account": "Cuenta",
+    "theme": "Cambiar entre claro y oscuro"
   },
   "Footer": {
     "aboutTitle": "Acerca de Daisu",
@@ -158,8 +121,6 @@
     "liveChat": "Chat en vivo",
     "myProfile": "Mi perfil",
     "contactTitle": "Contacto",
-    "email": "Email: info@daisu.com",
-    "phone": "Teléfono: +1 234 567 890",
     "allRightsReserved": "Todos los derechos reservados.",
     "followUs": "Síguenos",
     "company": "Compañía",
@@ -175,12 +136,13 @@
     "resources": "Recursos",
     "madeWith": "Hecho con",
     "inChile": "en Chile",
-    "acknowledgments": "Agradecimientos"
+    "acknowledgments": "Agradecimientos",
+    "apiDocs": "Documentación API"
   },
   "ChatPage": {
     "pleaseLogIn": "Por favor, inicia sesión para usar el chat.",
     "sidebar": {
-      "title": "💬 Chat",
+      "title": "Chat",
       "placeholder": "Buscar sala...",
       "changeLang": "Cambiar idioma objetivo",
       "chooseLang": "¿Practicando qué idioma?",
@@ -217,7 +179,13 @@
       "inputPlaceholder": "Mensaje en #{room}...",
       "inputDisabled": "Selecciona una sala",
       "newMessages": "Nuevos mensajes",
-      "quickReply": "Responder rápido"
+      "quickReply": "Responder rápido",
+      "edited": "(editado)",
+      "deleted": "Mensaje eliminado",
+      "reconnecting": "Reconectando…",
+      "unavailable": "No se pudo abrir la sala.",
+      "retry": "Reintentar",
+      "send": "Enviar"
     },
     "typing": {
       "isTyping": "{users} está escribiendo..."
@@ -249,7 +217,8 @@
         "other": "Otro"
       },
       "cancel": "Cancelar",
-      "submit": "Reportar"
+      "submit": "Reportar",
+      "titleUser": "Reportar perfil"
     },
     "createRoom": {
       "title": "Nueva sala",
@@ -267,7 +236,11 @@
       "follow": "Seguir",
       "unfollow": "Dejar de seguir",
       "loading": "Cargando...",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "online": "En línea",
+      "lastSeen": "Visto {time}",
+      "message": "Enviar mensaje",
+      "private": "Este perfil es privado"
     },
     "profile": {
       "native": "🗣 Nativo:",
@@ -276,9 +249,6 @@
     },
     "common": {
       "user": "Usuario"
-    },
-    "pinned": {
-      "title": "Fijados:"
     },
     "replyingTo": "Respondiendo a {user}: {preview}",
     "privateInvite": {
@@ -294,7 +264,8 @@
       "sendError": "No se pudo enviar la invitación privada",
       "modalTitle": "{name} quiere chatear contigo por privado",
       "accept": "aceptar",
-      "reject": "rechazar"
+      "reject": "rechazar",
+      "sent": "Invitación enviada"
     },
     "settings": {
       "title": "Configuración del chat",
@@ -352,7 +323,18 @@
       "banPrompt": "Duración del baneo en minutos (0 para permanente):",
       "banDefaultReason": "Comportamiento inapropiado",
       "translate": "Traducir",
-      "translateTitle": "Traducir este mensaje"
+      "translateTitle": "Traducir este mensaje",
+      "editMessage": "Editar",
+      "deleteMessage": "Eliminar",
+      "deleteConfirm": "¿Eliminar este mensaje?",
+      "editPlaceholder": "Edita tu mensaje...",
+      "editSave": "Guardar",
+      "editCancel": "Cancelar",
+      "react": "Reaccionar",
+      "more": "Más opciones",
+      "mute": "Silenciar",
+      "unmute": "Dejar de silenciar",
+      "block": "Bloquear"
     },
     "toast": {
       "roomCreated": "Sala creada",
@@ -388,7 +370,15 @@
       "roomJoined": "¡Te uniste a la sala!",
       "roomLeft": "Saliste de la sala",
       "inviteAccepted": "¡Invitación aceptada!",
-      "inviteDeclined": "Invitación rechazada"
+      "inviteDeclined": "Invitación rechazada",
+      "reportError": "Error al enviar el reporte",
+      "langError": "Error al guardar el idioma",
+      "messageEdited": "Mensaje editado",
+      "messageEditError": "No se pudo editar el mensaje",
+      "messageDeleted": "Mensaje eliminado",
+      "messageDeleteError": "No se pudo eliminar el mensaje",
+      "messageFlagged": "Tu mensaje fue marcado por contenido inapropiado",
+      "actionError": "No se pudo completar. Inténtalo de nuevo."
     },
     "activeChats": "Chats Activos",
     "selectChat": "Selecciona un chat para empezar.",
@@ -407,7 +397,7 @@
       "loading": "Traduciendo...",
       "usage": "Traducciones usadas hoy: {used}/{limit}",
       "usageUnlimited": "Traducciones ilimitadas (premium)",
-      "limitReached": "Límite diario alcanzado. Actualiza tu plan para obtener más.",
+      "limitReached": "Llegaste al límite de traducciones de hoy. Mañana podrás seguir.",
       "error": "Error al traducir. Intenta de nuevo."
     },
     "invitations": {
@@ -415,7 +405,8 @@
       "empty": "Sin invitaciones pendientes",
       "from": "De",
       "accept": "Aceptar",
-      "decline": "Rechazar"
+      "decline": "Rechazar",
+      "invitedYouTo": "te invitó a la sala"
     },
     "roomInvite": {
       "title": "Invitar a la sala",
@@ -424,14 +415,31 @@
       "invited": "Invitado",
       "inviting": "Invitando...",
       "noResults": "No se encontraron usuarios",
-      "errorInviting": "Error al enviar invitación"
+      "errorInviting": "Error al enviar invitación",
+      "noUsers": "No se encontraron usuarios",
+      "typeToSearch": "Escribe al menos 2 letras para buscar"
     },
     "roomMembers": {
       "title": "Miembros de la sala",
       "empty": "No hay miembros",
       "owner": "Dueño",
-      "mod": "Moderador",
-      "member": "Miembro"
+      "member": "Miembro",
+      "count": "{count} miembros",
+      "moderator": "Moderador",
+      "makeModerator": "Hacer moderador",
+      "removeModerator": "Quitar moderador"
+    },
+    "modPanel": {
+      "title": "Moderación",
+      "reports": "Reportes de la sala",
+      "noReports": "No hay reportes pendientes.",
+      "resolve": "Resolver",
+      "dismiss": "Descartar",
+      "bans": "Personas expulsadas",
+      "noBans": "No hay nadie expulsado.",
+      "until": "Hasta el {date}",
+      "forever": "Permanente",
+      "unban": "Readmitir"
     }
   },
   "Dashboard": {
@@ -475,7 +483,9 @@
       "ban": "Banear",
       "unban": "Desbanear",
       "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar usuario?"
+      "deleteConfirm": "¿Eliminar usuario?",
+      "softDeleted": "ELIMINADO",
+      "adminConfirm": "¿Cambiar el permiso de administración de {name}?"
     },
     "rooms": {
       "delete": "Eliminar",
@@ -488,7 +498,9 @@
       "by": "Reportado por:",
       "author": "Autor:",
       "resolve": "Resolver",
-      "dismiss": "Descartar"
+      "dismiss": "Descartar",
+      "deleteMessage": "Borrar mensaje",
+      "profile": "Perfil reportado"
     },
     "editUser": {
       "title": "Editar usuario",
@@ -559,19 +571,36 @@
       "unbanned": "Usuario desbaneado",
       "roomUpdated": "Sala actualizada",
       "roomDeleted": "Sala eliminada",
-      "error": "Error al cargar datos",
+      "error": "No se pudo completar la acción",
       "analyzticError": "Error al cargar analíticas",
       "invalidImage": "Selecciona un archivo de imagen válido",
-      "imageTooLarge": "La imagen es muy grande (máx. 3MB)",
+      "imageTooLarge": "La imagen es muy grande (máx. 5 MB)",
       "imageReadError": "No se pudo leer la imagen"
+    },
+    "close": "Cerrar",
+    "messages": {
+      "flagged": "Palabra prohibida"
+    },
+    "announcement": {
+      "title": "Anuncio para todo el mundo",
+      "placeholder": "Mensaje del anuncio",
+      "type": "Tipo",
+      "publish": "Publicar",
+      "help": "Aparece arriba en toda la web. Publícalo vacío para quitarlo.",
+      "types": {
+        "info": "Información",
+        "success": "Éxito",
+        "warning": "Advertencia",
+        "error": "Error"
+      }
     }
   },
   "ProfilePage": {
     "editButton": "Editar",
     "saveButton": "Guardar",
     "cancelButton": "Cancelar",
-    "since": "📅 Miembro desde {date}",
-    "lastActive": "🕐 Activo hace {hours}h",
+    "since": "Miembro desde {date}",
+    "lastActive": "Activo hace {hours}h",
     "coverChange": "Cambiar portada",
     "adminBadge": "ADMIN",
     "stats": {
@@ -607,7 +636,7 @@
       "unblocked": "Usuario desbloqueado"
     },
     "privacy": {
-      "title": "🔐 Privacidad del perfil",
+      "title": "Privacidad del perfil",
       "privateBadge": "Privado",
       "profileStatus": "Perfil {status}",
       "publicState": "Público",
@@ -644,7 +673,16 @@
       "deleteAccountDesc": "Elimina permanentemente tu cuenta y todos tus datos.",
       "deleteAccount": "Eliminar cuenta",
       "deleteAccountConfirm": "¿Estás seguro?",
-      "deleteAccountSuccess": "Cuenta eliminada"
+      "deleteAccountSuccess": "Cuenta eliminada",
+      "deleteAccountButton": "Eliminar mi cuenta",
+      "deleteAccountConfirmTitle": "¿Eliminar tu cuenta?",
+      "deleteAccountConfirmDesc": "Esta acción no se puede deshacer. Escribe tu correo electrónico para confirmar.",
+      "deleteAccountEmailPlaceholder": "Escribe tu correo para confirmar",
+      "deleteAccountConfirmButton": "Sí, eliminar mi cuenta",
+      "deleteAccountCancelButton": "Cancelar",
+      "deleteAccountError": "Error al eliminar la cuenta. Inténtalo de nuevo.",
+      "deleteAccountEmailMismatch": "El correo no coincide",
+      "exportDataButton": "Exportar mis datos"
     },
     "customization": {
       "bubbleColor": "🎨 Color de burbuja"
@@ -705,33 +743,35 @@
       "saved": "Perfil actualizado",
       "error": "Error al guardar",
       "invalidImage": "Selecciona una imagen válida",
-      "imageTooLarge": "La imagen es muy grande (máx. 3MB)"
+      "imageTooLarge": "La imagen es muy grande (máx. 5 MB)"
     },
     "audio": {
       "available": "Audio disponible"
     },
     "statsTab": {
-      "title": "📊 Panel de estadísticas",
+      "title": "Panel de estadísticas",
       "messagesSent": "Mensajes enviados",
       "wordsSent": "Palabras enviadas",
       "streak": "Racha actual",
       "uniqueWords": "Palabras únicas",
       "longestSentence": "Frase más larga (palabras)",
-      "weeklyDigest": "📅 Resumen semanal",
+      "weeklyDigest": "Resumen semanal",
       "messagesThisWeek": "Mensajes esta semana",
       "vocabThisWeek": "Vocabulario nuevo",
       "currentStreak": "Racha actual",
       "days": "días",
       "mostActiveRoom": "Sala más activa",
       "languageDistribution": "Distribución de idiomas",
-      "heatmapTitle": "📆 Actividad (365 días)",
-      "progressTitle": "📈 Progreso semanal (12 semanas)",
+      "heatmapTitle": "Actividad (365 días)",
+      "progressTitle": "Progreso semanal (12 semanas)",
       "messages": "Mensajes",
       "vocabulary": "Vocabulario",
-      "noData": "Aún no hay estadísticas. ¡Empieza a chatear para ver tu progreso!"
+      "noData": "Aún no hay estadísticas. ¡Empieza a chatear para ver tu progreso!",
+      "less": "Menos",
+      "more": "Más"
     },
     "achievements": {
-      "title": "🏆 Logros",
+      "title": "Logros",
       "xpTitle": "XP y Nivel",
       "level": "Nivel {level}",
       "xpProgress": "{xp} XP",
@@ -755,119 +795,52 @@
       "freeTier": "Plan Gratuito",
       "active": "Activo",
       "upgrade": "Mejorar",
-      "upgradeHint": "Mejora tu plan para desbloquear correcciones de IA, recursos premium y más.",
+      "upgradeHint": "Mejora tu plan para traducir más mensajes cada día.",
       "expiresAt": "Vence el {date}"
-    },
-    "presence": {
-      "online": "En línea",
-      "offline": "Desconectado",
-      "away": "Ausente",
-      "lastSeen": "Visto hace {time}"
     }
   },
   "News": {
-    "title": "Noticias",
-    "subtitle": "Tips, eventos, historias y actualizaciones de la plataforma",
+    "title": "Noticias y consejos",
+    "subtitle": "Trucos de idiomas y novedades de Daisu",
     "filter": {
-      "all": "Todos",
-      "tips": "Tips",
-      "events": "Eventos",
-      "stories": "Historias",
-      "updates": "Actualizaciones",
-      "world": "Mundo"
+      "all": "Todo",
+      "tips": "Consejos",
+      "updates": "Novedades"
     },
-    "featured": "Destacado",
-    "practiceNow": "Practicar ahora",
-    "readMore": "Leer más",
-    "chatNow": "Chatear ahora",
-    "audioLabel": "🎧 Audio disponible",
-    "empty": "No hay contenido en esta categoría aún",
-    "subscribe": {
-      "title": "Recibe novedades por email",
-      "placeholder": "tu@email.com",
-      "button": "Suscribirme",
-      "success": "¡Suscripto! Te avisaremos con novedades."
+    "practiceNow": "Practicar en el chat",
+    "follow": {
+      "title": "Síguenos",
+      "desc": "Publicamos errores típicos, falsos amigos y trucos en Instagram y TikTok."
     },
     "suggest": {
-      "title": "✍️ Sugerir noticia",
-      "desc": "¿Tenés algo interesante para compartir con la comunidad? Envianos tu idea.",
+      "title": "Sugerir un tema",
+      "desc": "¿Hay una palabra o una regla que se te resiste? Cuéntanosla y la explicamos.",
       "button": "Enviar sugerencia"
     },
-    "quickStats": {
-      "title": "📊 En Daisu esta semana",
-      "messages": "Mensajes enviados",
-      "newUsers": "Nuevos usuarios",
-      "rooms": "Salas activas"
-    },
     "items": {
-      "1": {
-        "title": "Tip de la semana: Cómo usar el subjuntivo en español",
-        "content": "El subjuntivo es uno de los retos más grandes para los estudiantes de español. La clave: úsalo después de verbos de deseo, emoción o duda.",
-        "example": "\"Espero que llegues pronto\" / \"Quiero que seas feliz\" — El verbo principal reacciona con el subjuntivo.",
-        "action": "Practicar ahora",
-        "badge": "✨ Tip semanal",
-        "category": "tips",
-        "lang": "es",
-        "date": "2026-02-18",
-        "author": "Equipo Daisu"
+      "esquisito": {
+        "title": "Ojo con decir «exquisito» en Brasil",
+        "content": "En portugués, «esquisito» significa raro. Si la comida te encantó, usa otra palabra o quien cocinó pensará que no te gustó.",
+        "example": "«Está uma delícia!» = ¡Está exquisito!"
       },
-      "2": {
-        "title": "Challenge 7 días: Habla solo en inglés · Streak x2",
-        "content": "Durante 7 días, intenta usar solo inglés en nuestras salas de chat. Cada mensaje cuenta para tu streak. ¡Los mejores 3 ganan badge exclusivo + XP doble!",
-        "action": "Unirme al challenge",
-        "badge": "⏰ Esta semana",
-        "category": "events",
-        "date": "2026-02-17",
-        "author": "Comunidad Daisu"
+      "went": {
+        "title": "«Yesterday I go» no existe",
+        "content": "Si la frase habla de ayer, el verbo va en pasado. «Go» es irregular, así que no lleva «-ed»: cambia entero a «went».",
+        "example": "Yesterday I went to the beach."
       },
-      "3": {
-        "title": "Historia de éxito: María subió de A2 a B1 en 3 meses",
-        "content": "\"Llegué a Daisu sin saber hablar casi nada. En 3 meses de práctica diaria con nativos, pasé mi examen DELE B1. ¡No hubiera sido posible sin esta comunidad!\"",
-        "action": "Chatear ahora",
-        "category": "stories",
-        "lang": "es",
-        "date": "2026-02-15",
-        "author": "María G."
+      "subjunctive": {
+        "title": "Cuándo usar el subjuntivo en español",
+        "content": "Úsalo después de verbos de deseo, emoción o duda, cuando quien desea y quien actúa son personas distintas.",
+        "example": "Quiero que seas feliz. / Espero que llegues pronto."
       },
-      "4": {
-        "title": "Nueva función: Correcciones IA ilimitadas en plan Pro",
-        "content": "Los usuarios Pro ahora tienen acceso a correcciones automáticas ilimitadas en tiempo real. El sistema detecta errores gramaticales y sugiere alternativas más naturales.",
-        "category": "updates",
-        "date": "2026-02-14",
-        "author": "Equipo Daisu"
+      "accent": {
+        "title": "Por qué en Brasil oyes «cê» y no «você»",
+        "content": "Al hablar rápido, el portugués de Brasil acorta muchas palabras. «Você» suele quedarse en «cê», y «está», en «tá».",
+        "example": "«Cê tá bem?» = «Você está bem?»"
       },
-      "5": {
-        "title": "Torneo de vocabulario: gana badge + XP",
-        "content": "Participa en nuestro primer torneo de vocabulario. Cada ronda, se te presentan 10 palabras y debes usarlas correctamente en el chat. El ganador obtiene el badge \"Lexicón\".",
-        "action": "Participar ahora",
-        "badge": "🎁 Premio",
-        "category": "events",
-        "date": "2026-02-12",
-        "author": "Comunidad Daisu"
-      },
-      "6": {
-        "title": "Duolingo lanza modo IA conversacional — ¿qué opinas?",
-        "content": "Duolingo anunció un modo donde la IA simula conversaciones reales. En Daisu creemos que más que IA, necesitás humanos reales. ¿Qué preferís vos?",
-        "category": "world",
-        "date": "2026-02-10",
-        "author": "Redacción"
-      },
-      "7": {
-        "title": "Cómo entender el acento brasileño rápido",
-        "content": "El portugués brasileño tiene características únicas: reducción de sílabas, jerga regional y ritmo diferente al europeo. Practica escuchando podcasts y conversando con brasileños.",
-        "example": "\"Cê tá bem?\" = \"Você está bem?\" — La reducción de \"você\" a \"cê\" es muy común en el Brasil informal.",
-        "action": "Practicar ahora",
-        "category": "tips",
-        "lang": "pt",
-        "date": "2026-02-08",
-        "author": "Equipo Daisu"
-      },
-      "8": {
-        "title": "Nuevo estudio: hablar 15 min al día acelera 3x el aprendizaje",
-        "content": "Una investigación de la Universidad de Cambridge confirma que practicar conversación 15 minutos diarios es 3 veces más efectivo que estudiar gramática sola.",
-        "category": "world",
-        "date": "2026-02-06",
-        "author": "Redacción"
+      "look": {
+        "title": "Daisu estrena imagen",
+        "content": "Nuevo logo, nuevas ilustraciones y una portada en la que puedes jugar antes de registrarte. Y ya estamos en Instagram y TikTok."
       }
     }
   },
@@ -897,7 +870,6 @@
     "subtitle": "Idiomas disponibles en la plataforma",
     "searchPlaceholder": "Buscar idioma...",
     "startLearning": "Comenzar a aprender",
-    "activeUsers": "usuarios activos",
     "speakers": "hablantes nativos",
     "langs": {
       "es": {
@@ -912,6 +884,16 @@
         "name": "Portugués",
         "description": "Hablado en Brasil, Portugal y países africanos."
       }
+    },
+    "intro": {
+      "back": "Idiomas",
+      "chat": "Ir al chat",
+      "room": "Sala de {language}",
+      "resources": "Ver recursos",
+      "resourcesDesc": "Libros, videos y más",
+      "start": "Podemos empezar por…",
+      "books": "Libros sugeridos",
+      "tips": "Consejos para aprender {language}"
     }
   },
   "Resources": {
@@ -919,60 +901,14 @@
     "subtitle": "Elige una categoría para explorar",
     "textbooks": "Libros y Manuales",
     "textbooksDesc": "Encuentra gramática estructurada y lecturas.",
-    "textbooksCount": "12 libros",
     "videos": "Videoclases",
     "videosDesc": "Aprende con explicaciones visuales y audio nativo.",
-    "videosCount": "48 videos",
     "articles": "Artículos",
     "articlesDesc": "Lee sobre cultura y métodos de estudio.",
-    "articlesCount": "34 artículos",
     "links": "Links Útiles",
     "linksDesc": "Descubre sitios web y herramientas recomendadas para aprender idiomas.",
-    "linksCount": "75 links",
-    "exploreButton": "Explorar"
-  },
-  "ArticlesPage": {
-    "title": "Artículos",
-    "back": "Recursos",
-    "readTime": "{minutes} min",
-    "articles": {
-      "article1": {
-        "title": "Cómo aprender un idioma en 6 meses",
-        "author": "María López",
-        "date": "Ene 2025",
-        "tag": "Estrategias"
-      },
-      "article2": {
-        "title": "La ciencia de la adquisición del lenguaje",
-        "author": "James Smith",
-        "date": "Feb 2025",
-        "tag": "Investigación"
-      },
-      "article3": {
-        "title": "10 trucos para recordar vocabulario",
-        "author": "Carlos Ruiz",
-        "date": "Mar 2025",
-        "tag": "Vocabulario"
-      },
-      "article4": {
-        "title": "Por qué funciona el intercambio de idiomas",
-        "author": "Ana Silva",
-        "date": "Mar 2025",
-        "tag": "Intercambio"
-      },
-      "article5": {
-        "title": "Errores comunes de hispanohablantes en inglés",
-        "author": "Emily Johnson",
-        "date": "Abr 2025",
-        "tag": "Inglés"
-      },
-      "article6": {
-        "title": "Inmersión total: ventajas y desventajas",
-        "author": "Diego Martín",
-        "date": "Abr 2025",
-        "tag": "Métodos"
-      }
-    }
+    "exploreButton": "Explorar",
+    "count": "{count} recomendados"
   },
   "MembershipPage": {
     "title": "Planes de Membresía",
@@ -988,20 +924,17 @@
     "basicPlan": "Plan Básico",
     "proPlan": "Plan Pro",
     "premiumPlan": "Plan Premium",
-    "basicFeature1": "Video chat nativo integrado",
-    "basicFeature2": "Chat de texto global",
-    "basicFeature3": "Búsqueda avanzada de salas",
-    "basicFeature4": "Acceso a foros comunitarios",
-    "basicFeature5": "- Sin soporte de IA",
-    "proFeature1": "Todas las funciones del Plan Básico",
-    "proFeature2": "IA correctora en tiempo real",
-    "proFeature3": "Generador de vocabulario post-sesión",
-    "proFeature4": "Traductor en línea sin límites",
-    "premiumFeature1": "Todas las funciones del Plan Pro",
-    "premiumFeature2": "Coaching semanal 1:1 con tutores nativos",
-    "premiumFeature3": "Acceso temprano a eventos exclusivos",
-    "premiumFeature4": "Certificaciones oficiales Daisu",
-    "premiumFeature5": "Soporte prioritario 24/7"
+    "basicFeature1": "Salas de chat, notas de voz y llamadas de voz",
+    "basicFeature2": "Mensajes directos y eventos sin límite",
+    "basicFeature3": "Correcciones de la comunidad",
+    "basicFeature4": "Vocabulario y quiz diario",
+    "basicFeature5": "20 traducciones de mensajes al día",
+    "choosePlan": "Elegir Plan",
+    "loadError": "No se pudieron cargar los planes. Mostrando valores por defecto.",
+    "proFeature1": "Todo lo del plan Básico",
+    "proFeature2": "100 traducciones de mensajes al día",
+    "premiumFeature1": "Todo lo del plan Pro",
+    "premiumFeature2": "Traducciones de mensajes sin límite"
   },
   "AboutPage": {
     "title": "Sobre Nosotros",
@@ -1029,10 +962,9 @@
   },
   "ContactPage": {
     "title": "Contacto",
-    "subtitle": "¿Tenés alguna pregunta? Estamos para ayudarte.",
+    "subtitle": "¿Tienes alguna pregunta? Estamos para ayudarte.",
     "email": {
-      "title": "Email",
-      "value": "hola@daisu.app"
+      "title": "Email"
     },
     "chat": {
       "title": "Chat",
@@ -1045,62 +977,40 @@
     "form": {
       "nameLabel": "Nombre",
       "namePlaceholder": "Tu nombre",
-      "emailLabel": "Email",
-      "emailPlaceholder": "tu@email.com",
       "messageLabel": "Mensaje",
       "messagePlaceholder": "¿En qué podemos ayudarte?",
-      "sending": "Enviando...",
-      "submit": "Enviar mensaje"
+      "submit": "Preparar correo"
     },
     "success": {
-      "title": "¡Mensaje enviado!",
-      "subtitle": "Te responderemos a la brevedad."
+      "title": "Tu mensaje está listo",
+      "subtitle": "Lo abrimos en tu aplicación de correo: solo falta que pulses enviar. Si no se abrió, escríbenos a"
     }
   },
   "CheckoutPage": {
-    "doneTitle": "¡Pago procesado!",
-    "doneMessage": "Bienvenido a Daisu {planColor}. Tu cuenta ha sido activada.",
-    "homeButton": "Ir al inicio",
     "backToPlans": "Volver a planes",
     "orderSummary": "Resumen del pedido",
     "subscription": "Suscripción mensual",
-    "securityBadge": "Pago 100% seguro · Cancela cuando quieras · Sin permanencia",
-    "paymentInfo": "Información de pago",
-    "fields": {
-      "emailLabel": "Email",
-      "emailPlaceholder": "tu@email.com",
-      "nameLabel": "Nombre en la tarjeta",
-      "namePlaceholder": "Juan Pérez",
-      "cardNumberLabel": "Número de tarjeta",
-      "expiryLabel": "Vencimiento",
-      "cvvLabel": "CVV"
-    },
-    "processing": "Procesando...",
-    "subscribeButton": "Suscribirse · {price}{period}",
-    "demoWarning": "* Esto es una demo. No se procesarán pagos reales.",
     "plans": {
       "pro": {
         "name": "Pro",
         "period": "/mes",
         "features": {
-          "f0": "Chat ilimitado",
-          "f1": "Acceso a todos los materiales",
-          "f2": "Soporte prioritario",
-          "f3": "Sin anuncios"
+          "f0": "Todo lo del plan Básico",
+          "f1": "100 traducciones de mensajes al día"
         }
       },
       "premium": {
         "name": "Premium",
         "period": "/mes",
         "features": {
-          "f0": "Todo lo de Pro",
-          "f1": "Clases 1:1",
-          "f2": "Certificados",
-          "f3": "IA Tutor",
-          "f4": "Acceso beta exclusivo"
+          "f0": "Todo lo del plan Pro",
+          "f1": "Traducciones de mensajes sin límite"
         }
       }
-    }
+    },
+    "subscribeError": "Error al suscribirse. Por favor, intenta nuevamente.",
+    "unavailableTitle": "Pagos no disponibles todavía",
+    "unavailableMessage": "Todavía no aceptamos pagos, así que no se puede contratar este plan. No se te ha cobrado nada."
   },
   "TermsPage": {
     "title": "Términos de Servicio",
@@ -1144,9 +1054,7 @@
     "notFound": {
       "title": "Página no encontrada",
       "description": "La página que buscas no existe o fue movida.",
-      "home": "Ir al inicio",
-      "back": "Volver",
-      "search": "Buscar"
+      "home": "Ir al inicio"
     },
     "error": {
       "title": "Algo salió mal",
@@ -1157,11 +1065,11 @@
   },
   "PrivacyPage": {
     "title": "Política de Privacidad",
-    "updated": "Última actualización: febrero 2026",
+    "updated": "Última actualización: diciembre de 2026",
     "sections": {
       "s0": {
         "title": "1. Información que recopilamos",
-        "content": "Recopilamos información que nos proporcionás directamente, como cuando creás una cuenta (nombre, correo electrónico, contraseña), completás tu perfil (idioma nativo, idiomas que aprendés, biografía) o te comunicás con nosotros."
+        "content": "Recopilamos información que nos proporcionás directamente, como cuando creás una cuenta (nombre, correo electrónico, contraseña), completás tu perfil (idioma nativo, idiomas que aprendés, biografía) o te comunicás con nosotros. También guardamos los mensajes y las notas de voz que envías, hasta que los borras o eliminas tu cuenta. Las llamadas de voz pasan por nuestro servidor, pero no se graban. Si alguien reporta un mensaje o una nota de voz, puede revisarlo quien modera la sala o administra Daisu."
       },
       "s1": {
         "title": "2. Cómo usamos tu información",
@@ -1229,5 +1137,481 @@
       "total": "Completados",
       "correct": "correctas"
     }
+  },
+  "LoginPage": {
+    "title": "Daisu",
+    "subtitle": "Conéctate con el mundo",
+    "emailPlaceholder": "Correo electrónico",
+    "passwordPlaceholder": "Contraseña",
+    "submit": "Iniciar Sesión",
+    "submitting": "Ingresando...",
+    "noAccount": "¿No tienes cuenta?",
+    "register": "Regístrate",
+    "errorInvalid": "Credenciales inválidas",
+    "errorGeneric": "Ocurrió un error al iniciar sesión",
+    "success": "Inicio de sesión exitoso",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "tagline": "Tu próxima conversación empieza aquí",
+    "errorTooMany": "Demasiados intentos. Espera un minuto."
+  },
+  "RegisterPage": {
+    "title": "Daisu",
+    "subtitle": "Crea tu cuenta y empieza a aprender",
+    "namePlaceholder": "Nombre completo",
+    "emailPlaceholder": "Correo electrónico",
+    "passwordPlaceholder": "Contraseña (mínimo 8 caracteres)",
+    "submit": "Crear Cuenta",
+    "submitting": "Creando...",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "login": "Inicia Sesión",
+    "errorExists": "El usuario ya existe",
+    "errorGeneric": "Error al crear la cuenta",
+    "errorNetwork": "Ocurrió un error. Intenta nuevamente.",
+    "success": "Cuenta creada exitosamente"
+  },
+  "LeaderboardPage": {
+    "title": "Tabla de clasificación",
+    "subtitle": "Los 20 usuarios más activos",
+    "rank": "Posición",
+    "user": "Usuario",
+    "level": "Nivel",
+    "xp": "XP",
+    "you": "Tú",
+    "loading": "Cargando...",
+    "error": "No se pudo cargar la clasificación",
+    "empty": "No hay datos disponibles",
+    "topBadge": "Top {rank}",
+    "xpValue": "{xp} XP"
+  },
+  "Notifications": {
+    "bell": "Notificaciones",
+    "title": "Notificaciones",
+    "empty": "No tenés notificaciones nuevas",
+    "loading": "Cargando...",
+    "markAllRead": "Marcar todo como leído",
+    "markRead": "Marcar como leído",
+    "delete": "Eliminar",
+    "text": {
+      "mention": "{name} te mencionó: {text}",
+      "follow": "{name} empezó a seguirte",
+      "dm_invite": "{name} te envió un mensaje",
+      "room_invite": "{name} te invitó a la sala {room}",
+      "achievement": "Nuevo logro: {achievement}",
+      "event_reminder": "{name} se apuntó a {event}"
+    }
+  },
+  "MessagesPage": {
+    "title": "Mensajes directos",
+    "searchPlaceholder": "Buscar conversación...",
+    "noConversations": "Sin conversaciones aún",
+    "selectConversation": "Selecciona una conversación",
+    "selectConversationHint": "Elige un chat de la lista para empezar",
+    "inputPlaceholder": "Escribe un mensaje...",
+    "loadMore": "Cargar más",
+    "edited": "editado",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "editingMessage": "Editando",
+    "typing": "{name} está escribiendo...",
+    "readReceipt": "Leído",
+    "sent": "Enviado",
+    "error": "No se pudo completar. Inténtalo de nuevo.",
+    "deleteConfirm": "¿Eliminar este mensaje?",
+    "back": "Volver",
+    "cancel": "Cancelar",
+    "send": "Enviar"
+  },
+  "VocabularyPage": {
+    "title": "Vocabulario",
+    "subtitle": "Aprende y repasa palabras con tarjetas de memoria",
+    "addButton": "Añadir palabra",
+    "reviewButton": "Repasar",
+    "deleteWord": "Eliminar palabra",
+    "wordCount": "{count} palabras",
+    "mastery": {
+      "0": "Nueva",
+      "1": "Vista",
+      "2": "Practicada",
+      "3": "Dominada"
+    },
+    "filters": {
+      "search": "Buscar palabra...",
+      "allLangs": "Todos",
+      "allLevels": "Todos",
+      "refresh": "Actualizar"
+    },
+    "empty": {
+      "title": "Sin palabras aún",
+      "subtitle": "Añade tu primera palabra para empezar a aprender"
+    },
+    "addWord": {
+      "title": "Añadir palabra",
+      "language": "Idioma",
+      "word": "Palabra",
+      "wordPlaceholder": "ej: serendipity",
+      "translation": "Traducción",
+      "translationPlaceholder": "ej: casualidad afortunada",
+      "context": "Oración de contexto",
+      "contextPlaceholder": "ej: It was pure serendipity that we met.",
+      "notes": "Notas",
+      "notesPlaceholder": "Anotaciones adicionales...",
+      "cancel": "Cancelar",
+      "submit": "Guardar"
+    },
+    "flashcard": {
+      "tapToReveal": "Toca para ver la traducción",
+      "translation": "Traducción",
+      "correct": "Lo sabía",
+      "incorrect": "No lo sabía",
+      "tapCardFirst": "Voltea la tarjeta primero para responder",
+      "doneTitle": "¡Repaso completado!",
+      "doneResult": "{correct} de {total} correctas",
+      "close": "Cerrar"
+    },
+    "error": "No se pudo completar. Inténtalo de nuevo."
+  },
+  "EventsPage": {
+    "title": "Eventos",
+    "subtitle": "Sesiones en vivo, talleres, desafíos y meetups",
+    "tabs": {
+      "upcoming": "Próximos",
+      "my": "Mis Eventos",
+      "create": "Crear Evento"
+    },
+    "searchPlaceholder": "Buscar eventos...",
+    "filters": {
+      "allLangs": "Todos los idiomas",
+      "allTypes": "Todos los tipos"
+    },
+    "types": {
+      "session": "Sesión",
+      "workshop": "Taller",
+      "challenge": "Desafío",
+      "meetup": "Meetup",
+      "ama": "AMA"
+    },
+    "registered": "Inscripto",
+    "hosting": "Organizando",
+    "full": "Completo",
+    "register": "Inscribirse",
+    "unregister": "Cancelar inscripción",
+    "viewDetails": "Ver detalles",
+    "cancel": "Cancelar evento",
+    "deleteConfirm": "¿Estás seguro de que deseas cancelar este evento?",
+    "loginRequired": "Inicia sesión para crear eventos",
+    "empty": "No hay eventos próximos. ¡Crea uno!",
+    "emptyMy": "Aún no tienes eventos registrados ni organizados",
+    "detail": {
+      "starts": "Comienza",
+      "ends": "Termina",
+      "host": "Anfitrión",
+      "attendees": "Asistentes",
+      "attendeeList": "Asistentes registrados"
+    },
+    "create": {
+      "title": "Crear nuevo evento",
+      "titleLabel": "Título",
+      "titlePlaceholder": "p.ej. Sesión de conversación en español",
+      "descLabel": "Descripción",
+      "descPlaceholder": "Describe qué pueden esperar los participantes...",
+      "typeLabel": "Tipo",
+      "langLabel": "Idioma",
+      "levelLabel": "Nivel",
+      "maxAttendeesLabel": "Máx. participantes",
+      "maxAttendeesPlaceholder": "Ilimitado",
+      "startsLabel": "Comienza a",
+      "endsLabel": "Termina a",
+      "submit": "Crear evento",
+      "creating": "Creando...",
+      "errorRequired": "El título, la fecha de inicio y la fecha de fin son obligatorios",
+      "errorGeneric": "Error al crear el evento",
+      "errorDates": "El final tiene que ser posterior al inicio.",
+      "weeklyLabel": "Repetir cada semana a la misma hora",
+      "roomLabel": "Sala donde se hace",
+      "noRoom": "Ninguna"
+    },
+    "error": "No se pudo completar. Inténtalo de nuevo.",
+    "close": "Cerrar",
+    "weekly": "Cada semana",
+    "enterRoom": "Entrar a la sala"
+  },
+  "ForgotPasswordPage": {
+    "title": "Daisu",
+    "subtitle": "¿Olvidaste tu contraseña?",
+    "description": "Ingresa tu correo electrónico y te enviaremos un enlace para restablecerla.",
+    "emailPlaceholder": "Correo electrónico",
+    "submit": "Enviar enlace",
+    "submitting": "Enviando...",
+    "successTitle": "Correo enviado",
+    "successDesc": "Si el correo existe en nuestra base de datos, recibirás un enlace para restablecer tu contraseña.",
+    "backToLogin": "Volver al inicio de sesión",
+    "errorGeneric": "Ocurrió un error. Intenta nuevamente."
+  },
+  "ResetPasswordPage": {
+    "title": "Daisu",
+    "subtitle": "Restablecer contraseña",
+    "newPasswordPlaceholder": "Nueva contraseña",
+    "confirmPasswordPlaceholder": "Confirmar contraseña",
+    "submit": "Restablecer contraseña",
+    "submitting": "Restableciendo...",
+    "errorMismatch": "Las contraseñas no coinciden",
+    "errorToken": "El enlace es inválido o ha expirado",
+    "errorGeneric": "Ocurrió un error. Intenta nuevamente.",
+    "successTitle": "Contraseña restablecida",
+    "successDesc": "Tu contraseña ha sido actualizada correctamente.",
+    "goToLogin": "Iniciar sesión",
+    "backToLogin": "Volver al inicio de sesión"
+  },
+  "Search": {
+    "placeholder": "Buscar usuarios, salas, mensajes…",
+    "searching": "Buscando…",
+    "noResults": "Sin resultados para",
+    "viewAll": "Ver todos los resultados",
+    "users": "Usuarios",
+    "rooms": "Salas",
+    "messages": "Mensajes",
+    "all": "Todos",
+    "filterLanguage": "Idioma",
+    "filterCountry": "País",
+    "filterLevel": "Nivel",
+    "filterAny": "Cualquiera",
+    "page": "Página",
+    "of": "de",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "resultsFor": "Resultados para",
+    "advancedFilters": "Filtros avanzados",
+    "clearFilters": "Limpiar filtros",
+    "typeToSearch": "Escribe para buscar…",
+    "goToProfile": "Ir al perfil",
+    "goToRoom": "Ir a la sala",
+    "goToMessage": "Ir al mensaje",
+    "nativeLanguage": "Idioma nativo",
+    "learningLanguage": "Idioma en aprendizaje",
+    "level": "Nivel",
+    "country": "País",
+    "searchGlobal": "Búsqueda global",
+    "error": "No se pudo buscar. Inténtalo de nuevo."
+  },
+  "SystemAnnouncement": {
+    "dismiss": "Cerrar"
+  },
+  "OnlineIndicator": {
+    "online": "En línea",
+    "offline": "Desconectado",
+    "lastSeen": "Visto {time}"
+  },
+  "Meta": {
+    "home": {
+      "title": "Daisu: practica idiomas conversando",
+      "description": "Chatea en español, inglés y portugués con personas de verdad, recibe correcciones y aprende cada día."
+    },
+    "languages": {
+      "title": "Idiomas",
+      "description": "Elige español, inglés o portugués y empieza a practicar con hablantes nativos."
+    },
+    "es": {
+      "title": "Aprende español",
+      "description": "Salas de chat, libros y consejos para aprender español conversando."
+    },
+    "en": {
+      "title": "Aprende inglés",
+      "description": "Salas de chat, libros y consejos para aprender inglés conversando."
+    },
+    "pt": {
+      "title": "Aprende portugués",
+      "description": "Salas de chat, libros y consejos para aprender portugués conversando."
+    },
+    "resources": {
+      "title": "Recursos para aprender idiomas",
+      "description": "Libros, videos, artículos y enlaces recomendados para español, inglés y portugués."
+    },
+    "textbooks": {
+      "title": "Libros y manuales",
+      "description": "Libros recomendados para estudiar español, inglés y portugués."
+    },
+    "videos": {
+      "title": "Videoclases",
+      "description": "Videos recomendados para aprender español, inglés y portugués."
+    },
+    "articles": {
+      "title": "Artículos",
+      "description": "Lecturas recomendadas sobre idiomas, cultura y métodos de estudio."
+    },
+    "links": {
+      "title": "Enlaces útiles",
+      "description": "Sitios y herramientas recomendadas para aprender idiomas."
+    },
+    "news": {
+      "title": "Noticias y consejos",
+      "description": "Consejos de idiomas y novedades de Daisu."
+    },
+    "membership": {
+      "title": "Planes",
+      "description": "Compara los planes de Daisu y elige el tuyo."
+    },
+    "about": {
+      "title": "Sobre Daisu",
+      "description": "Qué es Daisu y por qué creemos que los idiomas se aprenden conversando."
+    },
+    "contact": {
+      "title": "Contacto",
+      "description": "Escríbenos: leemos todos los mensajes."
+    },
+    "acknowledgments": {
+      "title": "Agradecimientos",
+      "description": "Las personas detrás de Daisu."
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "description": "Qué datos guarda Daisu y cómo los protege."
+    },
+    "terms": {
+      "title": "Términos",
+      "description": "Las condiciones de uso de Daisu."
+    },
+    "checkout": {
+      "title": "Suscripción"
+    },
+    "login": {
+      "title": "Iniciar sesión"
+    },
+    "register": {
+      "title": "Crear cuenta"
+    },
+    "forgotPassword": {
+      "title": "Recuperar contraseña"
+    },
+    "resetPassword": {
+      "title": "Nueva contraseña"
+    },
+    "chat": {
+      "title": "Chat"
+    },
+    "messages": {
+      "title": "Mensajes"
+    },
+    "dashboard": {
+      "title": "Panel de control"
+    },
+    "events": {
+      "title": "Eventos"
+    },
+    "leaderboard": {
+      "title": "Clasificación"
+    },
+    "profile": {
+      "title": "Perfil"
+    },
+    "quiz": {
+      "title": "Quiz diario"
+    },
+    "search": {
+      "title": "Buscar"
+    },
+    "vocabulary": {
+      "title": "Vocabulario"
+    }
+  },
+  "Achievements": {
+    "first_message": {
+      "name": "Primeras palabras",
+      "description": "Envía tu primer mensaje"
+    },
+    "chatterbox_100": {
+      "name": "Hablar por los codos",
+      "description": "Envía 100 mensajes"
+    },
+    "chatterbox_500": {
+      "name": "Conversación magistral",
+      "description": "Envía 500 mensajes"
+    },
+    "chatterbox_1000": {
+      "name": "Voz legendaria",
+      "description": "Envía 1000 mensajes"
+    },
+    "streak_3": {
+      "name": "En marcha",
+      "description": "Racha de 3 días"
+    },
+    "streak_7": {
+      "name": "Semana completa",
+      "description": "Racha de 7 días"
+    },
+    "streak_30": {
+      "name": "Constancia",
+      "description": "Racha de 30 días"
+    },
+    "streak_100": {
+      "name": "Imparable",
+      "description": "Racha de 100 días"
+    },
+    "vocab_50": {
+      "name": "Colección de palabras",
+      "description": "Guarda 50 palabras"
+    },
+    "vocab_200": {
+      "name": "Diccionario andante",
+      "description": "Guarda 200 palabras"
+    },
+    "correction_10": {
+      "name": "Aprendizaje rápido",
+      "description": "Recibe 10 correcciones"
+    },
+    "correction_50": {
+      "name": "Siempre creciendo",
+      "description": "Recibe 50 correcciones"
+    },
+    "polyglot_2": {
+      "name": "Bilingüe",
+      "description": "Aprende 2 idiomas"
+    },
+    "first_follow": {
+      "name": "Mariposa social",
+      "description": "Sigue a alguien por primera vez"
+    },
+    "popular_10": {
+      "name": "Estrella en ascenso",
+      "description": "Consigue 10 seguidores"
+    },
+    "tandem_first": {
+      "name": "Primer tándem",
+      "description": "Abre tu primer chat privado"
+    },
+    "tandem_10": {
+      "name": "Tándem profesional",
+      "description": "Abre 10 chats privados"
+    },
+    "event_first": {
+      "name": "Parte de la comunidad",
+      "description": "Participa en tu primer evento"
+    }
+  },
+  "Voice": {
+    "title": "Llamada de voz de la sala",
+    "empty": "No hay nadie hablando",
+    "join": "Entrar con voz",
+    "leave": "Colgar",
+    "connecting": "Conectando…",
+    "mute": "Silenciarme",
+    "unmute": "Activar micrófono",
+    "muted": "Micrófono apagado",
+    "silencedByMod": "Silenciado por moderación",
+    "silence": "Silenciar para todos",
+    "allow": "Dejar hablar",
+    "profile": "Ver perfil",
+    "ended": "La llamada terminó.",
+    "joinError": "No se pudo entrar en la llamada.",
+    "record": "Grabar nota de voz",
+    "recording": "Grabando…",
+    "discard": "Descartar grabación",
+    "send": "Enviar nota de voz",
+    "sendError": "No se pudo enviar la nota de voz.",
+    "play": "Escuchar nota de voz de {seconds} segundos",
+    "pause": "Pausar",
+    "playError": "No se pudo reproducir el audio.",
+    "micDenied": "El navegador no tiene permiso para usar el micrófono. Actívalo en los ajustes del sitio.",
+    "micMissing": "No se encontró ningún micrófono.",
+    "micError": "No se pudo usar el micrófono."
   }
 }

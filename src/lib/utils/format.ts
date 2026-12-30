@@ -1,44 +1,7 @@
-import { API_URL } from '@/lib/api/client'
-
-export const resolveImageSrc = (src?: string) => {
-  if (!src) return ''
-  const trimmed = src.trim()
-  if (!trimmed) return ''
-  if (/^data:image\//i.test(trimmed)) return trimmed
-  if (trimmed.startsWith('data:')) return ''
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
-  if (!API_URL) return ''
-
-  const baseUrl = API_URL.replace(/\/+$/, '')
-  const path = trimmed.replace(/^\/+/, '')
-
-  return `${baseUrl}/${path}`
-}
-
-/**
- * Simple heuristic language detection for instant feedback.
- */
-export function detectLangHeuristic(text: string): string | null {
-  const es = /(que|una|con|para|está|son|esto|pero|como|muy|bien|hola|gracias|español)/i
-  const en = /(the|and|for|with|that|this|have|you|are|can|but|not|from|they)/i
-  const pt = /(que|para|não|com|uma|isso|está|mais|como|obrigado|também)/i
-  if (es.test(text)) return 'es'
-  if (pt.test(text)) return 'pt'
-  if (en.test(text)) return 'en'
-  return null
-}
-
-/**
- * Relative time string (e.g., "5s", "2m", "3h", "1d")
- */
-export function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime()
-  const s = Math.floor(diff / 1000)
-  if (s < 60) return `${s}s`
-  const m = Math.floor(s / 60)
-  if (m < 60) return `${m}m`
-  const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h`
-  const d = Math.floor(h / 24)
-  return `${d}d`
+/** Readable text colour for a user-picked #rrggbb background; `fallback` for anything else (CSS variables) */
+export function textOn(background: string, fallback: string): string {
+  const rgb = /^#[0-9a-f]{6}$/i.test(background) ? parseInt(background.slice(1), 16) : null
+  if (rgb === null) return fallback
+  const luma = 0.299 * (rgb >> 16) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255)
+  return luma > 150 ? '#130f54' : '#ffffff'
 }

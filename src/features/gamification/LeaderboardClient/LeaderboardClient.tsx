@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useSession } from 'next-auth/react'
-import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { Trophy } from 'lucide-react'
-import { apiFetch } from '@/lib/api'
+import { TrophyIcon } from '@phosphor-icons/react'
+import Avatar from '@/components/ui/avatar'
+import { apiFetch } from '@/lib/api/client'
+import { useSession } from '@/lib/session'
+import PageHeader from '@/components/page-header'
 
 interface LeaderboardEntry {
   id: number
@@ -15,10 +16,10 @@ interface LeaderboardEntry {
   level: number
 }
 
-const RANK_COLORS: Record<number, { bg: string; text: string; icon: string }> = {
-  1: { bg: '#f59e0b20', text: '#f59e0b', icon: '🥇' },
-  2: { bg: '#94a3b820', text: '#94a3b8', icon: '🥈' },
-  3: { bg: '#cd7c3a20', text: '#cd7c3a', icon: '🥉' },
+const PODIUM: Record<number, { background: string; color: string; height: number }> = {
+  1: { background: '#6C4DE6', color: '#FFFFFF', height: 112 },
+  2: { background: '#FFB170', color: '#130F54', height: 80 },
+  3: { background: '#FFC531', color: '#130F54', height: 60 },
 }
 
 export default function LeaderboardClient() {
@@ -29,81 +30,43 @@ export default function LeaderboardClient() {
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    setLoading(true)
     apiFetch('/api/leaderboard')
-      .then(r => r.json())
-      .then(d => {
-        if (Array.isArray(d)) {
-          setEntries(d)
-        } else {
-          setError(true)
-        }
-      })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setEntries)
       .catch(() => setError(true))
       .finally(() => setLoading(false))
   }, [])
 
-  const currentUserId = (session?.user as any)?.id
+  const currentUserId = session?.user.id
 
   return (
     <div className="min-h-screen pb-16" style={{ background: 'var(--bg)' }}>
-      {/* Header */}
-      <div className="py-10 px-4 text-center" style={{ background: 'linear-gradient(135deg, var(--surface), var(--bg))' }}>
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4" style={{ background: 'color-mix(in srgb, var(--primary) 15%, transparent)' }}>
-            <Trophy size={32} style={{ color: 'var(--primary)' }} />
-          </div>
-          <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--text)' }}>{t('title')}</h1>
-          <p className="text-sm" style={{ color: 'var(--text3)' }}>{t('subtitle')}</p>
-        </motion.div>
-      </div>
-
-      <div className="max-w-2xl mx-auto px-4">
+      <div className="max-w-3xl mx-auto px-4 pt-10">
+        <PageHeader image="leaderboard" title={t('title')} subtitle={t('subtitle')} />
         {/* Top 3 podium */}
         {!loading && !error && entries.length >= 3 && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="grid grid-cols-3 gap-3 mb-6"
+            className="grid grid-cols-3 gap-2 max-w-md mx-auto items-end"
           >
             {[entries[1], entries[0], entries[2]].map((entry, i) => {
-              const rank = i === 0 ? 2 : i === 1 ? 1 : 3
-              const rankStyle = RANK_COLORS[rank] || { bg: 'var(--surface2)', text: 'var(--text2)', icon: `${rank}` }
-              const isCurrentUser = Number(currentUserId) === entry.id
+              const rank = [2, 1, 3][i]
               return (
-                <motion.div
-                  key={entry.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.05 }}
-                  className={`flex flex-col items-center p-3 rounded-2xl text-center ${rank === 1 ? 'pt-4' : ''}`}
-                  style={{
-                    background: 'var(--surface)',
-                    border: isCurrentUser ? '2px solid var(--primary)' : `1px solid var(--border)`,
-                  }}
-                >
-                  <div className="text-2xl mb-1">{rankStyle.icon}</div>
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden mb-2">
-                    {entry.image ? (
-                      <Image src={entry.image} alt={entry.name} fill className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-lg font-bold text-white" style={{ background: 'var(--primary)' }}>
-                        {entry.name[0]}
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-xs font-semibold truncate w-full" style={{ color: 'var(--text)' }}>{entry.name}</p>
-                  {isCurrentUser && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold mt-0.5" style={{ background: 'color-mix(in srgb, var(--primary) 15%, transparent)', color: 'var(--primary)' }}>
-                      {t('you')}
-                    </span>
-                  )}
-                  <p className="text-[10px] font-bold mt-1" style={{ color: rankStyle.text }}>
-                    {t('xpValue', { xp: entry.xp })}
+                <div key={entry.id} className="text-center min-w-0">
+                  <Avatar name={entry.name} image={entry.image} size={rank === 1 ? 96 : 64} className="mx-auto mb-2 ring-4 ring-[var(--surface)]" />
+                  <p className="text-sm font-semibold truncate" style={{ color: 'var(--text)' }}>
+                    {entry.name}{currentUserId === entry.id && ` (${t('you')})`}
                   </p>
-                  <p className="text-[9px] mt-0.5" style={{ color: 'var(--text3)' }}>Lv. {entry.level}</p>
-                </motion.div>
+                  <p className="text-xs mb-2" style={{ color: 'var(--text2)' }}>{t('xpValue', { xp: entry.xp.toLocaleString() })}</p>
+                  <div
+                    className="rounded-t-2xl flex items-center justify-center text-4xl font-extrabold"
+                    style={{ ...PODIUM[rank], fontFamily: 'var(--font-display)' }}
+                  >
+                    {rank}
+                  </div>
+                </div>
               )
             })}
           </motion.div>
@@ -117,18 +80,18 @@ export default function LeaderboardClient() {
           </div>
         ) : error ? (
           <div className="text-center py-16" style={{ color: 'var(--text3)' }}>
-            <Trophy size={40} className="mx-auto mb-3 opacity-30" />
+            <TrophyIcon size={40} className="mx-auto mb-3 opacity-30" />
             <p className="text-sm">{t('error')}</p>
           </div>
         ) : entries.length === 0 ? (
           <div className="text-center py-16" style={{ color: 'var(--text3)' }}>
-            <Trophy size={40} className="mx-auto mb-3 opacity-30" />
+            <TrophyIcon size={40} className="mx-auto mb-3 opacity-30" />
             <p className="text-sm">{t('empty')}</p>
           </div>
         ) : (
           <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
             {/* Table header */}
-            <div className="grid grid-cols-[40px_1fr_80px_80px] items-center px-4 py-2 text-[10px] font-bold uppercase tracking-wider" style={{ background: 'var(--surface2)', color: 'var(--text3)' }}>
+            <div className="grid grid-cols-[80px_1fr_60px_70px] items-center px-4 py-2 text-xs font-bold uppercase tracking-wider" style={{ background: 'var(--surface2)', color: 'var(--text3)' }}>
               <span>{t('rank')}</span>
               <span>{t('user')}</span>
               <span className="text-right">{t('level')}</span>
@@ -137,8 +100,7 @@ export default function LeaderboardClient() {
 
             {entries.map((entry, index) => {
               const rank = index + 1
-              const rankStyle = RANK_COLORS[rank]
-              const isCurrentUser = Number(currentUserId) === entry.id
+              const isCurrentUser = currentUserId === entry.id
 
               return (
                 <motion.div
@@ -146,7 +108,7 @@ export default function LeaderboardClient() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.03 }}
-                  className="grid grid-cols-[40px_1fr_80px_80px] items-center px-4 py-3"
+                  className="grid grid-cols-[80px_1fr_60px_70px] items-center px-4 py-3"
                   style={{
                     background: isCurrentUser
                       ? 'color-mix(in srgb, var(--primary) 8%, transparent)'
@@ -156,42 +118,30 @@ export default function LeaderboardClient() {
                 >
                   {/* Rank */}
                   <div>
-                    {rankStyle ? (
-                      <span className="text-lg">{rankStyle.icon}</span>
-                    ) : (
-                      <span className="text-sm font-bold" style={{ color: 'var(--text3)' }}>{rank}</span>
-                    )}
+                    <span className="text-sm font-bold" style={{ color: 'var(--text3)' }}>{rank}</span>
                   </div>
 
                   {/* User */}
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="relative w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                      {entry.image ? (
-                        <Image src={entry.image} alt={entry.name} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs font-bold text-white" style={{ background: 'var(--primary)' }}>
-                          {entry.name[0]}
-                        </div>
-                      )}
-                    </div>
+                    <Avatar name={entry.name} image={entry.image} size={32} />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold truncate" style={{ color: 'var(--text)' }}>{entry.name}</p>
                       {isCurrentUser && (
-                        <span className="text-[9px] font-bold" style={{ color: 'var(--primary)' }}>{t('you')}</span>
+                        <span className="text-[9px] font-bold" style={{ color: 'var(--primary-text)' }}>{t('you')}</span>
                       )}
                     </div>
                   </div>
 
                   {/* Level */}
                   <div className="text-right">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--primary) 12%, transparent)', color: 'var(--primary)' }}>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--primary) 12%, transparent)', color: 'var(--primary-text)' }}>
                       {entry.level}
                     </span>
                   </div>
 
                   {/* XP */}
                   <div className="text-right">
-                    <span className="text-sm font-bold" style={{ color: rankStyle ? rankStyle.text : 'var(--text2)' }}>
+                    <span className="text-sm font-bold" style={{ color: 'var(--text2)' }}>
                       {entry.xp.toLocaleString()}
                     </span>
                   </div>

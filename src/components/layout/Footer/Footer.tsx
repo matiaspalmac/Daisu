@@ -1,24 +1,25 @@
-'use client'
-
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { Globe, BookOpen, MessageCircle, Heart, Twitter, Instagram, Github } from 'lucide-react';
+import { BookOpenIcon, ChatCircleIcon, GlobeIcon, HeartIcon } from '@phosphor-icons/react/ssr';
+import Logo from '@/components/logo';
+import SocialLinks from '@/components/social-links';
+import { SignedIn } from '@/lib/session';
 
 export default function Footer() {
   const t = useTranslations('Footer');
   const tc = useTranslations('Common');
 
   return (
-    <footer className="border-t mt-auto" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-      <div className="max-w-6xl mx-auto px-6 py-10">
+    <footer className="dark mt-auto overflow-hidden" style={{ background: '#130F54', color: 'var(--text)' }}>
+      <div className="max-w-6xl mx-auto px-6 pt-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-8">
 
           <div>
-            <Link href="/" className="text-xl font-bold block mb-3" style={{ color: 'var(--primary)' }}>
-              Daisu
+            <Link href="/" className="inline-block mb-3">
+              <Logo className="h-12 w-auto" />
             </Link>
             <p className="text-sm leading-relaxed mb-5" style={{ color: 'var(--text2)' }}>
-              {t('description') || 'Conectando el mundo a través del intercambio de idiomas y culturas.'}
+              {t('description')}
             </p>
             <div className="flex items-center gap-1.5 flex-wrap mb-5">
               {(['es', 'en', 'pt'] as const).map(code => (
@@ -27,62 +28,45 @@ export default function Footer() {
                   className="text-[11px] px-2 py-1 rounded-full font-semibold"
                   style={{ background: 'var(--surface2)', color: 'var(--text2)', border: '1px solid var(--border)' }}
                 >
-                  {tc(`languages.${code}` as any)}
+                  {tc(`languages.${code}`)}
                 </span>
               ))}
             </div>
-            <div className="flex gap-3">
-              {[
-                { icon: Twitter, label: 'Twitter' },
-                { icon: Instagram, label: 'Instagram' },
-                { icon: Github, label: 'GitHub' },
-              ].map(({ icon: Icon, label }) => (
-                <a key={label} href="#" aria-label={label}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150"
-                  style={{ background: 'var(--surface2)', color: 'var(--text2)' }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--primary)'; (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'var(--surface2)'; (e.currentTarget as HTMLElement).style.color = 'var(--text2)'; }}
-                >
-                  <Icon size={15} />
-                </a>
-              ))}
-            </div>
+            <SocialLinks />
           </div>
 
           <div>
-            <h4 className="font-semibold text-sm mb-4" style={{ color: 'var(--text)' }}>{t('explore') || 'Explorar'}</h4>
+            <h2 className="font-extrabold text-lg mb-4" style={{ color: 'var(--text)' }}>{t('explore')}</h2>
             <ul className="space-y-2.5">
               {[
-                { href: '/languages', icon: Globe, label: t('languages') || 'Idiomas' },
-                { href: '/resources', icon: BookOpen, label: t('resources') || 'Recursos' },
-                { href: '/chat', icon: MessageCircle, label: t('chat') || 'Chat' },
+                { href: '/languages', icon: GlobeIcon, label: t('languages') },
+                { href: '/resources', icon: BookOpenIcon, label: t('resources') },
               ].map(item => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm flex items-center gap-2 transition-colors duration-150"
-                    style={{ color: 'var(--text2)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = 'var(--primary)'}
-                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = 'var(--text2)'}
-                  >
+                  <Link href={item.href} className="text-sm flex items-center gap-2 transition-colors text-[var(--text2)] hover:text-[#FFC531]">
                     <item.icon size={13} /> {item.label}
                   </Link>
                 </li>
               ))}
+              <SignedIn>
+                <li>
+                  <Link href="/chat" className="text-sm flex items-center gap-2 transition-colors text-[var(--text2)] hover:text-[#FFC531]">
+                    <ChatCircleIcon size={13} /> {t('chat')}
+                  </Link>
+                </li>
+              </SignedIn>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-sm mb-4" style={{ color: 'var(--text)' }}>{t('company') || 'Compañía'}</h4>
+            <h2 className="font-extrabold text-lg mb-4" style={{ color: 'var(--text)' }}>{t('company')}</h2>
             <ul className="space-y-2.5">
               {[
-                { href: '/about', label: t('about') || 'Sobre Nosotros' },
-                { href: '/contact', label: t('contact') || 'Contacto' },
+                { href: '/about', label: t('about') },
+                { href: '/contact', label: t('contact') },
               ].map(item => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm transition-colors duration-150"
-                    style={{ color: 'var(--text2)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = 'var(--primary)'}
-                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = 'var(--text2)'}
-                  >
+                  <Link href={item.href} className="text-sm transition-colors text-[var(--text2)] hover:text-[#FFC531]">
                     {item.label}
                   </Link>
                 </li>
@@ -91,19 +75,15 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-sm mb-4" style={{ color: 'var(--text)' }}>{t('legal') || 'Legal'}</h4>
+            <h2 className="font-extrabold text-lg mb-4" style={{ color: 'var(--text)' }}>{t('legal')}</h2>
             <ul className="space-y-2.5">
               {[
-                { href: '/privacy', label: t('privacyPolicy') || 'Privacidad' },
-                { href: '/terms', label: t('termsOfService') || 'Términos' },
-                { href: '/acknowledgments', label: t('acknowledgments') || 'Agradecimientos' },
+                { href: '/privacy', label: t('privacyPolicy') },
+                { href: '/terms', label: t('termsOfService') },
+                { href: '/acknowledgments', label: t('acknowledgments') },
               ].map(item => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm transition-colors duration-150"
-                    style={{ color: 'var(--text2)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = 'var(--primary)'}
-                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = 'var(--text2)'}
-                  >
+                  <Link href={item.href} className="text-sm transition-colors text-[var(--text2)] hover:text-[#FFC531]">
                     {item.label}
                   </Link>
                 </li>
@@ -114,14 +94,15 @@ export default function Footer() {
 
         <div className="pt-6 border-t flex flex-col md:flex-row justify-between items-center gap-3" style={{ borderColor: 'var(--border)' }}>
           <p className="text-xs" style={{ color: 'var(--text3)' }}>
-            &copy; {new Date().getFullYear()} Daisu. {t('allRightsReserved') || 'Todos los derechos reservados.'}
+            &copy; {new Date().getFullYear()} Daisu. {t('allRightsReserved')}
           </p>
           <div className="flex items-center gap-1 text-xs" style={{ color: 'var(--text3)' }}>
-            <span>{t('madeWith') || 'Made with'}</span>
-            <Heart size={12} className="text-red-400" />
-            <span>{t('inChile') || 'in Chile'} · Daisu</span>
+            <span>{t('madeWith')}</span>
+            <HeartIcon size={12} className="text-red-400" />
+            <span>{t('inChile')} · Daisu</span>
           </div>
         </div>
+        <p aria-hidden="true" className="text-center font-extrabold leading-[0.7] text-[30vw] lg:text-[22rem] mt-10 -mb-[0.12em] select-none text-[#6C4DE6]" style={{ fontFamily: 'var(--font-display)' }}>daisu</p>
       </div>
     </footer>
   );

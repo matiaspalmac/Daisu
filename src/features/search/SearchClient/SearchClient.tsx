@@ -1,165 +1,60 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
+import Image from 'next/image';
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
-  Search,
-  User,
-  Hash,
-  MessageCircle,
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal,
-  X,
-  Loader2,
-} from "lucide-react";
-import { apiFetch } from "@/lib/api";
+  CaretLeftIcon, CaretRightIcon, ChatCircleIcon, CircleNotchIcon, HashIcon, MagnifyingGlassIcon,
+  SlidersHorizontalIcon, UserIcon, XIcon,
+} from '@phosphor-icons/react';
+import Avatar from '@/components/ui/avatar';
+import { Link } from '@/i18n/routing';
+import { useApi } from '@/lib/hooks/use-api';
+import type { SearchMessage, SearchResults, SearchRoom, SearchUser } from '@/lib/types/user';
 
-/* ─── Types ─────────────────────────────────────────────── */
-interface SearchUser {
-  id: number;
-  name: string;
-  image?: string;
-  nativelang?: string;
-  learninglang?: string;
-  country?: string;
-  level?: string;
-  bio?: string;
-}
-interface SearchRoom {
-  id: number;
-  name: string;
-  language?: string;
-  members_count?: number;
-  description?: string;
-}
-interface SearchMessage {
-  id: number;
-  content: string;
-  room_id: number;
-  room_name?: string;
-  author?: string;
-  created_at?: string;
-}
-interface SearchResults {
-  users?: SearchUser[];
-  rooms?: SearchRoom[];
-  messages?: SearchMessage[];
-  total?: number;
-  page?: number;
-  per_page?: number;
-}
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 const PER_PAGE = 10;
-
-type TabType = "all" | "users" | "rooms" | "messages";
+const TABS = ["all", "users", "rooms", "messages"] as const;
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const LANGUAGES = ["es", "en", "pt"] as const;
-
-function resolveAvatar(src?: string) {
-  if (!src) return "";
-  const t = src.trim();
-  if (/^https?:\/\//i.test(t)) return t;
-  if (/^data:image\//i.test(t)) return t;
-  if (!API_URL) return "";
-  return `${API_URL}/${t.replace(/^\/+/, "")}`;
-}
 
 /* ─── Page ───────────────────────────────────────────────── */
 export default function SearchClient() {
   const t = useTranslations("Search");
-  const locale = useLocale();
-  const router = useRouter();
   const searchParams = useSearchParams();
 
-  const initialQ = searchParams.get("q") || "";
-  const initialTab = (searchParams.get("type") as TabType) || "all";
-
-  const [query, setQuery] = useState(initialQ);
-  const [inputVal, setInputVal] = useState(initialQ);
-  const [tab, setTab] = useState<TabType>(initialTab);
+  // The address is only the starting point (and what is copied to share the search)
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
+  const [inputVal, setInputVal] = useState(query);
+  const [tab, setTab] = useState(() => TABS.find(id => id === searchParams.get("type")) ?? "all");
   const [page, setPage] = useState(1);
-
-  // Filters
-  const [filterLanguage, setFilterLanguage] = useState(searchParams.get("language") || "");
-  const [filterCountry, setFilterCountry] = useState(searchParams.get("country") || "");
-  const [filterLevel, setFilterLevel] = useState(searchParams.get("level") || "");
+  const [filterLanguage, setFilterLanguage] = useState(searchParams.get("language") ?? "");
+  const [filterCountry, setFilterCountry] = useState(searchParams.get("country") ?? "");
+  const [filterLevel, setFilterLevel] = useState(searchParams.get("level") ?? "");
   const [showFilters, setShowFilters] = useState(false);
 
-  const [results, setResults] = useState<SearchResults | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  /* ── Fetch ─────────────────────────────────────────────── */
-  const doSearch = useCallback(
-    async (q: string, activeTab: TabType, pg: number) => {
-      if (!q.trim() || q.trim().length < 2) {
-        setResults(null);
-        return;
-      }
-      setLoading(true);
-      setError("");
-      try {
-        let endpoint = "";
-        const base = `/api/search`;
-        const params = new URLSearchParams({ q, page: String(pg), per_page: String(PER_PAGE) });
-
-        if (activeTab === "users") {
-          endpoint = `${base}/users?${params}`;
-          if (filterLanguage) params.set("language", filterLanguage);
-          if (filterCountry) params.set("country", filterCountry);
-          if (filterLevel) params.set("level", filterLevel);
-          endpoint = `${base}/users?${params}`;
-        } else if (activeTab === "messages") {
-          if (filterLanguage) params.set("language", filterLanguage);
-          endpoint = `${base}/messages?${params}`;
-        } else {
-          params.set("type", activeTab === "all" ? "all" : activeTab);
-          endpoint = `${base}?${params}`;
-        }
-
-        const res = await apiFetch(endpoint);
-        if (!res.ok) throw new Error("fetch error");
-        const data = await res.json();
-        setResults(data);
-      } catch {
-        setError("Error fetching results.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [filterLanguage, filterCountry, filterLevel]
-  );
-
-  /* Trigger search on query/tab/page/filter change */
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      doSearch(query, tab, page);
-      // Sync URL
-      const p = new URLSearchParams();
-      if (query) p.set("q", query);
-      if (tab !== "all") p.set("type", tab);
-      if (filterLanguage) p.set("language", filterLanguage);
-      if (filterCountry) p.set("country", filterCountry);
-      if (filterLevel) p.set("level", filterLevel);
-      if (page > 1) p.set("page", String(page));
-      router.replace(`/${locale}/search?${p.toString()}`, { scroll: false });
-    }, 300);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, tab, page, filterLanguage, filterCountry, filterLevel]);
-
-  function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
-      setQuery(inputVal);
-      setPage(1);
-    }
+  // A new search from the header while this page is open
+  const fromAddress = searchParams.get("q") ?? "";
+  const [address, setAddress] = useState(fromAddress);
+  if (fromAddress !== address) {
+    setAddress(fromAddress);
+    if (fromAddress !== query) { setQuery(fromAddress); setInputVal(fromAddress); setPage(1); }
   }
+
+  const search = new URLSearchParams({
+    q: query, type: tab,
+    ...(filterLanguage && { language: filterLanguage }), ...(filterCountry && { country: filterCountry }), ...(filterLevel && { level: filterLevel }),
+  }).toString();
+  useEffect(() => { window.history.replaceState(null, "", `?${search}`); }, [search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setQuery(inputVal.trim()); setPage(1); }, 400);
+    return () => clearTimeout(timer);
+  }, [inputVal]);
+
+  const enough = query.length >= 2;
+  const { data: results, error } = useApi<SearchResults & { total?: number }>(enough ? `/api/search?${search}&page=${page}&per_page=${PER_PAGE}` : null);
+  const loading = enough && !results && !error;
 
   function clearFilters() {
     setFilterLanguage("");
@@ -173,14 +68,14 @@ export default function SearchClient() {
   const roomsTotal = results?.rooms?.length ?? 0;
   const msgsTotal = results?.messages?.length ?? 0;
   const totalItems =
-    results?.total ?? (tab === "users" ? usersTotal : tab === "rooms" ? roomsTotal : tab === "messages" ? msgsTotal : usersTotal + roomsTotal + msgsTotal);
+    results?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PER_PAGE));
 
-  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: "all", label: t("all"), icon: <Search size={14} /> },
-    { id: "users", label: t("users"), icon: <User size={14} /> },
-    { id: "rooms", label: t("rooms"), icon: <Hash size={14} /> },
-    { id: "messages", label: t("messages"), icon: <MessageCircle size={14} /> },
+  const tabs: { id: (typeof TABS)[number]; label: string; icon: React.ReactNode }[] = [
+    { id: "all", label: t("all"), icon: <MagnifyingGlassIcon size={14} /> },
+    { id: "users", label: t("users"), icon: <UserIcon size={14} /> },
+    { id: "rooms", label: t("rooms"), icon: <HashIcon size={14} /> },
+    { id: "messages", label: t("messages"), icon: <ChatCircleIcon size={14} /> },
   ];
 
   const hasFilters = !!(filterLanguage || filterCountry || filterLevel);
@@ -204,21 +99,20 @@ export default function SearchClient() {
               boxShadow: "0 2px 8px var(--shadow)",
             }}
           >
-            <Search size={18} style={{ color: "var(--text3)" }} />
+            <MagnifyingGlassIcon size={18} style={{ color: "var(--text3)" }} />
             <input
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              onKeyDown={handleInputKeyDown}
-              onBlur={() => { if (inputVal !== query) { setQuery(inputVal); setPage(1); } }}
+              aria-label={t("typeToSearch")}
               placeholder={t("typeToSearch")}
-              className="flex-1 bg-transparent text-base outline-none"
+              className="flex-1 min-w-0 !bg-transparent text-base outline-none"
               style={{ color: "var(--text)" }}
               autoFocus
             />
             {inputVal && (
-              <button onClick={() => { setInputVal(""); setQuery(""); setResults(null); }}>
-                <X size={16} style={{ color: "var(--text3)" }} />
+              <button aria-label={t("clearFilters")} onClick={() => setInputVal("")}>
+                <XIcon size={16} style={{ color: "var(--text3)" }} />
               </button>
             )}
             <button
@@ -229,8 +123,8 @@ export default function SearchClient() {
                 color: showFilters || hasFilters ? "var(--primary)" : "var(--text2)",
               }}
             >
-              <SlidersHorizontal size={14} />
-              {t("advancedFilters")}
+              <SlidersHorizontalIcon size={14} />
+              <span className="max-sm:sr-only">{t("advancedFilters")}</span>
               {hasFilters && (
                 <span
                   className="w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold"
@@ -306,7 +200,7 @@ export default function SearchClient() {
                     className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg transition-colors duration-150"
                     style={{ color: "var(--text2)", background: "var(--surface2)" }}
                   >
-                    <X size={13} />
+                    <XIcon size={13} />
                     {t("clearFilters")}
                   </button>
                 </div>
@@ -317,7 +211,7 @@ export default function SearchClient() {
 
         {/* ── Tabs ─────────────────────────────────────────── */}
         <div
-          className="flex gap-1 mb-5 p-1 rounded-xl w-fit"
+          className="flex gap-1 mb-5 p-1 rounded-xl w-fit max-w-full overflow-x-auto"
           style={{ background: "var(--surface2)" }}
         >
           {tabs.map((tb) => (
@@ -327,7 +221,7 @@ export default function SearchClient() {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150"
               style={
                 tab === tb.id
-                  ? { background: "var(--surface)", color: "var(--primary)", boxShadow: "0 1px 4px var(--shadow)" }
+                  ? { background: "var(--surface)", color: "var(--primary-text)", boxShadow: "0 1px 4px var(--shadow)" }
                   : { color: "var(--text2)" }
               }
             >
@@ -347,21 +241,21 @@ export default function SearchClient() {
         {/* ── Loading ───────────────────────────────────────── */}
         {loading && (
           <div className="flex items-center justify-center gap-2 py-16 text-sm" style={{ color: "var(--text3)" }}>
-            <Loader2 size={20} className="animate-spin" />
+            <CircleNotchIcon size={20} className="animate-spin" />
             {t("searching")}
           </div>
         )}
 
         {/* ── Error ─────────────────────────────────────────── */}
         {error && !loading && (
-          <div className="py-10 text-center text-sm" style={{ color: "#ef4444" }}>{error}</div>
+          <div className="py-10 text-center text-sm" style={{ color: "#ef4444" }}>{t("error")}</div>
         )}
 
         {/* ── No results ───────────────────────────────────── */}
         {!loading && !error && results && !loading &&
           usersTotal === 0 && roomsTotal === 0 && msgsTotal === 0 && (
             <div className="py-16 text-center" style={{ color: "var(--text3)" }}>
-              <Search size={36} className="mx-auto mb-3 opacity-30" />
+              <Image src="/brand/empty-search.webp" alt="" width={400} height={400} className="w-44 h-auto mx-auto" />
               <p className="text-sm">{t("noResults")} &ldquo;{query}&rdquo;</p>
             </div>
           )}
@@ -371,10 +265,10 @@ export default function SearchClient() {
           <div className="space-y-6">
             {/* Users */}
             {(tab === "all" || tab === "users") && usersTotal > 0 && (
-              <Section label={t("users")} icon={<User size={15} />}>
+              <Section label={t("users")} icon={<UserIcon size={15} />}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {results.users!.map((u) => (
-                    <UserCard key={u.id} user={u} locale={locale} router={router} t={t} />
+                    <UserCard key={u.id} user={u} />
                   ))}
                 </div>
               </Section>
@@ -382,10 +276,10 @@ export default function SearchClient() {
 
             {/* Rooms */}
             {(tab === "all" || tab === "rooms") && roomsTotal > 0 && (
-              <Section label={t("rooms")} icon={<Hash size={15} />}>
+              <Section label={t("rooms")} icon={<HashIcon size={15} />}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {results.rooms!.map((r) => (
-                    <RoomCard key={r.id} room={r} locale={locale} router={router} t={t} />
+                    <RoomCard key={r.id} room={r} />
                   ))}
                 </div>
               </Section>
@@ -393,10 +287,10 @@ export default function SearchClient() {
 
             {/* Messages */}
             {(tab === "all" || tab === "messages") && msgsTotal > 0 && (
-              <Section label={t("messages")} icon={<MessageCircle size={15} />}>
+              <Section label={t("messages")} icon={<ChatCircleIcon size={15} />}>
                 <div className="space-y-2">
                   {results.messages!.map((m) => (
-                    <MessageCard key={m.id} msg={m} locale={locale} router={router} t={t} />
+                    <MessageCard key={m.id} msg={m} />
                   ))}
                 </div>
               </Section>
@@ -413,7 +307,7 @@ export default function SearchClient() {
               className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 disabled:opacity-40"
               style={{ background: "var(--surface)", color: "var(--text2)", border: "1px solid var(--border)" }}
             >
-              <ChevronLeft size={15} />
+              <CaretLeftIcon size={15} />
               {t("prev")}
             </button>
 
@@ -429,7 +323,7 @@ export default function SearchClient() {
               style={{ background: "var(--surface)", color: "var(--text2)", border: "1px solid var(--border)" }}
             >
               {t("next")}
-              <ChevronRight size={15} />
+              <CaretRightIcon size={15} />
             </button>
           </div>
         )}
@@ -446,7 +340,7 @@ function Section({ label, icon, children }: { label: string; icon: React.ReactNo
         className="flex items-center gap-2 mb-3 pb-2 border-b"
         style={{ borderColor: "var(--border)" }}
       >
-        <span style={{ color: "var(--primary)" }}>{icon}</span>
+        <span style={{ color: "var(--primary-text)" }}>{icon}</span>
         <h2 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--text2)" }}>
           {label}
         </h2>
@@ -457,11 +351,10 @@ function Section({ label, icon, children }: { label: string; icon: React.ReactNo
 }
 
 /* ─── User Card ─────────────────────────────────────────────── */
-function UserCard({ user, locale, router, t }: { user: SearchUser; locale: string; router: any; t: any }) {
-  const avatar = resolveAvatar(user.image);
+function UserCard({ user }: { user: SearchUser }) {
   return (
-    <button
-      onClick={() => router.push(`/${locale}/profile/${user.id}`)}
+    <Link
+      href={`/chat?user=${user.id}`}
       className="flex items-center gap-3 p-3 rounded-xl border text-left w-full transition-all duration-150 hover:border-[var(--primary)] hover:shadow-sm"
       style={{
         background: "var(--surface)",
@@ -469,16 +362,7 @@ function UserCard({ user, locale, router, t }: { user: SearchUser; locale: strin
         boxShadow: "0 1px 3px var(--shadow)",
       }}
     >
-      {avatar ? (
-        <img src={avatar} alt={user.name} className="w-11 h-11 rounded-full object-cover shrink-0" />
-      ) : (
-        <div
-          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-base font-bold"
-          style={{ background: "var(--primary-light)", color: "var(--primary)" }}
-        >
-          {user.name?.[0]?.toUpperCase() ?? "?"}
-        </div>
-      )}
+      <Avatar name={user.name} image={user.image} size={44} />
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-sm truncate" style={{ color: "var(--text)" }}>{user.name}</p>
         <div className="flex flex-wrap gap-1.5 mt-1">
@@ -493,15 +377,15 @@ function UserCard({ user, locale, router, t }: { user: SearchUser; locale: strin
           )}
         </div>
       </div>
-    </button>
+    </Link>
   );
 }
 
 /* ─── Room Card ─────────────────────────────────────────────── */
-function RoomCard({ room, locale, router, t }: { room: SearchRoom; locale: string; router: any; t: any }) {
+function RoomCard({ room }: { room: SearchRoom }) {
   return (
-    <button
-      onClick={() => router.push(`/${locale}/chat?room=${room.id}`)}
+    <Link
+      href={`/chat?room=${room.id}`}
       className="flex items-center gap-3 p-3 rounded-xl border text-left w-full transition-all duration-150 hover:border-[var(--primary)] hover:shadow-sm"
       style={{
         background: "var(--surface)",
@@ -513,7 +397,7 @@ function RoomCard({ room, locale, router, t }: { room: SearchRoom; locale: strin
         className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
         style={{ background: "var(--primary-light)" }}
       >
-        <Hash size={20} style={{ color: "var(--primary)" }} />
+        <HashIcon size={20} style={{ color: "var(--primary-text)" }} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-sm truncate" style={{ color: "var(--text)" }}>{room.name}</p>
@@ -522,15 +406,15 @@ function RoomCard({ room, locale, router, t }: { room: SearchRoom; locale: strin
           {room.members_count != null && <Tag>{room.members_count} 👥</Tag>}
         </div>
       </div>
-    </button>
+    </Link>
   );
 }
 
 /* ─── Message Card ──────────────────────────────────────────── */
-function MessageCard({ msg, locale, router, t }: { msg: SearchMessage; locale: string; router: any; t: any }) {
+function MessageCard({ msg }: { msg: SearchMessage }) {
   return (
-    <button
-      onClick={() => router.push(`/${locale}/chat?room=${msg.room_id}&msg=${msg.id}`)}
+    <Link
+      href={`/chat?room=${msg.room_id}`}
       className="flex items-start gap-3 p-3 rounded-xl border text-left w-full transition-all duration-150 hover:border-[var(--primary)] hover:shadow-sm"
       style={{
         background: "var(--surface)",
@@ -542,7 +426,7 @@ function MessageCard({ msg, locale, router, t }: { msg: SearchMessage; locale: s
         className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
         style={{ background: "var(--surface2)" }}
       >
-        <MessageCircle size={15} style={{ color: "var(--text2)" }} />
+        <ChatCircleIcon size={15} style={{ color: "var(--text2)" }} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm truncate" style={{ color: "var(--text)" }}>{msg.content}</p>
@@ -551,7 +435,7 @@ function MessageCard({ msg, locale, router, t }: { msg: SearchMessage; locale: s
           {msg.author && <Tag>{msg.author}</Tag>}
         </div>
       </div>
-    </button>
+    </Link>
   );
 }
 
@@ -562,7 +446,7 @@ function Tag({ children, accent }: { children: React.ReactNode; accent?: boolean
       className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium"
       style={{
         background: accent ? "var(--primary-light)" : "var(--surface2)",
-        color: accent ? "var(--primary)" : "var(--text3)",
+        color: accent ? "var(--primary-text)" : "var(--text3)",
       }}
     >
       {children}

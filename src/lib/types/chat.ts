@@ -1,99 +1,104 @@
 export interface ChatRoom {
-  id: string
+  id: number
   name: string
-  description?: string
-  language?: string
-  level?: string
-  is_default?: number
-  daily_prompt?: string
-  type?: 'public' | 'private' | 'daily'
-  userRole?: 'owner' | 'mod' | 'member' | null
+  description: string
+  language: string
+  level: string
+  is_default: boolean
+  is_direct: boolean
+  type: 'public' | 'private' | 'daily'
+  /** Empty when the viewer is not a member. */
+  role: 'owner' | 'moderator' | 'member' | ''
 }
 
 export interface RoomMember {
-  id: string | number
+  id: number
   name: string
-  image?: string
-  role: 'owner' | 'mod' | 'member'
+  image: string
+  role: 'owner' | 'moderator' | 'member'
 }
 
 export interface RoomInvite {
-  id: string | number
-  roomId: string
-  roomName: string
-  fromUserId: string | number
-  fromName: string
-  fromImage?: string
-  createdAt?: string
-}
-
-export interface SearchableUser {
-  id: string | number
-  name: string
-  image?: string
+  id: number
+  room_id: number
+  room_name: string
+  inviter_id: number
+  inviter_name: string
+  inviter_image: string
 }
 
 export interface OnlineUser {
-  userId: string | number
+  userId: number
   name: string
-  image?: string
-  targetLang?: string
+  image: string
+}
+
+export interface CallMember extends OnlineUser {
+  muted: boolean
+  /** By a moderator */
+  silenced: boolean
+}
+
+export interface RoomReport {
+  id: number
+  reason: string
+  status: 'pending' | 'resolved' | 'dismissed'
+  message_id: number
+  message_content: string
+  message_deleted: boolean
+  voice: number
+  author_id: number
+  author_name: string
+}
+
+export interface RoomBan {
+  id: number
+  name: string
+  image: string
+  expires_at: string | null
 }
 
 export interface Reaction {
   emoji: string
-  userId: string | number
-  userImage?: string
-  userName?: string
+  userId: number
+  userName: string
+  userImage: string
 }
 
 export interface PeerCorrection {
-  id: string
-  correctorId: string | number
-  correctorName: string
-  correctedText: string
-  explanation?: string
-  isHelpful?: boolean
-  createdAt?: string
+  id: number
+  message_id: number
+  corrector_id: number
+  corrector_name: string
+  corrected_text: string
+  explanation: string
+  is_helpful: boolean
 }
 
 export interface Message {
-  id: string
-  content: string
+  id: number
+  roomId: number
+  senderId: number
   username: string
-  roomId: string
+  userImage: string
+  content: string
   timestamp: string
-  userImage?: string
-  reactions?: Reaction[]
-  detectedLang?: string
-  senderId?: string | number
-  sendStatus?: 'sending' | 'sent' | 'error'
+  /** Seconds, when it is a voice note */
+  voice?: number
+  replyTo?: { id: number; username: string; content: string }
+  reactions: Reaction[]
   clientTempId?: string
-  replyTo?: { id: string; username: string; content: string }
-  editedAt?: string
-  isDeleted?: boolean
+  // Only in the browser
+  status?: 'sending' | 'error'
   corrections?: PeerCorrection[]
 }
 
-export interface HistoryMessage {
-  id: string
-  content: string
-  username: string
-  roomId: string
-  timestamp: string
-  userImage?: string
-  reactions?: Reaction[]
-  senderId?: string | number
-  detectedLang?: string
-  replyTo?: { id: string; username: string; content: string }
-  editedAt?: string
-  isDeleted?: boolean
-}
+export interface Moderation { muted: boolean; blocked: boolean }
 
 export interface MiniProfile {
-  id: string | number
+  id: number
   name: string
-  image?: string
+  image: string
   bio?: string
   nativelang?: string
   targetLang?: string
@@ -102,18 +107,41 @@ export interface MiniProfile {
   interests?: string[]
 }
 
-export interface PrivateInvite {
-  fromUserId: string | number
-  fromName: string
-}
-
 export type FontSize = 'small' | 'medium' | 'large'
 export type BubbleTheme = 'neon' | 'pastel' | 'minimal' | 'custom'
 
-export interface MiniProfileFollowState {
-  isFollowing: boolean
-  followsYou: boolean
-  followersCount: number
-  followingCount: number
-  loading: boolean
+export interface ChatSettings {
+  bubbleTheme: BubbleTheme
+  myBubbleColor: string
+  otherBubbleColor: string
+  fontSize: FontSize
+  effectsEnabled: boolean
+  textOnlyMode: boolean
+  dataSaverMode: boolean
+  disableProfileImages: boolean
+  /** By room id */
+  roomBackgrounds: Record<string, string>
+  /** By user id */
+  nicknames: Record<string, string>
+  roomDrafts: Record<string, string>
+  lastRoomId: string
+}
+
+export interface Conversation {
+  id: number
+  otherUser: { id: number; name: string; image: string }
+  lastMessageAt: string | null
+  lastMessagePreview: string
+  unreadCount: number
+}
+
+export interface DirectMessage {
+  id: number
+  conversation_id: number
+  sender_id: number
+  content: string
+  sent_at: string
+  edited_at: string | null
+  /** Seconds when it is a voice note, or 0 */
+  voice: number
 }

@@ -1,14 +1,18 @@
 "use client";
 
-import { Link } from '@/i18n/routing';
-import { signOut, useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { MessageCircle, Home, User, LogOut, Book, Menu, X, ChevronDown, FileText, Newspaper, Users, Sun, Moon, Brain } from 'lucide-react';
+import { SHOW_PLANS } from '@/lib/constants/routes';
+import { Link, usePathname } from '@/i18n/routing';
+import { useState } from 'react';
+import {
+  BookIcon, BrainIcon, CaretDownIcon, ChatCircleIcon, FileTextIcon, HouseIcon,
+  ListIcon, MagnifyingGlassIcon, MoonIcon, NewspaperIcon, SignOutIcon, SunIcon, UserIcon,
+  UsersIcon, XIcon,
+    CalendarIcon, CardsIcon, ChatTextIcon, TrophyIcon,
+} from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher';
-import { useTheme } from '@/components/layout/ThemeProvider';
-import { apiFetch } from '@/lib/api/client';
+import NotificationBell from '@/features/notifications/NotificationBell';
+import { signOut, useSession } from '@/lib/session';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -17,93 +21,29 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Logo from '@/components/logo';
 
-const API = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-
-const resolveImageSrc = (src?: string) => {
-    if (!src) return '';
-    const trimmed = src.trim();
-    if (!trimmed) return '';
-    if (/^data:image\//i.test(trimmed)) return trimmed;
-    if (trimmed.startsWith('data:')) return '';
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
-    if (!API) return '';
-
-    // Clean up any double slashes or missing slashes
-    const baseUrl = API.replace(/\/+$/, '');
-    const path = trimmed.replace(/^\/+/, '');
-
-    return `${baseUrl}/${path}`;
-};
+function toggleTheme() {
+    localStorage.setItem('daisu-theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light');
+}
 
 export default function Header() {
-    const { data: session } = useSession();
+    const { data: session, status } = useSession();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [userAvatar, setUserAvatar] = useState('');
     const t = useTranslations('Header');
-    const { theme, toggleTheme } = useTheme();
-
-    useEffect(() => {
-        let cancelled = false;
-        const fromSession = resolveImageSrc(session?.user?.image || '');
-        if (fromSession) {
-            setUserAvatar(fromSession);
-            return;
-        }
-        if (!session?.user?.id) {
-            setUserAvatar('');
-            return;
-        }
-
-        const userId = String(session.user.id);
-        const cacheKey = `daisu-user-meta-${userId}`;
-        const now = Date.now();
-        const cacheTtlMs = 2 * 60 * 1000;
-
-        try {
-            const cachedRaw = sessionStorage.getItem(cacheKey);
-            if (cachedRaw) {
-                const cached = JSON.parse(cachedRaw);
-                if (cached?.ts && (now - Number(cached.ts)) < cacheTtlMs) {
-                    const cachedImage = resolveImageSrc(cached?.image || '');
-                    if (cachedImage) {
-                        setUserAvatar(cachedImage);
-                        return;
-                    }
-                }
-            }
-        } catch { }
-
-        apiFetch(`/api/users/${session.user.id}`)
-            .then(r => r.json())
-            .then((u) => {
-                if (cancelled) return;
-                const resolvedImage = resolveImageSrc(u?.image || '');
-                setUserAvatar(resolvedImage);
-                try {
-                    sessionStorage.setItem(cacheKey, JSON.stringify({
-                        ts: Date.now(),
-                        image: u?.image || '',
-                        isAdmin: Boolean(u?.isAdmin),
-                    }));
-                } catch { }
-            })
-            .catch(() => {
-                if (!cancelled) setUserAvatar('');
-            });
-
-        return () => { cancelled = true; };
-    }, [session?.user?.id, session?.user?.image]);
+    const pathname = usePathname();
 
     const navItems = [
-        { href: "/", icon: Home, label: t('home') },
-        { href: "/languages", icon: Book, label: t('languages') },
-        { href: "/resources", icon: FileText, label: t('resources') },
-        { href: "/news", icon: Newspaper, label: t('news') },
-        { href: "/membership", icon: Users, label: t('membership') },
-        { href: "/quiz", icon: Brain, label: t('quiz') },
-        { href: "/chat", icon: MessageCircle, label: t('chat') },
+        { href: "/languages", icon: BookIcon, label: t('languages') },
+        { href: "/resources", icon: FileTextIcon, label: t('resources') },
+        { href: "/news", icon: NewspaperIcon, label: t('news') },
+        ...(SHOW_PLANS ? [{ href: "/membership", icon: UsersIcon, label: t('membership') }] : []),
+        ...(session?.user ? [
+            { href: "/quiz", icon: BrainIcon, label: t('quiz') },
+            { href: "/chat", icon: ChatCircleIcon, label: t('chat') },
+        ] : []),
     ];
+    const mobileItems = session ? [...navItems, { href: '/search', icon: MagnifyingGlassIcon, label: t('search') }] : navItems;
 
     return (
         <nav
@@ -118,151 +58,140 @@ export default function Header() {
         >
             <div className="h-full flex items-center justify-between px-4 mx-auto" style={{ maxWidth: '1280px' }}>
                 {/* Logo */}
-                <Link href="/" className="text-xl font-bold flex-shrink-0" style={{ color: 'var(--primary)' }}>
-                    Daisu
+                <Link href="/" aria-label="Daisu" className="flex-shrink-0">
+                    <Logo className="h-8 w-auto" />
                 </Link>
 
                 {/* Nav items — desktop */}
-                <div className="hidden md:flex items-center gap-1">
-                    {navItems.map((item) => (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150"
-                            style={{ color: 'var(--text2)' }}
-                            onMouseEnter={e => {
-                                (e.currentTarget as HTMLElement).style.background = 'var(--surface2)';
-                                (e.currentTarget as HTMLElement).style.color = 'var(--text)';
-                            }}
-                            onMouseLeave={e => {
-                                (e.currentTarget as HTMLElement).style.background = 'transparent';
-                                (e.currentTarget as HTMLElement).style.color = 'var(--text2)';
-                            }}
-                        >
-                            <item.icon size={17} />
-                            <span>{item.label}</span>
-                        </Link>
-                    ))}
+                <div className="hidden lg:flex items-center gap-1">
+                    {navItems.map((item) => {
+                        const active = pathname.startsWith(item.href);
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${active ? 'bg-[var(--primary-light)] text-[var(--primary-text)]' : 'text-[var(--text)] hover:bg-[var(--surface2)]'}`}
+                            >
+                                {item.label}
+                            </Link>
+                        );
+                    })}
                 </div>
 
                 {/* Right side */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                     <LocaleSwitcher />
 
                     {/* Dark/Light toggle */}
                     <button
                         onClick={toggleTheme}
-                        className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200"
-                        style={{ background: 'var(--surface2)', color: 'var(--text2)' }}
-                        onMouseEnter={e => {
-                            (e.currentTarget as HTMLElement).style.background = 'var(--surface3)';
-                            (e.currentTarget as HTMLElement).style.color = 'var(--text)';
-                        }}
-                        onMouseLeave={e => {
-                            (e.currentTarget as HTMLElement).style.background = 'var(--surface2)';
-                            (e.currentTarget as HTMLElement).style.color = 'var(--text2)';
-                        }}
-                        aria-label="Toggle theme"
+                        className="w-9 h-9 rounded-full flex max-[419px]:hidden items-center justify-center transition-colors bg-[var(--surface2)] text-[var(--text2)] hover:bg-[var(--surface3)] hover:text-[var(--text)]"
+                        aria-label={t('theme')}
                     >
-                        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                        <SunIcon size={18} className="hidden dark:block" /><MoonIcon size={18} className="dark:hidden" />
                     </button>
+
+                    {session && (
+                        <Link href="/search" aria-label={t('search')} className="w-9 h-9 rounded-full max-sm:hidden flex items-center justify-center bg-[var(--surface2)] text-[var(--text2)] hover:bg-[var(--surface3)] hover:text-[var(--text)]">
+                            <MagnifyingGlassIcon size={18} />
+                        </Link>
+                    )}
+                    <NotificationBell />
 
                     {/* User menu */}
                     {session?.user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <button
-                                    className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full transition-all duration-150"
+                                    className="flex flex-shrink-0 items-center gap-2 p-1 md:pr-2 rounded-full transition-all duration-150"
                                     style={{ background: 'var(--surface2)' }}
                                 >
-                                    {userAvatar ? (
-                                        <img src={userAvatar} alt={session.user.name || "User"} className="w-8 h-8 rounded-full object-cover" />
+                                    {session.user.image ? (
+                                        <img src={session.user.image} alt="" className="w-8 h-8 rounded-full object-cover" />
                                     ) : (
                                         <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'var(--surface3)' }}>
-                                            <User size={16} style={{ color: 'var(--text2)' }} />
+                                            <UserIcon size={16} style={{ color: 'var(--text2)' }} />
                                         </div>
                                     )}
                                     <span className="text-sm font-medium hidden md:inline" style={{ color: 'var(--text)' }}>{session.user.name}</span>
-                                    <ChevronDown size={14} style={{ color: 'var(--text3)' }} />
+                                    <CaretDownIcon size={14} className="hidden md:block" style={{ color: 'var(--text3)' }} />
                                 </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52 rounded-xl p-1" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: '0 4px 20px var(--shadow)' }}>
                                 <DropdownMenuLabel className="px-3 py-2">
-                                    <p className="text-xs" style={{ color: 'var(--text3)' }}>Cuenta</p>
+                                    <p className="text-xs" style={{ color: 'var(--text3)' }}>{t('account')}</p>
                                     <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{session.user.name}</p>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {!!session.user.isAdmin && (
                                     <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
                                         <Link href="/dashboard" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
-                                            <Home size={16} style={{ color: 'var(--primary)' }} />
+                                            <HouseIcon size={16} style={{ color: 'var(--primary-text)' }} />
                                             <span>{t("dashboard")}</span>
                                         </Link>
                                     </DropdownMenuItem>
                                 )}
                                 <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
                                     <Link href="/profile" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
-                                        <User size={16} style={{ color: 'var(--primary)' }} />
+                                        <UserIcon size={16} style={{ color: 'var(--primary-text)' }} />
                                         <span>{t("profile")}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                                    <Link href="/chat" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
-                                        <MessageCircle size={16} style={{ color: 'var(--primary)' }} />
-                                        <span>{t("chat")}</span>
+                                    <Link href="/messages" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
+                                        <ChatTextIcon size={16} style={{ color: 'var(--primary-text)' }} />
+                                        <span>{t("messages")}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                                    <Link href="/resources" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
-                                        <FileText size={16} style={{ color: 'var(--primary)' }} />
-                                        <span>{t("resources")}</span>
+                                    <Link href="/vocabulary" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
+                                        <CardsIcon size={16} style={{ color: 'var(--primary-text)' }} />
+                                        <span>{t("vocabulary")}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                                    <Link href="/membership" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
-                                        <Users size={16} style={{ color: 'var(--primary)' }} />
-                                        <span>{t("membership")}</span>
+                                    <Link href="/events" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
+                                        <CalendarIcon size={16} style={{ color: 'var(--primary-text)' }} />
+                                        <span>{t("events")}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
-                                    <Link href="/quiz" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
-                                        <Brain size={16} style={{ color: 'var(--primary)' }} />
-                                        <span>{t("quiz")}</span>
+                                    <Link href="/leaderboard" className="flex items-center gap-3 py-2 px-3" style={{ color: 'var(--text)' }}>
+                                        <TrophyIcon size={16} style={{ color: 'var(--primary-text)' }} />
+                                        <span>{t("leaderboard")}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <div className="h-px my-1" style={{ background: 'var(--border)' }} />
-                                <DropdownMenuItem onSelect={async () => { await signOut({ callbackUrl: "/" }); }} className="rounded-lg cursor-pointer" style={{ color: '#ef4444' }}>
-                                    <LogOut size={16} className="mr-3" />
+                                <DropdownMenuItem onSelect={signOut} className="rounded-lg cursor-pointer" style={{ color: '#ef4444' }}>
+                                    <SignOutIcon size={16} className="mr-3" />
                                     <span>{t("signOut")}</span>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                    ) : (
-                        <Link href="/login">
-                            <button className="px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all duration-150" style={{ background: 'var(--primary)' }}
-                                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--primary-hover)'}
-                                onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'var(--primary)'}
-                            >
-                                {t("signIn")}
-                            </button>
+                    ) : status === 'unauthenticated' && (
+                        <Link href="/login" className="hidden sm:block px-5 py-2.5 rounded-full text-sm font-semibold text-white whitespace-nowrap transition-colors bg-[var(--primary)] hover:bg-[var(--primary-hover)]">
+                            {t('signIn')}
                         </Link>
                     )}
 
                     {/* Mobile menu button */}
                     <button
-                        className="md:hidden w-9 h-9 rounded-full flex items-center justify-center"
+                        className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center"
                         style={{ background: 'var(--surface2)', color: 'var(--text2)' }}
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                        aria-label={t('menu')}
+                        aria-expanded={mobileMenuOpen}
                     >
-                        {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+                        {mobileMenuOpen ? <XIcon size={18} /> : <ListIcon size={18} />}
                     </button>
                 </div>
             </div>
 
             {/* Mobile menu */}
             {mobileMenuOpen && (
-                <div className="md:hidden border-t py-2 px-4 flex flex-col gap-1" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                    {navItems.map((item) => (
+                <div className="lg:hidden border-t py-2 px-4 flex flex-col gap-1" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    {mobileItems.map((item) => (
                         <Link
                             key={item.href}
                             href={item.href}
@@ -270,10 +199,16 @@ export default function Header() {
                             style={{ color: 'var(--text)' }}
                             onClick={() => setMobileMenuOpen(false)}
                         >
-                            <item.icon size={18} style={{ color: 'var(--primary)' }} />
+                            <item.icon size={18} style={{ color: 'var(--primary-text)' }} />
                             {item.label}
                         </Link>
                     ))}
+                    {status === 'unauthenticated' && (
+                        <Link href="/login" onClick={() => setMobileMenuOpen(false)}
+                            className="sm:hidden my-2 px-5 py-3 rounded-full text-sm font-semibold text-center text-white bg-[var(--primary)]">
+                            {t('signIn')}
+                        </Link>
+                    )}
                 </div>
             )}
         </nav>

@@ -1,15 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Calendar, Clock, Users, Globe, Star, Plus, X, ChevronRight,
-  Loader2, Lock, CheckCircle2, Zap, Filter, Search, User, Trash2, Edit3,
-} from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useTranslations } from 'next-intl';
-import { apiFetch } from '@/lib/api';
+  CalendarIcon, CaretRightIcon, CheckCircleIcon, CircleNotchIcon,
+  LightningIcon, LockIcon, MagnifyingGlassIcon, PlusIcon,
+  RepeatIcon, TrashIcon, UserIcon, UsersIcon,
+} from '@phosphor-icons/react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import Avatar from '@/components/ui/avatar';
+import Modal from '@/components/ui/modal';
+import { Link } from '@/i18n/routing';
+import { apiFetch } from '@/lib/api/client';
+import { useApi } from '@/lib/hooks/use-api';
+import { useSession } from '@/lib/session';
+import { toast } from '@/lib/toast';
+import type { ChatRoom } from '@/lib/types/chat';
+import Image from 'next/image';
 
 /* ─── Types ─────────────────────────────────────────────── */
 type EventType = 'session' | 'workshop' | 'challenge' | 'meetup' | 'ama';
@@ -24,16 +32,16 @@ interface DaisuEvent {
   language: Language;
   level: Level;
   starts_at: string;
-  ends_at: string;
+  ends_at: string | null;
   max_attendees: number | null;
-  attendees_count: number;
-  is_premium: number | boolean;
-  host_id: number;
+  attendee_count: number;
+  weekly: boolean;
+  room_id: number | null;
+  host_user_id: number;
   host_name?: string;
   host_image?: string;
-  is_registered?: boolean;
-  is_hosting?: boolean;
-  attendees?: Array<{ id: number; name: string; image: string }>;
+  is_registered: boolean;
+  is_hosting: boolean;
 }
 
 type Tab = 'upcoming' | 'my' | 'create';
@@ -44,8 +52,8 @@ const LANGUAGES: Language[]    = ['es', 'en', 'pt'];
 const LEVELS: Level[]          = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const TYPE_COLORS: Record<EventType, string> = {
-  session:   '#3b82f6',
-  workshop:  '#8b5cf6',
+  session:   '#6C4DE6',
+  workshop:  '#3b82f6',
   challenge: '#f59e0b',
   meetup:    '#10b981',
   ama:       '#ef4444',
@@ -63,22 +71,15 @@ const LEVEL_COLORS: Record<Level, { bg: string; text: string }> = {
 };
 
 /* ─── Helpers ────────────────────────────────────────────── */
-function fmt(iso: string) {
-  try {
-    return new Date(iso).toLocaleString(undefined, {
-      dateStyle: 'medium', timeStyle: 'short',
-    });
-  } catch { return iso; }
-}
-
-function isPremiumEvent(ev: DaisuEvent) {
-  return ev.is_premium === 1 || ev.is_premium === true;
+function useDate() {
+  const format = useFormatter();
+  return (iso: string | null) => (iso ? format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 }
 
 /* ─── Sub-components ─────────────────────────────────────── */
 function EventCard({
   event, onSelect, onRegister, onUnregister, onDelete, isHost, isAdmin,
-  userTier, t,
+  t,
 }: {
   event: DaisuEvent;
   onSelect: (e: DaisuEvent) => void;
@@ -87,13 +88,12 @@ function EventCard({
   onDelete?: (id: number) => void;
   isHost: boolean;
   isAdmin: boolean;
-  userTier: string;
   t: any;
 }) {
-  const premium = isPremiumEvent(event);
-  const locked  = premium && !['pro', 'premium'].includes(userTier);
-  const full    = event.max_attendees !== null && event.attendees_count >= event.max_attendees;
+  const full    = Boolean(event.max_attendees) && event.attendee_count >= event.max_attendees!;
   const typeColor = TYPE_COLORS[event.type] || '#3b82f6';
+  const locale = useLocale();
+  const fmt = useDate();
 
   return (
     <motion.div
@@ -116,10 +116,13 @@ function EventCard({
         (e.currentTarget as HTMLElement).style.boxShadow = 'none';
       }}
     >
-      {/* color bar */}
-      <div className="h-1" style={{ background: typeColor }} />
-
-      <div className="p-4">
+      <div className="p-4 flex gap-4">
+        <div className="w-16 h-20 flex-shrink-0 rounded-2xl flex flex-col items-center justify-center uppercase" style={{ background: 'var(--primary-light)', color: 'var(--text)' }}>
+          <span className="text-xs font-semibold">{new Date(event.starts_at).toLocaleDateString(locale, { month: 'short' })}</span>
+          <span className="text-2xl font-extrabold leading-none" style={{ fontFamily: 'var(--font-display)' }}>{new Date(event.starts_at).getDate()}</span>
+          <span className="text-xs">{new Date(event.starts_at).toLocaleDateString(locale, { weekday: 'short' })}</span>
+        </div>
+        <div className="flex-1 min-w-0">
         {/* badges row */}
         <div className="flex items-center gap-1.5 flex-wrap mb-2">
           <span
@@ -140,12 +143,12 @@ function EventCard({
               {event.level}
             </span>
           )}
-          {premium && (
+          {event.weekly && (
             <span
               className="flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded-full font-bold"
               style={{ background: '#f59e0b20', color: '#f59e0b' }}
             >
-              <Star size={9} /> {t('premium')}
+              <RepeatIcon size={9} /> {t('weekly')}
             </span>
           )}
           {event.is_registered && !event.is_hosting && (
@@ -153,7 +156,7 @@ function EventCard({
               className="flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded-full font-bold"
               style={{ background: '#10b98120', color: '#10b981' }}
             >
-              <CheckCircle2 size={9} /> {t('registered')}
+              <CheckCircleIcon size={9} /> {t('registered')}
             </span>
           )}
           {event.is_hosting && (
@@ -161,33 +164,32 @@ function EventCard({
               className="flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded-full font-bold"
               style={{ background: '#8b5cf620', color: '#8b5cf6' }}
             >
-              <Zap size={9} /> {t('hosting')}
+              <LightningIcon size={9} /> {t('hosting')}
             </span>
           )}
         </div>
 
         {/* title */}
-        <h3 className="font-bold text-sm leading-snug mb-2" style={{ color: 'var(--text)' }}>
-          {locked && <Lock size={12} className="inline mr-1 mb-0.5" />}
+        <h3 className="font-bold text-base leading-snug mb-2" style={{ color: 'var(--text)' }}>
           {event.title}
         </h3>
 
         {/* meta */}
         <div className="space-y-1 mb-3">
           <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text3)' }}>
-            <Calendar size={11} />
+            <CalendarIcon size={11} />
             <span>{fmt(event.starts_at)}</span>
           </div>
           {event.host_name && (
             <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text3)' }}>
-              <User size={11} />
+              <UserIcon size={11} />
               <span>{event.host_name}</span>
             </div>
           )}
           <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text3)' }}>
-            <Users size={11} />
+            <UsersIcon size={11} />
             <span>
-              {event.attendees_count}
+              {event.attendee_count}
               {event.max_attendees ? ` / ${event.max_attendees}` : ''}
               {full && (
                 <span className="ml-1 text-[#ef4444] font-semibold">{t('full')}</span>
@@ -200,10 +202,10 @@ function EventCard({
         <div className="flex items-center justify-between pt-2" style={{ borderTop: '1px solid var(--border)' }}>
           <button
             className="text-[11px] font-medium flex items-center gap-1"
-            style={{ color: 'var(--primary)' }}
+            style={{ color: 'var(--primary-text)' }}
             onClick={e => { e.stopPropagation(); onSelect(event); }}
           >
-            {t('viewDetails')} <ChevronRight size={12} />
+            {t('viewDetails')} <CaretRightIcon size={12} />
           </button>
 
           <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
@@ -214,11 +216,11 @@ function EventCard({
                 style={{ color: '#ef4444', background: '#ef444415' }}
                 title={t('cancel')}
               >
-                <Trash2 size={13} />
+                <TrashIcon size={13} />
               </button>
             )}
 
-            {!isHost && !event.is_registered && !locked && !full && (
+            {!isHost && !event.is_registered && !full && (
               <button
                 onClick={() => onRegister(event.id)}
                 className="text-[11px] px-3 py-1.5 rounded-lg font-semibold text-white transition-colors"
@@ -236,15 +238,8 @@ function EventCard({
                 {t('unregister')}
               </button>
             )}
-            {locked && (
-              <span
-                className="text-[11px] px-3 py-1.5 rounded-lg font-semibold"
-                style={{ background: '#f59e0b20', color: '#f59e0b' }}
-              >
-                {t('premiumRequired')}
-              </span>
-            )}
           </div>
+        </div>
         </div>
       </div>
     </motion.div>
@@ -253,42 +248,23 @@ function EventCard({
 
 /* ─── Detail Modal ───────────────────────────────────────── */
 function EventDetail({
-  event, onClose, onRegister, onUnregister, userTier, userId, isAdmin, t,
+  event, onClose, onRegister, onUnregister, t,
 }: {
   event: DaisuEvent;
   onClose: () => void;
   onRegister: (id: number) => void;
   onUnregister: (id: number) => void;
-  userTier: string;
-  userId: number;
-  isAdmin: boolean;
   t: any;
 }) {
-  const premium = isPremiumEvent(event);
-  const locked  = premium && !['pro', 'premium'].includes(userTier);
-  const full    = event.max_attendees !== null && event.attendees_count >= event.max_attendees;
-  const isHost  = event.host_id === userId;
+  const full    = Boolean(event.max_attendees) && event.attendee_count >= event.max_attendees!;
+  const isHost  = event.is_hosting;
+  const fmt = useDate();
+  const { data: attendees = [] } = useApi<Array<{ user_id: number; name: string; image: string }>>(`/api/events/${event.id}/attendees`);
   const typeColor = TYPE_COLORS[event.type] || '#3b82f6';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="w-full max-w-lg rounded-3xl overflow-hidden"
-        style={{ background: 'var(--surface)', border: '1px solid var(--border)', maxHeight: '90vh', overflowY: 'auto' }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="h-1.5" style={{ background: `linear-gradient(90deg, ${typeColor}, var(--primary))` }} />
-        <div className="p-6">
-          {/* header */}
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-2 flex-wrap">
+    <Modal title={event.title} closeLabel={t('close')} onClose={onClose} className="max-w-lg">
+            <div className="flex items-center gap-2 flex-wrap mb-4">
               <span
                 className="text-[11px] px-2.5 py-1 rounded-full font-bold"
                 style={{ background: `${typeColor}20`, color: typeColor }}
@@ -307,25 +283,15 @@ function EventDetail({
                   {event.level}
                 </span>
               )}
-              {premium && (
+              {event.weekly && (
                 <span
                   className="flex items-center gap-0.5 text-[11px] px-2.5 py-1 rounded-full font-bold"
                   style={{ background: '#f59e0b20', color: '#f59e0b' }}
                 >
-                  <Star size={11} /> {t('premium')}
+                  <RepeatIcon size={11} /> {t('weekly')}
                 </span>
               )}
             </div>
-            <button
-              onClick={onClose}
-              className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-              style={{ background: 'var(--surface2)', color: 'var(--text2)' }}
-            >
-              <X size={16} />
-            </button>
-          </div>
-
-          <h2 className="text-xl font-bold mb-3" style={{ color: 'var(--text)' }}>{event.title}</h2>
           <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--text2)' }}>{event.description}</p>
 
           {/* meta grid */}
@@ -348,26 +314,23 @@ function EventDetail({
             <div>
               <p className="text-[10px] uppercase tracking-wider mb-0.5" style={{ color: 'var(--text3)' }}>{t('detail.attendees')}</p>
               <p className="text-xs font-medium" style={{ color: 'var(--text)' }}>
-                {event.attendees_count}{event.max_attendees ? ` / ${event.max_attendees}` : ''}
+                {event.attendee_count}{event.max_attendees ? ` / ${event.max_attendees}` : ''}
               </p>
             </div>
           </div>
 
           {/* attendee list */}
-          {event.attendees && event.attendees.length > 0 && (
+          {attendees.length > 0 && (
             <div className="mb-4">
               <p className="text-xs font-semibold mb-2" style={{ color: 'var(--text2)' }}>{t('detail.attendeeList')}</p>
               <div className="flex flex-wrap gap-1.5">
-                {event.attendees.map(a => (
+                {attendees.map(a => (
                   <div
-                    key={a.id}
+                    key={a.user_id}
                     className="flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px]"
                     style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)' }}
                   >
-                    {a.image
-                      ? <img src={a.image} alt={a.name} className="w-4 h-4 rounded-full object-cover" />
-                      : <div className="w-4 h-4 rounded-full flex items-center justify-center text-white text-[8px]" style={{ background: 'var(--primary)' }}>{a.name[0]}</div>
-                    }
+                    <Avatar name={a.name} image={a.image} size={16} />
                     {a.name}
                   </div>
                 ))}
@@ -377,12 +340,10 @@ function EventDetail({
 
           {/* action */}
           <div className="flex justify-end gap-2">
-            {locked && (
-              <p className="text-sm text-center w-full" style={{ color: '#f59e0b' }}>
-                <Lock size={14} className="inline mr-1" /> {t('premiumOnlyDesc')}
-              </p>
+            {event.room_id && (
+              <Link href={`/chat?room=${event.room_id}`} className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[var(--primary-light)] text-[var(--primary-text)]">{t('enterRoom')}</Link>
             )}
-            {!isHost && !locked && !event.is_registered && !full && (
+            {!isHost && !event.is_registered && !full && (
               <button
                 onClick={() => { onRegister(event.id); onClose(); }}
                 className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors"
@@ -409,9 +370,7 @@ function EventDetail({
               </span>
             )}
           </div>
-        </div>
-      </motion.div>
-    </div>
+    </Modal>
   );
 }
 
@@ -419,11 +378,12 @@ function EventDetail({
 function CreateForm({ onCreated, t }: { onCreated: () => void; t: any }) {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
+  const { data: rooms = [] } = useApi<ChatRoom[]>('/api/rooms');
   const [form, setForm] = useState({
     title: '', description: '', type: 'session' as EventType,
     language: 'es' as Language, level: 'B1' as Level,
     starts_at: '', ends_at: '', max_attendees: '',
-    is_premium: false,
+    weekly: false, room_id: '',
   });
 
   const set = (k: string, v: any) => setForm(p => ({ ...p, [k]: v }));
@@ -433,6 +393,10 @@ function CreateForm({ onCreated, t }: { onCreated: () => void; t: any }) {
     setError('');
     if (!form.title.trim() || !form.starts_at || !form.ends_at) {
       setError(t('create.errorRequired'));
+      return;
+    }
+    if (form.ends_at <= form.starts_at) {
+      setError(t('create.errorDates'));
       return;
     }
     setLoading(true);
@@ -445,16 +409,18 @@ function CreateForm({ onCreated, t }: { onCreated: () => void; t: any }) {
           type: form.type,
           language: form.language,
           level: form.level,
-          starts_at: form.starts_at,
-          ends_at: form.ends_at,
-          max_attendees: form.max_attendees ? parseInt(form.max_attendees) : null,
-          is_premium: form.is_premium ? 1 : 0,
+          starts_at: new Date(form.starts_at).toISOString(),
+          ends_at: new Date(form.ends_at).toISOString(),
+          max_attendees: form.max_attendees ? parseInt(form.max_attendees) : undefined,
+          weekly: form.weekly,
+          time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          room_id: form.room_id ? Number(form.room_id) : undefined,
         }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) throw new Error();
       onCreated();
-    } catch (err: any) {
-      setError(err.message || t('create.errorGeneric'));
+    } catch {
+      setError(t('create.errorGeneric'));
     } finally {
       setLoading(false);
     }
@@ -553,14 +519,22 @@ function CreateForm({ onCreated, t }: { onCreated: () => void; t: any }) {
         </div>
       </div>
 
+      <div>
+        <label style={labelStyle} htmlFor="event-room">{t('create.roomLabel')}</label>
+        <select id="event-room" style={inputStyle} value={form.room_id} onChange={e => set('room_id', e.target.value)}>
+          <option value="">{t('create.noRoom')}</option>
+          {rooms.filter(r => r.type === 'public').map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </select>
+      </div>
+
       <label className="flex items-center gap-2 cursor-pointer">
         <input
           type="checkbox"
-          checked={form.is_premium}
-          onChange={e => set('is_premium', e.target.checked)}
+          checked={form.weekly}
+          onChange={e => set('weekly', e.target.checked)}
           className="w-4 h-4 rounded"
         />
-        <span className="text-sm" style={{ color: 'var(--text2)' }}>{t('create.premiumLabel')}</span>
+        <span className="text-sm" style={{ color: 'var(--text2)' }}>{t('create.weeklyLabel')}</span>
       </label>
 
       <button
@@ -569,7 +543,7 @@ function CreateForm({ onCreated, t }: { onCreated: () => void; t: any }) {
         className="w-full py-2.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-opacity"
         style={{ background: 'var(--primary)', opacity: loading ? 0.7 : 1 }}
       >
-        {loading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+        {loading ? <CircleNotchIcon size={16} className="animate-spin" /> : <PlusIcon size={16} />}
         {loading ? t('create.creating') : t('create.submit')}
       </button>
     </motion.form>
@@ -579,92 +553,42 @@ function CreateForm({ onCreated, t }: { onCreated: () => void; t: any }) {
 /* ─── Main Page ──────────────────────────────────────────── */
 export default function EventsClient() {
   const t = useTranslations('EventsPage');
+  const fmt = useDate();
   const { data: session } = useSession();
 
-  const user     = session?.user as any;
-  const userId   = Number(user?.id ?? 0);
-  const userTier = (user?.tier ?? user?.membership ?? 'basic') as string;
-  const isAdmin  = Boolean(user?.isAdmin);
+  const isAdmin  = !!session?.user.isAdmin;
 
   const [tab,       setTab]       = useState<Tab>('upcoming');
-  const [events,    setEvents]    = useState<DaisuEvent[]>([]);
-  const [myEvents,  setMyEvents]  = useState<DaisuEvent[]>([]);
-  const [loading,   setLoading]   = useState(false);
-  const [selected,  setSelected]  = useState<DaisuEvent | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [search,    setSearch]    = useState('');
   const [filterLang, setFilterLang] = useState<Language | 'all'>('all');
   const [filterType, setFilterType] = useState<EventType | 'all'>('all');
 
-  /* ─── Fetch ─────────────────────────────────────────────── */
-  const fetchUpcoming = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (filterLang !== 'all') params.set('language', filterLang);
-      if (filterType !== 'all') params.set('type', filterType);
-      const res  = await apiFetch(`/api/events?${params}`);
-      const data = await res.json();
-      setEvents(Array.isArray(data) ? data : (data.events ?? []));
-    } catch { /* silent */ }
-    finally { setLoading(false); }
-  }, [filterLang, filterType]);
+  const params = new URLSearchParams({ ...(filterLang !== 'all' && { language: filterLang }), ...(filterType !== 'all' && { type: filterType }) });
+  const upcoming = useApi<DaisuEvent[]>(`/api/events?${params}`);
+  const mine     = useApi<DaisuEvent[]>('/api/events/my');
+  const { data, error } = tab === 'my' ? mine : upcoming;
+  const loading  = !data && !error;
+  const source   = data ?? [];
+  const selected = source.find(ev => ev.id === selectedId);
 
-  const fetchMyEvents = useCallback(async () => {
-    if (!session?.user) return;
-    setLoading(true);
-    try {
-      const res  = await apiFetch('/api/events/my');
-      const data = await res.json();
-      setMyEvents(Array.isArray(data) ? data : (data.events ?? []));
-    } catch { /* silent */ }
-    finally { setLoading(false); }
-  }, [session?.user]);
-
-  useEffect(() => { fetchUpcoming(); }, [fetchUpcoming]);
-  useEffect(() => { if (tab === 'my') fetchMyEvents(); }, [tab, fetchMyEvents]);
-
-  /* ─── Detail fetch ──────────────────────────────────────── */
-  const openDetail = async (ev: DaisuEvent) => {
-    setSelected(ev);
-    try {
-      const res  = await apiFetch(`/api/events/${ev.id}`);
-      const data = await res.json();
-      setSelected(data ?? ev);
-    } catch { /* keep partial */ }
+  const act = async (id: number, action: string, method = 'POST') => {
+    const res = await apiFetch(`/api/events/${id}${action}`, { method }).catch(() => null);
+    if (!res?.ok) toast.error(t('error'));
+    upcoming.reload();
+    mine.reload();
   };
+  const openDetail       = (ev: DaisuEvent) => setSelectedId(ev.id);
+  const handleRegister   = (id: number) => act(id, '/register');
+  const handleUnregister = (id: number) => act(id, '/unregister');
+  const handleDelete     = (id: number) => { if (window.confirm(t('deleteConfirm'))) act(id, '', 'DELETE'); };
 
-  /* ─── Actions ───────────────────────────────────────────── */
-  const handleRegister = async (id: number) => {
-    try {
-      await apiFetch(`/api/events/${id}/register`, { method: 'POST' });
-      fetchUpcoming();
-      if (tab === 'my') fetchMyEvents();
-    } catch { /* silent */ }
-  };
-
-  const handleUnregister = async (id: number) => {
-    try {
-      await apiFetch(`/api/events/${id}/unregister`, { method: 'POST' });
-      fetchUpcoming();
-      if (tab === 'my') fetchMyEvents();
-    } catch { /* silent */ }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm(t('deleteConfirm'))) return;
-    try {
-      await apiFetch(`/api/events/${id}`, { method: 'DELETE' });
-      fetchUpcoming();
-      if (tab === 'my') fetchMyEvents();
-    } catch { /* silent */ }
-  };
-
-  /* ─── Filter ─────────────────────────────────────────────── */
-  const source  = tab === 'my' ? myEvents : events;
   const visible = source.filter(ev => {
     const matchSearch = !search.trim() || ev.title.toLowerCase().includes(search.toLowerCase());
     return matchSearch;
   });
+
+  const featured = visible[0];
 
   const fade = (i = 0) => ({
     initial: { opacity: 0, y: 14 },
@@ -679,8 +603,8 @@ export default function EventsClient() {
 
         {/* Header */}
         <motion.div {...fade()} className="mb-6">
-          <h1 className="text-3xl font-extrabold mb-1" style={{ color: 'var(--text)' }}>
-            📅 {t('title')}
+          <h1 className="text-4xl font-extrabold mb-1" style={{ color: 'var(--text)' }}>
+            {t('title')}
           </h1>
           <p className="text-sm" style={{ color: 'var(--text3)' }}>{t('subtitle')}</p>
         </motion.div>
@@ -705,11 +629,11 @@ export default function EventsClient() {
 
         {/* Create tab */}
         {tab === 'create' && session?.user && (
-          <CreateForm onCreated={() => { setTab('upcoming'); fetchUpcoming(); }} t={t} />
+          <CreateForm onCreated={() => { setTab('upcoming'); upcoming.reload(); mine.reload(); }} t={t} />
         )}
         {tab === 'create' && !session?.user && (
           <div className="text-center py-16" style={{ color: 'var(--text3)' }}>
-            <Lock size={32} className="mx-auto mb-3 opacity-40" />
+            <LockIcon size={32} className="mx-auto mb-3 opacity-40" />
             <p className="text-sm">{t('loginRequired')}</p>
           </div>
         )}
@@ -724,9 +648,9 @@ export default function EventsClient() {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm flex-1 min-w-[180px]"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
               >
-                <Search size={14} style={{ color: 'var(--text3)' }} />
+                <MagnifyingGlassIcon size={14} style={{ color: 'var(--text3)' }} />
                 <input
-                  className="bg-transparent outline-none flex-1 text-sm"
+                  className="!bg-transparent outline-none flex-1 min-w-0 text-sm"
                   style={{ color: 'var(--text)' }}
                   placeholder={t('searchPlaceholder')}
                   value={search}
@@ -774,14 +698,31 @@ export default function EventsClient() {
               )}
             </motion.div>
 
+            {/* Next event */}
+            {tab === 'upcoming' && !loading && featured && (
+              <motion.button {...fade(0.08)} onClick={() => openDetail(featured)} className="relative w-full overflow-hidden rounded-3xl p-6 sm:p-8 mb-6 text-left text-white bg-[#6C4DE6]">
+                <svg aria-hidden="true" viewBox="0 0 900 260" preserveAspectRatio="xMaxYMid slice" className="hidden sm:block absolute inset-0 w-full h-full" fill="none">
+                  <path d="M520 300C560 180 640 220 700 140S640 20 610 90 760 200 940 40" stroke="#FF6B00" strokeWidth="30" strokeLinecap="round" />
+                </svg>
+                <Image src="/brand/hello.webp" alt="" width={280} height={122} className="hidden md:block absolute right-10 top-6 w-44 h-auto rotate-6" />
+                <Image src="/brand/flower.webp" alt="" width={160} height={166} className="hidden md:block absolute right-56 bottom-5 w-20 h-auto -rotate-6" />
+                <span className="relative block md:max-w-[55%]">
+                  <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-[#130F54] mb-3">{t(`types.${featured.type}`)}</span>
+                  <span className="block text-3xl sm:text-4xl font-extrabold leading-tight mb-2" style={{ fontFamily: 'var(--font-display)' }}>{featured.title}</span>
+                  <span className="block text-sm mb-5">{fmt(featured.starts_at)}</span>
+                  <span className="inline-block px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-[#130F54]">{t('viewDetails')}</span>
+                </span>
+              </motion.button>
+            )}
+
             {/* Grid */}
             {loading ? (
               <div className="flex justify-center py-20">
-                <Loader2 size={32} className="animate-spin" style={{ color: 'var(--primary)' }} />
+                <CircleNotchIcon size={32} className="animate-spin" style={{ color: 'var(--primary-text)' }} />
               </div>
             ) : visible.length === 0 ? (
               <motion.div {...fade(0.1)} className="text-center py-20">
-                <p className="text-4xl mb-3">📭</p>
+                <Image src="/brand/empty-events.webp" alt="" width={400} height={400} className="w-44 h-auto mx-auto" />
                 <p className="text-sm" style={{ color: 'var(--text3)' }}>
                   {tab === 'my' ? t('emptyMy') : t('empty')}
                 </p>
@@ -789,17 +730,16 @@ export default function EventsClient() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <AnimatePresence>
-                  {visible.map((ev, i) => (
+                  {visible.map(ev => (
                     <EventCard
                       key={ev.id}
                       event={ev}
                       onSelect={openDetail}
                       onRegister={handleRegister}
                       onUnregister={handleUnregister}
-                      onDelete={isAdmin || ev.host_id === userId ? handleDelete : undefined}
-                      isHost={ev.host_id === userId}
+                      onDelete={isAdmin || ev.is_hosting ? handleDelete : undefined}
+                      isHost={ev.is_hosting}
                       isAdmin={isAdmin}
-                      userTier={userTier}
                       t={t}
                     />
                   ))}
@@ -811,20 +751,15 @@ export default function EventsClient() {
       </div>
 
       {/* Detail Modal */}
-      <AnimatePresence>
         {selected && (
           <EventDetail
             event={selected}
-            onClose={() => setSelected(null)}
+            onClose={() => setSelectedId(null)}
             onRegister={handleRegister}
             onUnregister={handleUnregister}
-            userTier={userTier}
-            userId={userId}
-            isAdmin={isAdmin}
             t={t}
           />
         )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -2,68 +2,60 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useSession } from 'next-auth/react'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Brain, CheckCircle, XCircle, Clock, Star, Flame, History,
-  ChevronRight, RotateCcw, Trophy, Loader2, BookOpen, Lightbulb,
-  PenLine, AlignLeft
-} from 'lucide-react'
-import { apiFetch } from '@/lib/api'
-import { redirect } from 'next/navigation'
+  ArrowCounterClockwiseIcon, BookOpenIcon, BrainIcon, CaretRightIcon, CheckCircleIcon, CircleNotchIcon,
+  ClockCounterClockwiseIcon, ClockIcon, LightbulbIcon, LightningIcon, PencilLineIcon,
+  StarIcon, TextAlignLeftIcon, TrophyIcon, XCircleIcon,
+} from '@phosphor-icons/react'
+import { apiFetch } from '@/lib/api/client'
+import { useSession } from '@/lib/session'
 import { useLocale } from 'next-intl'
+import PageHeader from '@/components/page-header'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface QuizQuestion {
-  id: number
   type: 'translate' | 'fill_blank' | 'grammar' | 'vocabulary'
-  question: string
+  prompt: string
   options: string[]
-  correctAnswer?: string
 }
 
 interface Quiz {
   id: number
-  language: string
-  date: string
   questions: QuizQuestion[]
-  alreadyAttempted?: boolean
+}
+
+interface Correction {
+  index: number
+  prompt: string
+  your_answer: string
+  correct_answer: string
+  is_correct: boolean
 }
 
 interface QuizResult {
   score: number
   total: number
-  xpEarned: number
-  answers: Record<string, { given: string; correct: string; isCorrect: boolean }>
-  completedAt: string
+  xpEarned?: number // only known right after submitting
+  corrections: Correction[]
 }
 
 interface HistoryEntry {
   id: number
-  quizId: number
   score: number
-  total: number
-  xpEarned: number
-  date: string
-  language: string
-}
-
-interface HistoryData {
-  attempts: HistoryEntry[]
-  streak: number
-  bestScore: number
-  totalCompleted: number
+  total_questions: number
+  completed_at: string
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const QUESTION_TYPE_ICON: Record<string, React.ElementType> = {
-  translate: BookOpen,
-  fill_blank: PenLine,
-  grammar: AlignLeft,
-  vocabulary: Lightbulb,
+  translate: BookOpenIcon,
+  fill_blank: PencilLineIcon,
+  grammar: TextAlignLeftIcon,
+  vocabulary: LightbulbIcon,
 }
 
 const cardVariants = {
@@ -83,11 +75,11 @@ const cardVariants = {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function QuestionTypeTag({ type, t }: { type: string; t: any }) {
-  const Icon = QUESTION_TYPE_ICON[type] || Lightbulb
+  const Icon = QUESTION_TYPE_ICON[type] || LightbulbIcon
   return (
     <span
       className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full"
-      style={{ background: 'color-mix(in srgb, var(--primary) 12%, transparent)', color: 'var(--primary)' }}
+      style={{ background: 'color-mix(in srgb, var(--primary) 12%, transparent)', color: 'var(--primary-text)' }}
     >
       <Icon size={11} />
       {t(`questionType.${type}`)}
@@ -98,7 +90,7 @@ function QuestionTypeTag({ type, t }: { type: string; t: any }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function QuizClient() {
-  const { data: session, status } = useSession()
+  const { status } = useSession()
   const t = useTranslations('QuizPage')
   const locale = useLocale()
 
@@ -107,6 +99,7 @@ export default function QuizClient() {
 
   // Quiz state
   const [quiz, setQuiz] = useState<Quiz | null>(null)
+  const [alreadyAttempted, setAlreadyAttempted] = useState(false)
   const [loadingQuiz, setLoadingQuiz] = useState(true)
   const [quizError, setQuizError] = useState<string | null>(null)
 
@@ -122,38 +115,25 @@ export default function QuizClient() {
   const [loadingResult, setLoadingResult] = useState(false)
 
   // History state
-  const [history, setHistory] = useState<HistoryData | null>(null)
+  const [history, setHistory] = useState<HistoryEntry[] | null>(null)
   const [loadingHistory, setLoadingHistory] = useState(false)
-
-  // Auth guard
-  useEffect(() => {
-    if (status === 'unauthenticated') {
-      redirect('/login')
-    }
-  }, [status])
 
   // Load daily quiz
   const loadQuiz = useCallback(async () => {
     setLoadingQuiz(true)
     setQuizError(null)
     try {
-      const res = await apiFetch(`/api/quizzes/daily?language=${locale}`)
+      const res = await apiFetch(`/api/quizzes/daily?language=${locale.slice(0, 2)}`)
       if (!res.ok) throw new Error(String(res.status))
       const data = await res.json()
-      if (!data || !Array.isArray(data.questions)) {
-        setQuizError(t('noQuiz'))
-        return
-      }
-      setQuiz(data)
+      setQuiz(data.quiz)
+      setAlreadyAttempted(data.already_attempted)
       // If already attempted, load results immediately
-      if (data.alreadyAttempted && data.id) {
+      if (data.already_attempted) {
         setLoadingResult(true)
         try {
-          const rRes = await apiFetch(`/api/quizzes/${data.id}/results`)
-          if (rRes.ok) {
-            const rData = await rRes.json()
-            setResult(rData)
-          }
+          const rRes = await apiFetch(`/api/quizzes/${data.quiz.id}/results`)
+          if (rRes.ok) setResult(await rRes.json())
         } finally {
           setLoadingResult(false)
         }
@@ -176,9 +156,9 @@ export default function QuizClient() {
     if (activeTab === 'history' && !history && status === 'authenticated') {
       setLoadingHistory(true)
       apiFetch('/api/quizzes/history')
-        .then(r => r.json())
-        .then(d => setHistory(d))
-        .catch(() => setHistory(null))
+        .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then(setHistory)
+        .catch(() => setHistory([]))
         .finally(() => setLoadingHistory(false))
     }
   }, [activeTab, history, status])
@@ -229,7 +209,7 @@ export default function QuizClient() {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
-          <Loader2 size={36} className="animate-spin mx-auto mb-3" style={{ color: 'var(--primary)' }} />
+          <CircleNotchIcon size={36} className="animate-spin mx-auto mb-3" style={{ color: 'var(--primary-text)' }} />
           <p className="text-sm" style={{ color: 'var(--text3)' }}>{t('loading')}</p>
         </motion.div>
       </div>
@@ -240,14 +220,14 @@ export default function QuizClient() {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center p-8 rounded-2xl max-w-sm mx-auto" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-          <XCircle size={40} className="mx-auto mb-3" style={{ color: '#ef4444' }} />
+          <XCircleIcon size={40} className="mx-auto mb-3" style={{ color: '#ef4444' }} />
           <p className="text-sm mb-4" style={{ color: 'var(--text2)' }}>{quizError}</p>
           <button
             onClick={loadQuiz}
             className="flex items-center gap-2 mx-auto px-4 py-2 rounded-xl text-sm font-semibold text-white"
             style={{ background: 'var(--primary)' }}
           >
-            <RotateCcw size={14} />
+            <ArrowCounterClockwiseIcon size={14} />
             {t('retry')}
           </button>
         </motion.div>
@@ -259,21 +239,8 @@ export default function QuizClient() {
 
   return (
     <div className="min-h-screen pb-16" style={{ background: 'var(--bg)' }}>
-      {/* Page header */}
-      <div className="py-8 px-4 text-center" style={{ background: 'linear-gradient(135deg, var(--surface), var(--bg))' }}>
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <div
-            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3"
-            style={{ background: 'color-mix(in srgb, var(--primary) 15%, transparent)' }}
-          >
-            <Brain size={28} style={{ color: 'var(--primary)' }} />
-          </div>
-          <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--text)' }}>{t('title')}</h1>
-          <p className="text-sm" style={{ color: 'var(--text3)' }}>{t('subtitle')}</p>
-        </motion.div>
-      </div>
-
-      <div className="max-w-2xl mx-auto px-4">
+      <div className="max-w-3xl mx-auto px-4 pt-10">
+        <PageHeader image="quiz" title={t('title')} subtitle={t('subtitle')} />
         {/* Tabs */}
         <div className="flex gap-2 mb-6 p-1 rounded-xl" style={{ background: 'var(--surface2)' }}>
           {(['quiz', 'history'] as const).map(tab => (
@@ -283,11 +250,11 @@ export default function QuizClient() {
               className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition-all duration-150"
               style={
                 activeTab === tab
-                  ? { background: 'var(--surface)', color: 'var(--primary)', boxShadow: '0 1px 4px var(--shadow)' }
+                  ? { background: 'var(--surface)', color: 'var(--primary-text)', boxShadow: '0 1px 4px var(--shadow)' }
                   : { color: 'var(--text3)' }
               }
             >
-              {tab === 'quiz' ? <Brain size={15} /> : <History size={15} />}
+              {tab === 'quiz' ? <BrainIcon size={15} /> : <ClockCounterClockwiseIcon size={15} />}
               {t(`tab.${tab}`)}
             </button>
           ))}
@@ -297,10 +264,10 @@ export default function QuizClient() {
         <AnimatePresence mode="wait">
           {activeTab === 'quiz' ? (
             <motion.div key="quiz" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              {result || (quiz?.alreadyAttempted && loadingResult) ? (
+              {result || (alreadyAttempted && loadingResult) ? (
                 <ResultView
                   result={result}
-                  quiz={quiz}
+                  alreadyAttempted={alreadyAttempted}
                   loading={loadingResult}
                   t={t}
                 />
@@ -386,7 +353,7 @@ function QuizView({
           animate="center"
           exit="exit"
           transition={{ duration: 0.28, ease: 'easeInOut' }}
-          className="rounded-2xl p-6 mb-4"
+          className="rounded-3xl p-6 sm:p-8 mb-4"
           style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
         >
           {/* Type tag */}
@@ -395,8 +362,8 @@ function QuizView({
           </div>
 
           {/* Question text */}
-          <p className="text-lg font-semibold mb-5 leading-snug" style={{ color: 'var(--text)' }}>
-            {question.question}
+          <p className="text-2xl font-bold mb-6 leading-snug" style={{ color: 'var(--text)' }}>
+            {question.prompt}
           </p>
 
           {/* Options */}
@@ -413,15 +380,15 @@ function QuizView({
                   style={{
                     background: isSelected
                       ? 'color-mix(in srgb, var(--primary) 12%, transparent)'
-                      : 'var(--surface2)',
+                      : 'var(--surface)',
                     border: isSelected
                       ? '2px solid var(--primary)'
-                      : '2px solid transparent',
-                    color: isSelected ? 'var(--primary)' : 'var(--text)',
+                      : '2px solid var(--border)',
+                    color: isSelected ? 'var(--primary-text)' : 'var(--text)',
                     cursor: selected !== null ? 'default' : 'pointer',
                   }}
                 >
-                  <span className="font-bold mr-2" style={{ color: isSelected ? 'var(--primary)' : 'var(--text3)' }}>
+                  <span className="font-bold mr-2" style={{ color: isSelected ? 'var(--primary-text)' : 'var(--text3)' }}>
                     {String.fromCharCode(65 + i)}.
                   </span>
                   {option}
@@ -445,11 +412,11 @@ function QuizView({
         }}
       >
         {submitting ? (
-          <><Loader2 size={16} className="animate-spin" />{t('submitting')}</>
+          <><CircleNotchIcon size={16} className="animate-spin" />{t('submitting')}</>
         ) : isLast ? (
-          <><CheckCircle size={16} />{t('finish')}</>
+          <><CheckCircleIcon size={16} />{t('finish')}</>
         ) : (
-          <><ChevronRight size={16} />{t('next')}</>
+          <><CaretRightIcon size={16} />{t('next')}</>
         )}
       </motion.button>
     </div>
@@ -460,19 +427,19 @@ function QuizView({
 
 function ResultView({
   result,
-  quiz,
+  alreadyAttempted,
   loading,
   t,
 }: {
   result: QuizResult | null
-  quiz: Quiz | null
+  alreadyAttempted: boolean
   loading: boolean
   t: any
 }) {
   if (loading || !result) {
     return (
       <div className="text-center py-16">
-        <Loader2 size={32} className="animate-spin mx-auto mb-3" style={{ color: 'var(--primary)' }} />
+        <CircleNotchIcon size={32} className="animate-spin mx-auto mb-3" style={{ color: 'var(--primary-text)' }} />
         <p className="text-sm" style={{ color: 'var(--text3)' }}>{t('loading')}</p>
       </div>
     )
@@ -500,11 +467,11 @@ function ResultView({
           }}
         >
           {isPerfect ? (
-            <Trophy size={30} style={{ color: '#f59e0b' }} />
+            <TrophyIcon size={30} style={{ color: '#f59e0b' }} />
           ) : isGood ? (
-            <Star size={30} style={{ color: 'var(--primary)' }} />
+            <StarIcon size={30} style={{ color: 'var(--primary-text)' }} />
           ) : (
-            <Brain size={30} style={{ color: '#ef4444' }} />
+            <BrainIcon size={30} style={{ color: '#ef4444' }} />
           )}
         </div>
         <h2 className="text-2xl font-bold mb-1" style={{ color: 'var(--text)' }}>
@@ -515,18 +482,20 @@ function ResultView({
         </p>
         <div className="flex items-center justify-center gap-4 text-sm">
           <div className="flex items-center gap-1.5" style={{ color: '#f59e0b' }}>
-            <Star size={14} fill="#f59e0b" />
+            <StarIcon size={14} fill="#f59e0b" />
             <span className="font-bold">{percentage}%</span>
           </div>
-          <div className="flex items-center gap-1.5" style={{ color: 'var(--primary)' }}>
-            <Zap size={14} />
-            <span className="font-bold">+{result.xpEarned} XP</span>
-          </div>
+          {result.xpEarned !== undefined && (
+            <div className="flex items-center gap-1.5" style={{ color: 'var(--primary-text)' }}>
+              <LightningIcon weight="fill" size={14} />
+              <span className="font-bold">+{result.xpEarned} XP</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Corrections */}
-      {result.answers && Object.keys(result.answers).length > 0 && (
+      {result.corrections.length > 0 && (
         <div className="rounded-2xl overflow-hidden mb-4" style={{ border: '1px solid var(--border)' }}>
           <div
             className="px-4 py-3 text-xs font-bold uppercase tracking-wider"
@@ -534,11 +503,10 @@ function ResultView({
           >
             {t('result.corrections')}
           </div>
-          {Object.entries(result.answers).map(([idx, ans], i) => {
-            const question = quiz?.questions?.[Number(idx)]
+          {result.corrections.map((ans, i) => {
             return (
               <div
-                key={idx}
+                key={ans.index}
                 className="px-4 py-3 flex gap-3"
                 style={{
                   background: i % 2 === 0 ? 'var(--surface)' : 'var(--surface2)',
@@ -546,27 +514,23 @@ function ResultView({
                 }}
               >
                 <div className="flex-shrink-0 mt-0.5">
-                  {ans.isCorrect ? (
-                    <CheckCircle size={16} style={{ color: '#10b981' }} />
+                  {ans.is_correct ? (
+                    <CheckCircleIcon size={16} style={{ color: '#10b981' }} />
                   ) : (
-                    <XCircle size={16} style={{ color: '#ef4444' }} />
+                    <XCircleIcon size={16} style={{ color: '#ef4444' }} />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  {question && (
-                    <p className="text-xs mb-1 line-clamp-2" style={{ color: 'var(--text2)' }}>
-                      {question.question}
-                    </p>
-                  )}
-                  {!ans.isCorrect && (
+                  <p className="text-xs mb-1 line-clamp-2" style={{ color: 'var(--text2)' }}>{ans.prompt}</p>
+                  {!ans.is_correct && (
                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
                       <span style={{ color: '#ef4444' }}>
                         <span style={{ color: 'var(--text3)' }}>{t('result.yourAnswer')}: </span>
-                        {ans.given}
+                        {ans.your_answer}
                       </span>
                       <span style={{ color: '#10b981' }}>
                         <span style={{ color: 'var(--text3)' }}>{t('result.correctAnswer')}: </span>
-                        {ans.correct}
+                        {ans.correct_answer}
                       </span>
                     </div>
                   )}
@@ -578,26 +542,16 @@ function ResultView({
       )}
 
       {/* Already attempted notice */}
-      {quiz?.alreadyAttempted && (
+      {alreadyAttempted && (
         <div
           className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm"
-          style={{ background: 'color-mix(in srgb, var(--primary) 8%, transparent)', color: 'var(--primary)' }}
+          style={{ background: 'color-mix(in srgb, var(--primary) 8%, transparent)', color: 'var(--primary-text)' }}
         >
-          <Clock size={15} />
+          <ClockIcon size={15} />
           {t('alreadyAttempted')}
         </div>
       )}
     </motion.div>
-  )
-}
-
-// ─── Zap icon inline (not in lucide older builds) ─────────────────────────────
-
-function Zap({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-    </svg>
   )
 }
 
@@ -608,14 +562,15 @@ function HistoryView({
   loading,
   t,
 }: {
-  history: HistoryData | null
+  history: HistoryEntry[] | null
   loading: boolean
   t: any
 }) {
+  const format = useFormatter()
   if (loading) {
     return (
       <div className="text-center py-16">
-        <Loader2 size={32} className="animate-spin mx-auto mb-3" style={{ color: 'var(--primary)' }} />
+        <CircleNotchIcon size={32} className="animate-spin mx-auto mb-3" style={{ color: 'var(--primary-text)' }} />
         <p className="text-sm" style={{ color: 'var(--text3)' }}>{t('loading')}</p>
       </div>
     )
@@ -624,7 +579,7 @@ function HistoryView({
   if (!history) {
     return (
       <div className="text-center py-16" style={{ color: 'var(--text3)' }}>
-        <History size={40} className="mx-auto mb-3 opacity-30" />
+        <ClockCounterClockwiseIcon size={40} className="mx-auto mb-3 opacity-30" />
         <p className="text-sm">{t('history.empty')}</p>
       </div>
     )
@@ -633,11 +588,10 @@ function HistoryView({
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3 mb-5">
+      <div className="grid grid-cols-2 gap-3 mb-5">
         {[
-          { label: t('history.streak'), value: `${history.streak}`, icon: Flame, color: '#f97316' },
-          { label: t('history.best'), value: `${history.bestScore}%`, icon: Trophy, color: '#f59e0b' },
-          { label: t('history.total'), value: `${history.totalCompleted}`, icon: CheckCircle, color: '#10b981' },
+          { label: t('history.best'), value: `${Math.max(0, ...history.map(h => Math.round((h.score / h.total_questions) * 100)))}%`, icon: TrophyIcon, color: '#f59e0b' },
+          { label: t('history.total'), value: `${history.length}`, icon: CheckCircleIcon, color: '#10b981' },
         ].map(({ label, value, icon: Icon, color }) => (
           <div
             key={label}
@@ -652,9 +606,9 @@ function HistoryView({
       </div>
 
       {/* Attempt list */}
-      {history.attempts.length === 0 ? (
+      {history.length === 0 ? (
         <div className="text-center py-12" style={{ color: 'var(--text3)' }}>
-          <History size={36} className="mx-auto mb-2 opacity-30" />
+          <ClockCounterClockwiseIcon size={36} className="mx-auto mb-2 opacity-30" />
           <p className="text-sm">{t('history.noAttempts')}</p>
         </div>
       ) : (
@@ -665,8 +619,8 @@ function HistoryView({
           >
             {t('history.pastAttempts')}
           </div>
-          {history.attempts.map((entry, i) => {
-            const pct = entry.total > 0 ? Math.round((entry.score / entry.total) * 100) : 0
+          {history.map((entry, i) => {
+            const pct = entry.total_questions > 0 ? Math.round((entry.score / entry.total_questions) * 100) : 0
             const good = pct >= 70
             return (
               <motion.div
@@ -684,23 +638,23 @@ function HistoryView({
                   className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold"
                   style={{
                     background: good ? 'color-mix(in srgb, var(--primary) 12%, transparent)' : '#ef444415',
-                    color: good ? 'var(--primary)' : '#ef4444',
+                    color: good ? 'var(--primary-text)' : '#ef4444',
                   }}
                 >
                   {pct}%
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>
-                    {entry.score}/{entry.total} {t('history.correct')}
+                    {entry.score}/{entry.total_questions} {t('history.correct')}
                   </p>
                   <p className="text-xs" style={{ color: 'var(--text3)' }}>
-                    {new Date(entry.date).toLocaleDateString()} · +{entry.xpEarned} XP
+                    {format.dateTime(new Date(entry.completed_at), { dateStyle: 'medium' })}
                   </p>
                 </div>
                 {good ? (
-                  <Star size={16} style={{ color: '#f59e0b' }} fill="#f59e0b" />
+                  <StarIcon size={16} style={{ color: '#f59e0b' }} fill="#f59e0b" />
                 ) : (
-                  <Brain size={16} style={{ color: 'var(--text3)' }} />
+                  <BrainIcon size={16} style={{ color: 'var(--text3)' }} />
                 )}
               </motion.div>
             )

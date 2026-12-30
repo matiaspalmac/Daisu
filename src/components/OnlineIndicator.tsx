@@ -1,152 +1,51 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import { apiFetch } from '@/lib/api'
+import { useEffect, useState } from 'react'
+import { useFormatter, useNow, useTranslations } from 'next-intl'
+import { apiFetch } from '@/lib/api/client'
+import type { PresenceData } from '@/lib/types/user'
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-export interface PresenceData {
-  isOnline: boolean
-  lastSeenAt: string | null
-  currentRoomId?: string | null
-}
-
-// ─── Relative time helper ─────────────────────────────────────────────────────
-
-/**
- * Returns a locale-aware relative time string, e.g.
- *   "5m ago"  /  "hace 5 min"  /  "há 5 min"
- */
-export function formatRelativeTime(
-  isoDate: string | null | undefined,
-  locale: string
-): string {
-  if (!isoDate) return ''
-  const date = new Date(isoDate)
-  if (isNaN(date.getTime())) return ''
-
-  const diffMs = Date.now() - date.getTime()
-  const diffSec = Math.floor(diffMs / 1000)
-  const diffMin = Math.floor(diffSec / 60)
-  const diffHr = Math.floor(diffMin / 60)
-  const diffDay = Math.floor(diffHr / 24)
-
-  // Use Intl.RelativeTimeFormat when available
-  try {
-    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
-    if (diffSec < 60) return rtf.format(-diffSec, 'second')
-    if (diffMin < 60) return rtf.format(-diffMin, 'minute')
-    if (diffHr < 24) return rtf.format(-diffHr, 'hour')
-    return rtf.format(-diffDay, 'day')
-  } catch {
-    // Fallback: simple English-style
-    if (diffMin < 1) return 'just now'
-    if (diffMin < 60) return `${diffMin}m ago`
-    if (diffHr < 24) return `${diffHr}h ago`
-    return `${diffDay}d ago`
-  }
-}
-
-// ─── Dot-only indicator ───────────────────────────────────────────────────────
-
-interface OnlineIndicatorProps {
-  /** Size of the dot in px (default 10) */
-  size?: number
-  isOnline: boolean
-  /** Extra Tailwind classes for the wrapper span */
-  className?: string
-}
-
-/**
- * Simple green / gray dot that signals online / offline status.
- * Place this in an absolutely-positioned wrapper over an avatar.
- */
-export function OnlineIndicator({ size = 10, isOnline, className = '' }: OnlineIndicatorProps) {
+/** Green or grey dot, to place over an avatar. */
+export function OnlineIndicator({ size = 10, isOnline, className = '' }: { size?: number; isOnline: boolean; className?: string }) {
+  const t = useTranslations('OnlineIndicator')
   return (
-    <span
-      className={`block rounded-full border-2 border-[var(--surface)] flex-shrink-0 ${className}`}
-      style={{
-        width: size,
-        height: size,
-        background: isOnline ? '#22c55e' : '#6b7280',
-      }}
-      aria-label={isOnline ? 'Online' : 'Offline'}
-    />
+    <span role="img" aria-label={t(isOnline ? 'online' : 'offline')}
+      className={`block rounded-full border-2 border-[var(--surface)] flex-shrink-0 ${isOnline ? 'bg-[#22c55e]' : 'bg-[#6b7280]'} ${className}`}
+      style={{ width: size, height: size }} />
   )
 }
 
-// ─── Hook: fetch presence for a single user ───────────────────────────────────
-
-/**
- * Fetches `/api/users/:id/presence` and refreshes every `intervalMs`.
- * Returns null while loading.
- */
-export function usePresence(
-  userId: string | number | null | undefined,
-  intervalMs = 30_000
-): PresenceData | null {
-  const [presence, setPresence] = useState<PresenceData | null>(null)
-
-  const fetch = useCallback(async () => {
-    if (!userId) return
-    try {
-      const res = await apiFetch(`/api/users/${userId}/presence`)
-      if (res.ok) {
-        const data: PresenceData = await res.json()
-        setPresence(data)
-      }
-    } catch {
-      // silently ignore
-    }
-  }, [userId])
+/** Whether somebody is connected, asked again every half minute. Null until it is known. */
+export function usePresence(userId: number | null | undefined): PresenceData | null {
+  const [presence, setPresence] = useState<{ userId: number; data: PresenceData } | null>(null)
 
   useEffect(() => {
-    setPresence(null)
-    fetch()
-    const id = setInterval(fetch, intervalMs)
-    return () => clearInterval(id)
-  }, [fetch, intervalMs])
+    if (!userId) return
+    let current = true
+    const read = async () => {
+      const res = await apiFetch(`/api/users/${userId}/presence`).catch(() => null)
+      if (res?.ok) {
+        const data = await res.json()
+        if (current) setPresence({ userId, data })
+      }
+    }
+    read()
+    const timer = setInterval(read, 30_000)
+    return () => { current = false; clearInterval(timer) }
+  }, [userId])
 
-  return presence
+  return presence?.userId === userId ? presence!.data : null
 }
 
-// ─── Badge: "Online" or "Last seen X ago" ────────────────────────────────────
+/** "Online", or when the person was last here. */
+export function PresenceBadge({ presence, className = '' }: { presence: PresenceData | null; className?: string }) {
+  const t = useTranslations('OnlineIndicator')
+  const format = useFormatter()
+  const now = useNow({ updateInterval: 60_000 })
 
-interface PresenceBadgeProps {
-  presence: PresenceData | null
-  locale: string
-  /** i18n strings — pass from `useTranslations('OnlineIndicator')` */
-  labels: {
-    online: string
-    lastSeen: string   // e.g. "Last seen {time}" — {time} is replaced
+  if (presence?.isOnline) {
+    return <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-[#22c55e]/15 text-[#15803d] dark:text-[#4ade80] ${className}`}>{t('online')}</span>
   }
-  className?: string
-}
-
-/**
- * Renders an "Online" green badge or "Last seen 5m ago" gray text.
- */
-export function PresenceBadge({ presence, locale, labels, className = '' }: PresenceBadgeProps) {
-  if (!presence) return null
-
-  if (presence.isOnline) {
-    return (
-      <span
-        className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium ${className}`}
-        style={{ background: '#22c55e20', color: '#16a34a' }}
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
-        {labels.online}
-      </span>
-    )
-  }
-
-  const relTime = formatRelativeTime(presence.lastSeenAt, locale)
-  if (!relTime) return null
-
-  return (
-    <span className={`text-xs text-[var(--text3)] ${className}`}>
-      {labels.lastSeen.replace('{time}', relTime)}
-    </span>
-  )
+  if (!presence?.lastSeenAt) return null
+  return <span className={`text-xs text-[var(--text3)] ${className}`}>{t('lastSeen', { time: format.relativeTime(new Date(presence.lastSeenAt), now) })}</span>
 }
