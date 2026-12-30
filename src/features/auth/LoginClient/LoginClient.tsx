@@ -9,8 +9,8 @@ import Logo from '@/components/logo'
 
 /** Page the visitor was sent here from; other origins are ignored. */
 function returnPath() {
-    const url = new URL(new URLSearchParams(window.location.search).get('callbackUrl') || '/', window.location.origin)
-    return url.origin === window.location.origin ? url.pathname + url.search : '/'
+    const url = URL.parse(new URLSearchParams(window.location.search).get('callbackUrl') || '/', window.location.origin)
+    return url?.origin === window.location.origin ? url.pathname.replace(/^\/+/, '/') + url.search : '/' // "//site" would leave this origin
 }
 
 export default function LoginClient() {
