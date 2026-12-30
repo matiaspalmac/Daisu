@@ -5,5 +5,5 @@ import { pageMetadata } from '@/i18n/metadata';
 export const generateMetadata = pageMetadata('vocabulary');
 
 export default function Page() {
-  return <ClientMessages use={['VocabularyPage']}><VocabularyClient /></ClientMessages>;
+  return <ClientMessages use={['VocabularyPage', 'Languages']}><VocabularyClient /></ClientMessages>;
 }

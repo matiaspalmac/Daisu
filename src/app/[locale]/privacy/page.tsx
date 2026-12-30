@@ -7,7 +7,7 @@ export const generateMetadata = pageMetadata('privacy', '/privacy');
 export default function PrivacyPage() {
     const t = useTranslations('PrivacyPage');
 
-    const sections = ([0, 1, 2, 3, 4, 5, 6] as const).map(i => ({
+    const sections = ([0, 1, 2, 3, 4, 5, 6, 7] as const).map(i => ({
         title: t(`sections.s${i}.title`),
         content: t(`sections.s${i}.content`)
     }));

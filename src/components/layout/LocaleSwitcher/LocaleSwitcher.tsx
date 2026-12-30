@@ -2,18 +2,19 @@
 
 import { useLocale, useTranslations, type Locale } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
-import { CaretDownIcon, GlobeIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Flag from '@/components/ui/flag';
 
 const locales: { code: Locale; name: string; flag: string }[] = [
-  { code: 'es', name: 'Español', flag: '🇪🇸' },
-  { code: 'en', name: 'English', flag: '🇬🇧' },
-  { code: 'pt-BR', name: 'Português', flag: '🇧🇷' },
+  { code: 'es', name: 'Español', flag: 'es' },
+  { code: 'en', name: 'English', flag: 'en' },
+  { code: 'pt-BR', name: 'Português', flag: 'pt' },
 ];
 
 export default function LocaleSwitcher() {
@@ -26,26 +27,21 @@ export default function LocaleSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          aria-label={t('changeLanguage')}
-          className="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors border border-[var(--border)] text-[var(--text2)] bg-[var(--surface2)] hover:bg-[var(--surface3)]"
-        >
-          <GlobeIcon size={14} />
-          <span className="hidden sm:inline">{current.flag} {current.name}</span>
-          <span className="sm:hidden font-bold text-xs">{current.flag}</span>
-          <CaretDownIcon size={12} className="max-[419px]:hidden transition-transform group-data-[state=open]:rotate-180" />
+        <button className="group flex items-center gap-1.5 h-9 px-2.5 rounded-full text-sm font-medium transition-colors text-[var(--text2)] bg-[var(--surface2)] hover:bg-[var(--surface3)] hover:text-[var(--text)]">
+          <span className="sr-only">{t('changeLanguage')}: </span>
+          <Flag code={current.flag} />
+          <span className="max-xl:sr-only">{current.name}</span>
+          <CaretDownIcon size={12} aria-hidden="true" className="transition-transform group-data-[state=open]:rotate-180" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="rounded-xl p-1 min-w-[140px]"
-        style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: '0 4px 16px var(--shadow)' }}>
+      <DropdownMenuContent align="end" className="rounded-xl p-1 min-w-40 bg-[var(--surface)] border border-[var(--border)] shadow-lg">
         {locales.map((l) => (
           <DropdownMenuItem key={l.code} asChild className="rounded-lg cursor-pointer">
-            <Link href={pathname} locale={l.code}
-              className="flex items-center gap-2.5 px-3 py-2 text-sm"
-              style={{ color: l.code === locale ? 'var(--primary-text)' : 'var(--text)', fontWeight: l.code === locale ? 600 : 400 }}>
-              <span className="text-base">{l.flag}</span>
+            <Link href={pathname} locale={l.code} lang={l.code} aria-current={l.code === locale || undefined}
+              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--text)] aria-[current]:font-semibold aria-[current]:text-[var(--primary-text)]">
+              <Flag code={l.flag} />
               <span>{l.name}</span>
-              {l.code === locale && <span className="ml-auto text-[10px] font-bold" style={{ color: 'var(--primary-text)' }}>✓</span>}
+              {l.code === locale && <CheckIcon size={14} weight="bold" className="ml-auto" />}
             </Link>
           </DropdownMenuItem>
         ))}

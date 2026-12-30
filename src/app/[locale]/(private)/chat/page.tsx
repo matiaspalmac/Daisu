@@ -5,5 +5,5 @@ import { pageMetadata } from '@/i18n/metadata';
 export const generateMetadata = pageMetadata('chat');
 
 export default function Page() {
-  return <ClientMessages use={['ChatPage', 'Voice', 'OnlineIndicator']}><ChatClient /></ClientMessages>;
+  return <ClientMessages use={['ChatPage', 'Voice', 'Photo', 'OnlineIndicator', 'Languages', 'Talk', 'Common']}><ChatClient /></ClientMessages>;
 }

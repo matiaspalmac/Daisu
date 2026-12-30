@@ -15,7 +15,7 @@ export function DropdownMenuContent({ className = "", ...props }: React.Componen
 }
 
 export function DropdownMenuItem({ className = "", ...props }: React.ComponentProps<typeof Menu.Item>) {
-  return <Menu.Item className={`flex items-center select-none text-sm outline-none transition-colors data-[highlighted]:bg-[var(--surface2)] ${className}`} {...props} />
+  return <Menu.Item className={`flex items-center select-none text-sm transition-colors data-[highlighted]:bg-[var(--surface2)] ${className}`} {...props} />
 }
 
 export const DropdownMenuSeparator = () => <Menu.Separator className="h-px my-1 bg-[var(--border)]" />

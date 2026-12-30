@@ -13,12 +13,7 @@
     "yes": "Sim",
     "no": "Não",
     "or": "ou",
-    "and": "e",
-    "languages": {
-      "es": "🇪🇸 Espanhol",
-      "en": "🇬🇧 Inglês",
-      "pt": "🇧🇷 Português"
-    }
+    "and": "e"
   },
   "HomePage": {
     "hero": {
@@ -83,7 +78,7 @@
       "loginTitle": "Entre no chat ao vivo!",
       "loginDesc": "Faça login para conversar com falantes nativos em tempo real",
       "loginButton": "Entrar",
-      "selectRoom": "Selecione uma sala acima",
+      "selectRoom": "Escolha uma sala acima.",
       "close": "Fechar chat",
       "send": "Enviar"
     }
@@ -94,41 +89,36 @@
     "languages": "Idiomas",
     "chat": "Chat",
     "acknowledgments": "Agradecimentos",
-    "dashboard": "Painel Admin",
+    "dashboard": "Administração",
     "profile": "Perfil",
     "signOut": "Sair",
     "signIn": "Entrar",
-    "changeLanguage": "Mudar Idioma",
+    "changeLanguage": "Mudar idioma",
     "resources": "Recursos",
     "news": "Notícias",
     "about": "Sobre",
     "contact": "Contato",
     "membership": "Assinatura",
-    "quiz": "Quiz Diário",
+    "quiz": "Quiz diário",
     "leaderboard": "Classificação",
     "messages": "Mensagens",
     "vocabulary": "Vocabulário",
     "events": "Eventos",
     "search": "Buscar",
     "account": "Conta",
-    "theme": "Alternar entre claro e escuro"
+    "theme": "Alternar entre claro e escuro",
+    "skip": "Ir para o conteúdo",
+    "main": "Principal"
   },
   "Footer": {
-    "aboutTitle": "Sobre o Daisu",
-    "aboutDescription": "O Daisu é uma plataforma de intercâmbio de idiomas que conecta pessoas do mundo todo para aprender e praticar Espanhol, Inglês e Português.",
-    "quickLinksTitle": "Links Rápidos",
-    "exploreLanguages": "Explorar Idiomas",
-    "liveChat": "Chat ao Vivo",
-    "myProfile": "Meu Perfil",
-    "contactTitle": "Contato",
     "allRightsReserved": "Todos os direitos reservados.",
     "followUs": "Siga-nos",
-    "company": "Empresa",
-    "about": "Sobre Nós",
+    "company": "Daisu",
+    "about": "Sobre nós",
     "contact": "Contato",
     "legal": "Legal",
-    "privacyPolicy": "Política de Privacidade",
-    "termsOfService": "Termos de Serviço",
+    "privacyPolicy": "Política de privacidade",
+    "termsOfService": "Termos de serviço",
     "chat": "Chat",
     "description": "Conectando o mundo através da troca de idiomas e culturas.",
     "explore": "Explorar",
@@ -136,16 +126,15 @@
     "resources": "Recursos",
     "madeWith": "Feito com",
     "inChile": "no Chile",
-    "acknowledgments": "Agradecimentos",
-    "apiDocs": "Documentação da API"
+    "acknowledgments": "Agradecimentos"
   },
   "ChatPage": {
     "pleaseLogIn": "Por favor, entre para usar o chat.",
     "sidebar": {
       "title": "Chat",
-      "placeholder": "Buscar sala...",
-      "changeLang": "Mudar idioma alvo",
-      "chooseLang": "Praticando qual idioma?",
+      "placeholder": "Buscar sala",
+      "changeLang": "Mudar o idioma que você pratica",
+      "chooseLang": "Escolher idioma",
       "filter": {
         "all": "Todos",
         "es": "Espanhol",
@@ -154,32 +143,32 @@
       },
       "sections": {
         "rooms": "Salas",
-        "custom": "Personalizadas"
+        "custom": "Criadas pela comunidade"
       },
       "newRoom": "Nova sala"
     },
     "header": {
-      "online": "{count} online",
+      "online": "{count} on-line",
       "selectRoom": "Selecione uma sala",
       "dailyPrompt": "Tema do dia",
       "invite": "Convidar",
-      "members": "Membros",
+      "members": "Pessoas",
       "join": "Entrar",
       "leave": "Sair",
       "inviteOnly": "Somente por convite"
     },
     "prompt": {
-      "topic": "✨ Tema do dia:",
+      "topic": "Tema do dia:",
       "close": "×"
     },
     "messages": {
       "selectRoom": "Selecione uma sala para começar",
       "moreRooms": "Mais de {count} salas disponíveis",
-      "empty": "Seja o primeiro a escrever em #{room}",
-      "inputPlaceholder": "Mensagem em #{room}...",
+      "empty": "Ainda não há mensagens em {room}. Escreva a primeira.",
+      "inputPlaceholder": "Escreva em {room}",
       "inputDisabled": "Selecione uma sala",
       "newMessages": "Novas mensagens",
-      "quickReply": "Responder rápido",
+      "quickReply": "Responder",
       "edited": "(editado)",
       "deleted": "Mensagem excluída",
       "reconnecting": "Reconectando…",
@@ -188,10 +177,10 @@
       "send": "Enviar"
     },
     "typing": {
-      "isTyping": "{users} está digitando..."
+      "isTyping": "{users} está digitando…"
     },
     "langSelector": {
-      "title": "🎯 Qual idioma você está praticando?",
+      "title": "Qual idioma você está praticando?",
       "subtitle": "Vamos te ajudar a detectar quando você escreve em seu idioma nativo.",
       "skip": "Pular por agora",
       "langs": {
@@ -200,7 +189,7 @@
         "pt": "Português"
       }
     },
-    "langWarning": "Lembre-se de praticar {lang}! 😄",
+    "langWarning": "Lembre-se de praticar {lang}!",
     "isOffTarget": "Tente escrever em {lang}",
     "report": {
       "title": "Reportar mensagem",
@@ -218,7 +207,16 @@
       },
       "cancel": "Cancelar",
       "submit": "Reportar",
-      "titleUser": "Denunciar perfil"
+      "titleUser": "Denunciar perfil",
+      "what": "O que você quer denunciar?",
+      "why": "Por quê?",
+      "about": {
+        "profile": "O perfil",
+        "avatar": "A foto de perfil",
+        "cover": "A capa"
+      },
+      "context": "Incluir as mensagens próximas para dar contexto",
+      "contextHelp": "A administração verá a mensagem denunciada e, se você marcar isto, até 5 anteriores e 5 posteriores. Nada mais da conversa."
     },
     "createRoom": {
       "title": "Nova sala",
@@ -228,9 +226,7 @@
     },
     "miniProfile": {
       "level": "Nível {level}",
-      "nativelang": "Idioma nativo: {lang}",
-      "targetLang": "Idioma alvo: {lang}",
-      "followersCount": "{count} seguidores",
+      "followersCount": "{count, plural, one {# seguidor} other {# seguidores}}",
       "followingCount": "{count} seguindo",
       "followsYou": "Segue você",
       "follow": "Seguir",
@@ -243,8 +239,8 @@
       "private": "Este perfil é privado"
     },
     "profile": {
-      "native": "🗣 Nativo:",
-      "learning": "🎯 Aprendendo:",
+      "native": "Nativo:",
+      "learning": "Aprendendo:",
       "close": "Fechar"
     },
     "common": {
@@ -254,54 +250,54 @@
     "privateInvite": {
       "roomName": "Privado · {name}",
       "withUser": "Chat privado com {name}",
-      "privateChatDescription": "Chat privado",
+      "privateChatDescription": "Convidar para um chat privado",
       "accepted": "{name} aceitou o chat privado",
       "rejected": "{name} recusou o convite de chat privado",
-      "userOffline": "O usuário não está online agora",
+      "userOffline": "Essa pessoa não está on-line agora",
       "cooldown": "Você precisa esperar {minutes} min para convidar novamente",
       "cooldownUser": "Você precisa esperar {minutes} min para convidar {name} novamente",
-      "blocked": "Você não pode convidar este usuário",
+      "blocked": "Você não pode convidar esta pessoa",
       "sendError": "Não foi possível enviar o convite privado",
       "modalTitle": "{name} quer conversar com você no privado",
-      "accept": "aceitar",
-      "reject": "recusar",
+      "accept": "Aceitar",
+      "reject": "Recusar",
       "sent": "Convite enviado"
     },
     "settings": {
-      "title": "Configurações do chat",
-      "bubbleTheme": "Tema das bolhas",
+      "title": "Ajustes do chat",
+      "bubbleTheme": "Cor das mensagens",
       "themes": {
-        "neon": "Neon",
+        "neon": "Daisu",
         "pastel": "Pastel",
-        "minimal": "Minimal",
+        "minimal": "Minimalista",
         "custom": "Personalizado"
       },
       "myMessages": "Minhas mensagens",
-      "otherMessages": "Mensagens do outro",
-      "fontSize": "Tamanho da fonte",
+      "otherMessages": "De outras pessoas",
+      "fontSize": "Tamanho do texto",
       "sizes": {
         "small": "Pequena",
         "medium": "Média",
         "large": "Grande"
       },
-      "roomBackground": "Fundo por chat",
+      "roomBackground": "Fundo desta sala",
       "backgroundPlaceholder": "URL do fundo para esta conversa",
       "saveBackground": "Salvar",
       "removeBackground": "Remover",
       "effectsEnabled": "Animações sutis",
-      "textOnlyMode": "Modo só texto",
-      "dataSaverMode": "Economia de dados",
+      "textOnlyMode": "Só texto",
+      "dataSaverMode": "Economizar dados",
       "disableProfileImages": "Não carregar fotos de perfil",
-      "shortcutsHint": "Atalhos: duplo clique ou deslizar em uma mensagem para responder rápido.",
+      "shortcutsHint": "Para responder rápido, clique duas vezes na mensagem ou deslize.",
       "resetDefaults": "Restaurar padrão",
-      "nicknamePrompt": "Apelido para {name} (vazio para remover):"
+      "nicknamePrompt": "Apelido para {name} (vazio para remover)"
     },
     "corrections": {
       "buttonTitle": "Sugerir uma correção",
-      "badge": "{count} correção(ões)",
-      "badgeTooltip": "Ver correções de colegas",
+      "badge": "{count, plural, one {# correção} other {# correções}}",
+      "badgeTooltip": "Ver as correções",
       "modalTitle": "Sugerir uma correção",
-      "viewTitle": "Correções de colegas",
+      "viewTitle": "Correções",
       "originalLabel": "Mensagem original",
       "correctedLabel": "Texto corrigido",
       "correctedPlaceholder": "Escreva a versão corrigida...",
@@ -319,14 +315,14 @@
       "pinToggle": "Fixar/Desfixar",
       "muteToggle": "Silenciar/Ativar som",
       "blockToggle": "Bloquear/Desbloquear",
-      "banUser": "Banir usuário",
-      "banPrompt": "Duração do banimento em minutos (0 para permanente):",
+      "banUser": "Expulsar",
+      "banPrompt": "Minutos fora da sala",
       "banDefaultReason": "Comportamento inadequado",
       "translate": "Traduzir",
       "translateTitle": "Traduzir esta mensagem",
       "editMessage": "Editar",
       "deleteMessage": "Excluir",
-      "deleteConfirm": "Excluir esta mensagem?",
+      "deleteConfirm": "A mensagem vai desaparecer para todos.",
       "editPlaceholder": "Edite sua mensagem...",
       "editSave": "Salvar",
       "editCancel": "Cancelar",
@@ -334,45 +330,43 @@
       "more": "Mais opções",
       "mute": "Silenciar",
       "unmute": "Deixar de silenciar",
-      "block": "Bloquear"
+      "block": "Bloquear",
+      "banHelp": "A pessoa não poderá entrar nem escrever nesta sala. Escreva 0 para que seja permanente."
     },
     "toast": {
       "roomCreated": "Sala criada",
-      "roomError": "Erro ao criar sala",
-      "langSaved": "Idioma alvo: {lang}",
+      "roomError": "Não foi possível criar a sala. Tente novamente.",
+      "langSaved": "Agora você pratica {lang}",
       "reportSent": "Denúncia enviada. Obrigado.",
-      "messageFailed": "Falha ao enviar mensagem",
+      "messageFailed": "Não foi possível enviar a mensagem.",
       "screenshotsDisabled": "Capturas de tela desativadas no chat",
       "messagePinnedBy": "{name} fixou uma mensagem",
-      "userBanned": "Usuário banido",
-      "userBannedWithReason": "Usuário banido: {reason}",
-      "userBannedForMinutes": "Usuário banido por {minutes} minutos",
-      "userBannedPermanent": "Usuário banido permanentemente",
-      "youWereBanned": "Você foi banido desta sala: {reason}",
-      "noReason": "Sem motivo informado",
-      "userUnbanned": "Usuário desbanido",
+      "userBannedForMinutes": "Expulsão aplicada por {minutes, plural, one {# minuto} other {# minutos}}",
+      "userBannedPermanent": "Expulsão permanente aplicada",
+      "youWereBanned": "Expulsaram você desta sala: {reason}",
+      "noReason": "sem motivo informado",
       "userMentionedYou": "{name} mencionou você",
       "messagePinned": "Mensagem fixada",
       "insufficientPermissions": "Permissões insuficientes",
       "messageUnpinned": "Mensagem desfixada",
       "unpinError": "Erro ao desfixar",
-      "banUserError": "Erro ao banir usuário",
-      "userBlocked": "Usuário bloqueado",
-      "userMuted": "Usuário silenciado",
+      "banUserError": "Não foi possível expulsar. Tente novamente.",
+      "userBlocked": "Pessoa bloqueada",
+      "userMuted": "Você não verá mais as mensagens dessa pessoa",
       "preferencesUpdated": "Preferências atualizadas",
       "moderationUpdateError": "Não foi possível atualizar a moderação",
       "backgroundUpdated": "Fundo atualizado para este chat",
       "backgroundCleared": "Fundo removido deste chat",
       "settingsReset": "Configurações restauradas",
-      "following": "Agora você segue este usuário",
-      "unfollowed": "Você deixou de seguir este usuário",
+      "following": "Agora você segue esta pessoa",
+      "unfollowed": "Você deixou de seguir esta pessoa",
       "followActionError": "Não foi possível atualizar o status de seguir",
       "roomJoined": "Entrou na sala!",
       "roomLeft": "Saiu da sala",
       "inviteAccepted": "Convite aceito!",
       "inviteDeclined": "Convite recusado",
-      "reportError": "Erro ao enviar denúncia",
-      "langError": "Erro ao salvar o idioma",
+      "reportError": "Não foi possível enviar a denúncia. Tente novamente.",
+      "langError": "Não foi possível salvar o idioma. Tente novamente.",
       "messageEdited": "Mensagem editada",
       "messageEditError": "Não foi possível editar a mensagem",
       "messageDeleted": "Mensagem excluída",
@@ -410,24 +404,24 @@
     },
     "roomInvite": {
       "title": "Convidar para a sala",
-      "searchPlaceholder": "Buscar usuários...",
+      "searchPlaceholder": "Buscar pessoas",
       "invite": "Convidar",
       "invited": "Convidado",
       "inviting": "Convidando...",
-      "noResults": "Nenhum usuário encontrado",
-      "errorInviting": "Erro ao enviar convite",
+      "noResults": "Não há ninguém com esse nome.",
+      "errorInviting": "Não foi possível enviar o convite. Tente novamente.",
       "noUsers": "Nenhum usuário encontrado",
       "typeToSearch": "Digite pelo menos 2 letras para buscar"
     },
     "roomMembers": {
-      "title": "Membros da sala",
-      "empty": "Sem membros",
-      "owner": "Dono",
+      "title": "Pessoas na sala",
+      "empty": "Ninguém entrou ainda.",
+      "owner": "Criou a sala",
       "member": "Membro",
       "count": "{count} membros",
-      "moderator": "Moderador",
-      "makeModerator": "Tornar moderador",
-      "removeModerator": "Remover moderador"
+      "moderator": "Modera",
+      "makeModerator": "Dar moderação",
+      "removeModerator": "Tirar moderação"
     },
     "modPanel": {
       "title": "Moderação",
@@ -440,86 +434,132 @@
       "until": "Até {date}",
       "forever": "Permanente",
       "unban": "Readmitir"
-    }
+    },
+    "writeFirst": "Esta pessoa só recebe mensagens de quem ela escreve primeiro."
   },
   "Dashboard": {
-    "title": "Painel Admin",
-    "subtitle": "Daisu Language Learning Platform",
+    "title": "Administração",
+    "subtitle": "Denúncias, pessoas, salas e moderação",
     "refresh": "Atualizar",
     "tabs": {
       "overview": "Resumo",
-      "users": "Usuários",
+      "users": "Pessoas",
       "rooms": "Salas",
       "messages": "Mensagens",
       "reports": "Denúncias",
       "moderation": "Moderação"
     },
     "overview": {
-      "users": "Usuários",
+      "users": "Pessoas",
       "rooms": "Salas",
       "messages": "Mensagens",
       "reports": "Denúncias pendentes",
-      "langDistribution": "Distribuição de idiomas (salas)",
       "noLang": "Sem idioma",
-      "rooms_count": "{count} salas ({pct}%)",
-      "noData": "Sem dados disponíveis",
-      "topUsersTitle": "Top 10 usuários",
-      "msgsShort": "{count} msgs",
-      "activeUsersTitle": "Usuários ativos",
-      "period24h": "Últimas 24h",
+      "noData": "Ainda não há dados.",
+      "topUsersTitle": "Quem mais escreve",
+      "msgsShort": "{count, plural, one {# mensagem} other {# mensagens}}",
+      "activeUsersTitle": "Pessoas ativas",
+      "period24h": "Últimas 24 horas",
       "period7d": "Última semana",
       "period30d": "Último mês",
-      "usersCount": "{count} usuários",
+      "usersCount": "{count, plural, one {# pessoa} other {# pessoas}}",
       "messagesPerRoomTitle": "Mensagens por sala",
-      "languageDistributionTitle": "Distribuição de idiomas",
-      "messagesPct": "{count} msgs ({pct}%)"
+      "languageDistributionTitle": "Mensagens por idioma",
+      "messagesPct": "{count} ({pct}%)",
+      "newUsers": "Novos (7 dias)",
+      "newUsersTitle": "Gente nova nesta semana",
+      "pending": "{count, plural, one {Há # denúncia para revisar} other {Há # denúncias para revisar}}",
+      "review": "Revisar"
     },
     "users": {
-      "search": "Buscar usuário...",
-      "admin": "ADMIN",
-      "banned": "BANIDO",
+      "search": "Buscar por nome ou e-mail",
+      "admin": "Administração",
+      "banned": "Conta suspensa",
       "edit": "Editar",
-      "toggleAdmin": "Alternar admin",
-      "ban": "Banir",
-      "unban": "Desbanir",
-      "delete": "Excluir",
-      "deleteConfirm": "Excluir este usuário?",
+      "ban": "Suspender conta",
+      "unban": "Reativar conta",
+      "delete": "Excluir conta",
+      "deleteConfirm": "Excluir a conta de {name} e tudo o que escreveu? Não é possível desfazer.",
       "softDeleted": "EXCLUÍDO",
-      "adminConfirm": "Alterar a permissão de administração de {name}?"
+      "show": "Mostrar",
+      "none": "Ninguém corresponde.",
+      "dates": "Entrou em {joined} · Última atividade {seen}",
+      "kinds": {
+        "all": "Todas",
+        "new": "Novas",
+        "admins": "Administração",
+        "banned": "Suspensas"
+      },
+      "deleteTitle": "Excluir a conta",
+      "makeAdmin": "Dar permissão de administração",
+      "removeAdmin": "Remover permissão de administração",
+      "makeAdminConfirm": "{name} poderá ver e-mails, denúncias e mensagens, e suspender ou excluir contas.",
+      "removeAdminConfirm": "{name} deixará de ter acesso a esta página."
     },
     "rooms": {
-      "delete": "Excluir",
-      "deleteConfirm": "Excluir esta sala?",
+      "delete": "Excluir sala",
+      "deleteConfirm": "Excluir “{name}”?",
       "openChat": "Chat aberto",
-      "msgs": "{count} msgs"
+      "msgs": "{count, plural, one {# mensagem} other {# mensagens}}",
+      "deleteText": "Todas as mensagens também são excluídas. Não pode ser desfeito."
     },
     "reports": {
-      "empty": "Sem denúncias pendentes",
+      "empty": "Não há denúncias",
       "by": "Denunciado por:",
       "author": "Autor:",
       "resolve": "Resolver",
       "dismiss": "Descartar",
       "deleteMessage": "Apagar mensagem",
-      "profile": "Perfil denunciado"
+      "profile": "Perfil",
+      "status": {
+        "pending": "Pendente",
+        "resolved": "Resolvida",
+        "dismissed": "Descartada"
+      },
+      "reasons": {
+        "spam": "Spam",
+        "offensive": "Conteúdo ofensivo",
+        "harassment": "Assédio",
+        "inappropriate": "Inapropriado",
+        "other": "Outro"
+      },
+      "inRoom": "Mensagem na sala {room}",
+      "inDirect": "Mensagem direta",
+      "avatar": "Foto de perfil",
+      "cover": "Capa",
+      "forgotten": "A cópia já foi apagada: ela é guardada até 90 dias depois de encerrar a denúncia.",
+      "removePhoto": "Remover a foto atual",
+      "ban": "Suspender conta",
+      "banConfirm": "{name} não poderá entrar até você reativar a conta.",
+      "editProfile": "Editar perfil",
+      "reopen": "Reabrir"
     },
     "editUser": {
-      "title": "Editar usuário",
+      "title": "Editar conta",
       "name": "Nome",
       "email": "Email",
       "image": "Foto",
       "imageUpload": "Enviar imagem",
       "bio": "Bio",
       "country": "País",
-      "nativeLang": "Idioma nativo",
-      "targetLang": "Idioma alvo",
+      "nativeLang": "Fala",
+      "targetLang": "Aprende",
       "level": "Nível",
-      "save": "Salvar"
+      "save": "Salvar",
+      "cover": "Capa",
+      "imageRemove": "Remover",
+      "none": "Não indicado",
+      "interests": "Interesses, separados por vírgulas",
+      "isPublic": "Perfil público",
+      "birthDate": "Corrigir a data de nascimento",
+      "birthDateSave": "Corrigir",
+      "birthDateHint": "A data salva não é mostrada. A mudança fica no registro e fecha as conexões abertas dessa pessoa."
     },
     "editRoom": {
       "title": "Editar sala",
       "name": "Nome",
       "description": "Descrição",
-      "prompt": "Prompt do dia",
+      "prompt": "Tema do dia",
       "language": "Idioma",
       "noLanguage": "Sem idioma",
       "level": "Nível",
@@ -527,55 +567,76 @@
       "type": "Tipo",
       "save": "Salvar",
       "types": {
-        "public": "Público",
-        "private": "Privado",
+        "public": "Pública",
+        "private": "Privada",
         "daily": "Temático diário"
-      },
-      "languages": {
-        "es": "🇪🇸 Espanhol",
-        "en": "🇬🇧 Inglês",
-        "pt": "🇧🇷 Português"
       }
     },
     "moderation": {
-      "floodTitle": "Detecção de flood",
+      "floodTitle": "Muitas mensagens seguidas",
       "floodSuspicious": "{count} usuários suspeitos detectados",
       "floodRoomStat": "em #{room} ({count} msgs em 5 min)",
       "suspiciousCount": "{count} suspeito(s)",
-      "noSpam": "Nenhum spam detectado",
+      "noSpam": "Ninguém está enviando mensagens demais.",
       "messagesIn5Min": "{count} mensagens em 5 min",
-      "review": "Revisar",
-      "auditLogTitle": "Log de auditoria",
+      "auditLogTitle": "Registro de ações",
       "noAudit": "Nenhuma ação registrada",
       "table": {
-        "moderator": "Moderador",
+        "moderator": "Quem",
         "action": "Ação",
-        "user": "Usuário",
+        "user": "Pessoa",
         "room": "Sala",
         "date": "Data"
       },
       "bannedWordsTitle": "Palavras proibidas",
-      "bannedWordPlaceholder": "Adicionar palavra proibida...",
+      "bannedWordPlaceholder": "Adicionar uma palavra",
       "addWordButton": "Adicionar",
-      "bannedWordsHelp": "As palavras serão detectadas automaticamente nas mensagens",
-      "confirmBanSpam": "Banir {name} por spam? Esta ação pode ser revertida.",
+      "bannedWordsHelp": "As mensagens com estas palavras são marcadas para revisão.",
+      "confirmBanSpam": "{name} não poderá entrar até você reativar a conta.",
       "bannedSuccess": "{name} foi banido",
       "enterWord": "Digite uma palavra",
       "wordAdded": "\"{word}\" adicionada à lista de proibidas",
-      "addWordError": "Erro ao adicionar palavra"
+      "addWordError": "Erro ao adicionar palavra",
+      "removeWord": "Remover “{word}”",
+      "actions": {
+        "grant_admin": "Deu permissão de administração",
+        "revoke_admin": "Tirou permissão de administração",
+        "ban_account": "Suspendeu a conta",
+        "unban_account": "Reativou a conta",
+        "edit_profile": "Editou o perfil",
+        "delete_account": "Excluiu a conta",
+        "edit_room": "Editou a sala",
+        "delete_room": "Excluiu uma sala",
+        "delete_message": "Apagou uma mensagem",
+        "delete_direct_message": "Apagou uma mensagem direta denunciada",
+        "report_resolved": "Resolveu uma denúncia",
+        "report_dismissed": "Descartou uma denúncia",
+        "report_pending": "Reabriu uma denúncia",
+        "add_banned_word": "Adicionou uma palavra proibida",
+        "remove_banned_word": "Removeu uma palavra proibida",
+        "role_moderator": "Nomeou moderador",
+        "role_member": "Tirou a moderação",
+        "ban_user": "Expulsou da sala",
+        "unban_user": "Readmitiu na sala",
+        "voice_silence": "Mudou o silêncio na chamada",
+        "cancel_event": "Cancelou um evento",
+        "announcement": "Mudou o anúncio",
+        "correct_birth_date": "Corrigiu a data de nascimento"
+      }
     },
     "toast": {
-      "updated": "Usuário atualizado",
-      "deleted": "Usuário excluído",
-      "banned": "Usuário banido",
-      "unbanned": "Usuário desbanido",
+      "updated": "Conta atualizada",
+      "deleted": "Conta excluída",
+      "banned": "Conta suspensa",
+      "unbanned": "Conta reativada",
       "roomUpdated": "Sala atualizada",
       "roomDeleted": "Sala excluída",
-      "error": "Não foi possível concluir a ação",
+      "error": "Não foi possível concluir. Tente novamente.",
       "analyzticError": "Erro ao carregar analytics",
       "invalidImage": "Selecione um arquivo de imagem válido",
-      "imageTooLarge": "A imagem é muito grande (máx. 5 MB)",
-      "imageReadError": "Não foi possível ler a imagem"
+      "imageReadError": "Não foi possível ler a imagem",
+      "reportUpdated": "Denúncia atualizada",
+      "announced": "Anúncio atualizado"
     },
     "close": "Fechar",
     "messages": {
@@ -593,56 +654,58 @@
         "warning": "Atenção",
         "error": "Erro"
       }
-    }
+    },
+    "loadError": "Não foi possível carregar. Tente novamente.",
+    "retry": "Tentar novamente"
   },
   "ProfilePage": {
-    "editButton": "Editar",
+    "editButton": "Editar perfil",
     "saveButton": "Salvar",
     "cancelButton": "Cancelar",
     "since": "Membro desde {date}",
-    "lastActive": "Ativo há {hours}h",
     "coverChange": "Mudar capa",
-    "adminBadge": "ADMIN",
+    "adminBadge": "Administração",
     "stats": {
       "messagesWeek": "Mensagens esta semana",
       "uniqueWords": "Palavras novas",
       "longestSentence": "{count} palavras",
       "corrections": "Correções dadas",
       "longestLabel": "Frase mais longa",
-      "totalMessages": "Total de mensagens",
-      "streakDays": "Sequência (dias)",
-      "correctionsTotal": "Correções",
-      "uniqueWordsTotal": "Palavras únicas"
+      "totalMessages": "Mensagens enviadas",
+      "streakDays": "Dias seguidos",
+      "correctionsTotal": "Correções feitas",
+      "uniqueWordsTotal": "Palavras diferentes esta semana"
     },
     "tabs": {
       "overview": "Resumo",
       "connections": "Conexões",
-      "privacy": "Privacidade",
-      "customization": "Personalização",
+      "privacy": "Conta e privacidade",
       "stats": "Estatísticas",
       "achievements": "Conquistas"
     },
     "overview": {
       "favoriteRooms": "Salas favoritas",
       "languagesPracticed": "Idiomas praticados",
-      "msgs": "{count} msgs"
+      "msgs": "{count, plural, one {# mensagem} other {# mensagens}}",
+      "otherLanguage": "Outro idioma"
     },
     "connections": {
-      "followers": "👥 Seguidores ({count})",
-      "noFollowers": "Você ainda não tem seguidores",
-      "blockedUsers": "⛔ Usuários bloqueados ({count})",
+      "followers": "Seguidores ({count})",
+      "noFollowers": "Você ainda não tem seguidores.",
+      "blockedUsers": "Usuários bloqueados ({count})",
       "unblock": "Desbloquear",
-      "profileViews": "👁️ Quem viu seu perfil ({count})",
-      "unblocked": "Usuário desbloqueado"
+      "profileViews": "Quem viu seu perfil ({count})",
+      "unblocked": "Usuário desbloqueado",
+      "findPeople": "Buscar pessoas"
     },
     "privacy": {
-      "title": "Privacidade do perfil",
+      "title": "Privacidade",
       "privateBadge": "Privado",
       "profileStatus": "Perfil {status}",
       "publicState": "Público",
       "privateState": "Privado",
-      "publicDesc": "Outros usuários podem ver seu perfil",
-      "privateDesc": "Somente você pode ver seu perfil",
+      "publicDesc": "Qualquer pessoa com conta pode ver seu perfil.",
+      "privateDesc": "Só você vê seu perfil completo. As outras pessoas veem seu nome, sua foto e sua posição na classificação.",
       "makePrivate": "Tornar privado",
       "makePublic": "Tornar público",
       "hideOldMessagesTitle": "Ocultar mensagens antigas",
@@ -650,11 +713,11 @@
       "hideOldMessagesOff": "Todas as suas mensagens estão visíveis",
       "showAll": "Mostrar tudo",
       "hide": "Ocultar",
-      "notificationsTitle": "🔔 Notificações",
+      "notificationsTitle": "Notificações",
       "notificationsDesc": "As opções de notificação ficam na sua conta do sistema",
       "oldMessagesHidden": "Mensagens antigas ocultadas",
       "oldMessagesVisible": "Mensagens antigas visíveis",
-      "changePasswordTitle": "🔑 Alterar senha",
+      "changePasswordTitle": "Alterar senha",
       "currentPasswordPlaceholder": "Senha atual",
       "newPasswordPlaceholder": "Nova senha",
       "confirmPasswordPlaceholder": "Confirmar nova senha",
@@ -664,12 +727,12 @@
       "changePasswordErrorMismatch": "As senhas não coincidem",
       "changePasswordErrorCurrent": "Senha atual incorreta",
       "changePasswordError": "Erro ao alterar a senha",
-      "exportDataTitle": "📦 Exportar meus dados",
+      "exportDataTitle": "Exportar meus dados",
       "exportDataDesc": "Baixe uma cópia de todas as suas mensagens e atividades.",
       "exportData": "Exportar dados",
       "exportDataSuccess": "Sua exportação está pronta!",
       "exportDataError": "Erro ao exportar dados",
-      "deleteAccountTitle": "⚠️ Excluir conta",
+      "deleteAccountTitle": "Excluir conta",
       "deleteAccountDesc": "Exclua permanentemente sua conta e todos os seus dados.",
       "deleteAccount": "Excluir conta",
       "deleteAccountConfirm": "Tem certeza?",
@@ -682,44 +745,36 @@
       "deleteAccountCancelButton": "Cancelar",
       "deleteAccountError": "Erro ao excluir a conta. Tente novamente.",
       "deleteAccountEmailMismatch": "O e-mail não corresponde",
-      "exportDataButton": "Exportar meus dados"
-    },
-    "customization": {
-      "bubbleColor": "🎨 Cor da bolha"
-    },
-    "social": {
-      "public": "O perfil agora é público",
-      "private": "O perfil agora é privado"
+      "exportDataButton": "Exportar meus dados",
+      "publicTitle": "Perfil público",
+      "nowPublic": "Seu perfil agora é público",
+      "nowPrivate": "Seu perfil agora é privado",
+      "passwordHint": "Mínimo de 8 caracteres."
     },
     "sections": {
-      "bio": "Bio",
+      "bio": "Sobre você",
       "location": "País",
-      "email": "Email",
       "languages": "Idiomas",
-      "interests": "Interesses",
-      "tandemGoal": "O que procuro em um tandem?"
+      "interests": "Interesses"
     },
     "bio": {
       "placeholder": "Conte-nos sobre você...",
-      "empty": "Sem bio ainda"
+      "empty": "Você ainda não escreveu nada sobre você."
     },
     "country": {
-      "placeholder": "ex: 🇧🇷 Brasil",
-      "empty": "—"
+      "placeholder": "Por exemplo, Argentina"
     },
     "langs": {
-      "native": "🗣 Idioma nativo",
-      "target": "🎯 Idioma alvo",
-      "level": "📊 Nível CEFR",
-      "selectLang": "— selecionar —",
-      "es": "🇪🇸 Espanhol",
-      "en": "🇬🇧 Inglês",
-      "pt": "🇧🇷 Português"
+      "native": "Falo",
+      "target": "Aprendo",
+      "level": "Nível",
+      "selectLang": "Escolha um idioma",
+      "levelHint": "Seu nível no idioma que aprende, de A1 (começando) a C2 (quase nativo)."
     },
     "interests": {
-      "add": "Adicionar interesse...",
-      "addButton": "+",
-      "noInterests": "Sem interesses ainda",
+      "add": "Adicione um interesse",
+      "addButton": "Adicionar interesse",
+      "noInterests": "Você ainda não adicionou interesses.",
       "s0": "anime",
       "s1": "futebol",
       "s2": "viagens",
@@ -733,42 +788,38 @@
       "s10": "política",
       "s11": "filmes",
       "s12": "arte",
-      "s13": "fotografia"
-    },
-    "tandemGoal": {
-      "placeholder": "Ex: Quero praticar conversação diária, melhorar minha escrita, falar sobre anime...",
-      "empty": "Não descrito ainda"
+      "s13": "fotografia",
+      "remove": "Remover {tag}"
     },
     "toast": {
       "saved": "Perfil atualizado",
       "error": "Erro ao salvar",
-      "invalidImage": "Selecione uma imagem válida",
-      "imageTooLarge": "A imagem é muito grande (máx. 5 MB)"
-    },
-    "audio": {
-      "available": "Áudio disponível"
+      "invalidImage": "Selecione uma imagem válida"
     },
     "statsTab": {
       "title": "Painel de estatísticas",
       "messagesSent": "Mensagens enviadas",
       "wordsSent": "Palavras enviadas",
-      "streak": "Sequência atual",
-      "uniqueWords": "Palavras únicas",
-      "longestSentence": "Frase mais longa (palavras)",
-      "weeklyDigest": "Resumo semanal",
+      "streak": "Dias seguidos",
+      "uniqueWords": "Palavras diferentes esta semana",
+      "longestSentence": "Palavras na sua frase mais longa",
+      "weeklyDigest": "Esta semana",
       "messagesThisWeek": "Mensagens esta semana",
-      "vocabThisWeek": "Vocabulário novo",
+      "vocabThisWeek": "Palavras salvas esta semana",
       "currentStreak": "Sequência atual",
       "days": "dias",
       "mostActiveRoom": "Sala mais ativa",
-      "languageDistribution": "Distribuição de idiomas",
-      "heatmapTitle": "Atividade (365 dias)",
-      "progressTitle": "Progresso semanal (12 semanas)",
+      "languageDistribution": "Idiomas que você praticou",
+      "heatmapTitle": "Seu último ano",
+      "progressTitle": "Últimas 12 semanas",
       "messages": "Mensagens",
       "vocabulary": "Vocabulário",
       "noData": "Ainda não há estatísticas. Comece a conversar para ver seu progresso!",
       "less": "Menos",
-      "more": "Mais"
+      "more": "Mais",
+      "error": "Não foi possível carregar. Tente novamente.",
+      "week": "Semana",
+      "heatmapSummary": "{total, plural, one {# mensagem} other {# mensagens}} em {days, plural, one {# dia} other {# dias}} do último ano"
     },
     "achievements": {
       "title": "Conquistas",
@@ -777,9 +828,9 @@
       "xpProgress": "{xp} XP",
       "xpToNext": "{remaining} XP para o próximo nível",
       "earnedOn": "Obtido em {date}",
-      "noAchievements": "Sem conquistas ainda. Continue praticando!",
+      "noAchievements": "Você ainda não tem conquistas. A primeira chega com sua primeira mensagem.",
       "earned": "Obtido",
-      "locked": "Bloqueado",
+      "locked": "Ainda não",
       "categories": {
         "all": "Todos",
         "chat": "Chat",
@@ -788,7 +839,10 @@
         "social": "Social",
         "special": "Especial"
       },
-      "xpReward": "+{xp} XP"
+      "xpReward": "+{xp} XP",
+      "show": "Mostrar",
+      "count": "{earned} de {total} conquistadas",
+      "none": "Não há conquistas deste tipo."
     },
     "membership": {
       "title": "Assinatura",
@@ -797,15 +851,22 @@
       "upgrade": "Fazer upgrade",
       "upgradeHint": "Melhore seu plano para traduzir mais mensagens por dia.",
       "expiresAt": "Expira em {date}"
-    }
+    },
+    "editTitle": "Editar perfil",
+    "name": "Nome",
+    "photoChange": "Trocar foto",
+    "sectionsLabel": "Seções do perfil",
+    "empty": "Não informado",
+    "loadError": "Não foi possível carregar. Tente novamente."
   },
   "News": {
     "title": "Notícias e dicas",
-    "subtitle": "Truques de idiomas e novidades do Daisu",
+    "subtitle": "Dicas de idiomas, notícias do mundo e novidades do Daisu",
     "filter": {
       "all": "Tudo",
       "tips": "Dicas",
-      "updates": "Novidades"
+      "updates": "Novidades",
+      "news": "Notícias"
     },
     "practiceNow": "Praticar no chat",
     "follow": {
@@ -842,6 +903,25 @@
         "title": "O Daisu está de cara nova",
         "content": "Novo logo, novas ilustrações e uma página inicial em que você pode brincar antes de se cadastrar. E já estamos no Instagram e no TikTok."
       }
+    },
+    "show": "Mostrar",
+    "read": "Ler a notícia",
+    "learn": "Para aprender em {language}",
+    "audio": {
+      "title": "Ouça",
+      "label": "Áudio de “{title}”",
+      "transcript": "Transcrição",
+      "voice": "Voz gerada com IA."
+    },
+    "source": {
+      "title": "{count, plural, one {Fonte} other {Fontes}}",
+      "from": "Fonte: {outlet}",
+      "summary": "Resumo escrito pelo Daisu.",
+      "adapted": "Adaptado pelo Daisu.",
+      "translated": "Traduzido pelo Daisu.",
+      "license": "Licença:",
+      "translator": "Tradução para o espanhol: {name}",
+      "ours": "Nosso texto é publicado sob a licença"
     }
   },
   "Acknowledgments": {
@@ -866,23 +946,24 @@
     "finalMessage": "Obrigado por fazer parte da família Daisu!"
   },
   "LanguagesPage": {
-    "title": "Explorar Idiomas",
-    "subtitle": "Idiomas disponíveis na plataforma",
-    "searchPlaceholder": "Buscar idioma...",
-    "startLearning": "Começar a aprender",
-    "speakers": "falantes nativos",
+    "title": "Idiomas",
+    "subtitle": "Escolha qual você quer praticar hoje.",
+    "startLearning": "Começar",
     "langs": {
       "es": {
         "name": "Espanhol",
-        "description": "O idioma mais falado na América Latina e na Espanha."
+        "description": "O idioma mais falado na América Latina e na Espanha.",
+        "speakers": "Mais de 500 milhões de falantes"
       },
       "en": {
         "name": "Inglês",
-        "description": "O idioma global dos negócios, ciência e cultura."
+        "description": "O idioma global dos negócios, ciência e cultura.",
+        "speakers": "Mais de 1 bilhão de falantes"
       },
       "pt": {
         "name": "Português",
-        "description": "Falado no Brasil, Portugal e países da África."
+        "description": "Falado no Brasil, Portugal e países da África.",
+        "speakers": "Mais de 230 milhões de falantes"
       }
     },
     "intro": {
@@ -899,16 +980,16 @@
   "Resources": {
     "title": "Recursos",
     "subtitle": "Escolha uma categoria para explorar",
-    "textbooks": "Livros de Texto",
+    "textbooks": "Livros e manuais",
     "textbooksDesc": "Encontre gramática estruturada e leituras interessantes.",
-    "videos": "Aulas em Vídeo",
+    "videos": "Aulas em vídeo",
     "videosDesc": "Aprenda com explicações visuais e prática de áudio nativo.",
-    "articles": "Artigos de Estudo",
+    "articles": "Artigos",
     "articlesDesc": "Leia sobre métodos de estudo de idiomas e dicas culturais.",
-    "links": "Links Úteis",
+    "links": "Links úteis",
     "linksDesc": "Descubra sites e ferramentas recomendadas para aprender idiomas.",
-    "exploreButton": "Explorar",
-    "count": "{count} recomendados"
+    "count": "{count} recomendados",
+    "newTab": "Abre em outra aba"
   },
   "MembershipPage": {
     "title": "Planos de Assinatura",
@@ -937,7 +1018,7 @@
     "premiumFeature2": "Traduções de mensagens sem limite"
   },
   "AboutPage": {
-    "title": "Sobre Nós",
+    "title": "Sobre nós",
     "subtitle": "O Daisu é uma plataforma de intercâmbio de idiomas que conecta pessoas de todo o mundo para aprender idiomas por meio de conversas reais.",
     "missionTitle": "Nossa missão",
     "missionDesc": "Democratizar o acesso ao aprendizado de idiomas, tornando fácil e gratuito para todas as pessoas se conectarem com falantes nativos, quebrando as barreiras linguísticas.",
@@ -1014,7 +1095,7 @@
   },
   "TermsPage": {
     "title": "Termos de Serviço",
-    "updated": "Última atualização: fevereiro 2026",
+    "updated": "Última atualização: dezembro de 2026",
     "sections": {
       "s0": {
         "title": "1. Aceitação dos termos",
@@ -1026,7 +1107,7 @@
       },
       "s2": {
         "title": "3. Registro e contas",
-        "content": "Para acessar certos recursos, você deve criar uma conta. Você é responsável por manter a confidencialidade de sua senha e todas as atividades que ocorram em sua conta."
+        "content": "Para usar o Daisu você precisa ter pelo menos 16 anos e informar sua data de nascimento real. Para acessar certas funcionalidades, é preciso criar uma conta. Você é responsável por manter a confidencialidade da sua senha e por todas as atividades que ocorram na sua conta. Uma pessoa adulta não pode iniciar uma conversa privada com alguém de 16 ou 17 anos: precisa esperar que essa pessoa escreva primeiro."
       },
       "s3": {
         "title": "4. Conduta do usuário",
@@ -1069,41 +1150,44 @@
     "sections": {
       "s0": {
         "title": "1. Informações que coletamos",
-        "content": "Coletamos informações que você fornece diretamente, como quando você cria uma conta (nome, e-mail, senha), preenche seu perfil (idioma nativo, idiomas que aprende, biografia) ou se comunica conosco. Também guardamos as mensagens e as mensagens de voz que você envia, até que você as apague ou exclua sua conta. As chamadas de voz passam pelo nosso servidor, mas não são gravadas. Se alguém denunciar uma mensagem, de texto ou de voz, ela pode ser revisada por quem modera a sala ou administra o Daisu."
+        "content": "Coletamos informações que você fornece diretamente, como quando você cria uma conta (nome, e-mail, senha), preenche seu perfil (idioma nativo, idiomas que aprende, biografia) ou se comunica conosco. Também pedimos sua data de nascimento para verificar que você tem pelo menos 16 anos e proteger quem tem 16 ou 17: não a mostramos a ninguém e ela é apagada com a sua conta. Também guardamos as mensagens, as fotos e as mensagens de voz que você envia, até que você as apague ou exclua sua conta. Removemos os dados ocultos das fotos, como a localização. As chamadas de voz passam pelo nosso servidor, mas não são gravadas."
       },
       "s1": {
         "title": "2. Como usamos suas informações",
         "content": "Usamos as informações coletadas para: fornecer, manter e melhorar nossos serviços; personalizar sua experiência na plataforma; comunicar-se com você sobre sua conta e atualizações; e garantir a segurança da plataforma."
       },
       "s2": {
-        "title": "3. Compartilhamento de informações",
-        "content": "Não vendemos, trocamos ou transferimos para terceiros suas informações de identificação pessoal. Isso não inclui terceiros de confiança que nos auxiliam na operação de nossa plataforma, desde que concordem em manter esta informação confidencial."
+        "title": "3. Denúncias e conversas privadas",
+        "content": "O painel de administração não permite ler suas conversas privadas. Ele só mostra o que alguém denuncia: a mensagem, a foto ou a mensagem de voz e, se quem denuncia aceitar, até 5 mensagens anteriores e 5 posteriores. Nas salas, quem as modera também vê. Ao denunciar, guardamos uma cópia, que é mantida mesmo que o original seja editado ou apagado. A cópia é excluída 90 dias depois de encerrar a denúncia, ou antes se for excluída a conta de quem escreveu ou de quem denunciou."
       },
       "s3": {
-        "title": "4. Segurança",
-        "content": "Implementamos medidas de segurança adequadas para proteger suas informações pessoais. No entanto, nenhum método de transmissão pela Internet é 100% seguro, por isso não podemos garantir sua segurança absoluta."
+        "title": "4. Compartilhamento de informações",
+        "content": "Não vendemos, trocamos ou transferimos para terceiros suas informações de identificação pessoal. Isso não inclui terceiros de confiança que nos auxiliam na operação de nossa plataforma, desde que concordem em manter esta informação confidencial."
       },
       "s4": {
-        "title": "5. Cookies",
-        "content": "Usamos cookies para melhorar sua experiência em nossa plataforma. Você pode configurar seu navegador para recusar cookies, embora isso possa afetar algumas funcionalidades do site."
+        "title": "5. Segurança",
+        "content": "Implementamos medidas de segurança adequadas para proteger suas informações pessoais. No entanto, nenhum método de transmissão pela Internet é 100% seguro, por isso não podemos garantir sua segurança absoluta."
       },
       "s5": {
-        "title": "6. Seus direitos",
-        "content": "Você tem o direito de acessar, corrigir ou excluir suas informações pessoais. Você pode atualizar seus dados na página de perfil ou entrar em contato conosco diretamente."
+        "title": "6. Cookies",
+        "content": "Usamos cookies para melhorar sua experiência em nossa plataforma. Você pode configurar seu navegador para recusar cookies, embora isso possa afetar algumas funcionalidades do site."
       },
       "s6": {
-        "title": "7. Alterações a esta política",
+        "title": "7. Seus direitos",
+        "content": "Você tem o direito de acessar, corrigir ou excluir suas informações pessoais. Você pode atualizar seus dados na página de perfil ou entrar em contato conosco diretamente."
+      },
+      "s7": {
+        "title": "8. Alterações a esta política",
         "content": "Podemos atualizar esta política de privacidade periodicamente. Avisaremos você sobre alterações significativas publicando a nova política nesta página."
       }
     }
   },
   "QuizPage": {
-    "title": "Quiz Diário",
+    "title": "Quiz diário",
     "subtitle": "Pratique todo dia e evolua seu nível",
-    "loading": "Carregando quiz...",
     "errorLoad": "Não foi possível carregar o quiz. Tente novamente.",
     "noQuiz": "Nenhum quiz disponível para hoje. Volte mais tarde.",
-    "errorSubmit": "Erro ao enviar respostas. Tente novamente.",
+    "errorSubmit": "Não foi possível enviar suas respostas. Elas continuam aqui: tente de novo.",
     "retry": "Tentar novamente",
     "tab": {
       "quiz": "Quiz de hoje",
@@ -1113,7 +1197,7 @@
     "next": "Próxima",
     "finish": "Finalizar",
     "submitting": "Enviando...",
-    "alreadyAttempted": "Você já completou o quiz de hoje. Volte amanhã.",
+    "alreadyAttempted": "Amanhã tem um quiz novo.",
     "questionType": {
       "translate": "Tradução",
       "fill_blank": "Preencher",
@@ -1126,7 +1210,9 @@
       "tryAgain": "Continue praticando",
       "corrections": "Revisão das respostas",
       "yourAnswer": "Sua resposta",
-      "correctAnswer": "Resposta correta"
+      "correctAnswer": "Resposta correta",
+      "right": "Correta",
+      "wrong": "Incorreta"
     },
     "history": {
       "empty": "Não foi possível carregar o histórico",
@@ -1136,52 +1222,55 @@
       "best": "Melhor",
       "total": "Concluídos",
       "correct": "corretas"
-    }
+    },
+    "previous": "Anterior"
   },
   "LoginPage": {
-    "title": "Daisu",
     "subtitle": "Conecte-se com o mundo",
-    "emailPlaceholder": "Endereço de e-mail",
-    "passwordPlaceholder": "Senha",
     "submit": "Entrar",
     "submitting": "Entrando...",
     "noAccount": "Não tem uma conta?",
     "register": "Cadastre-se",
-    "errorInvalid": "Credenciais inválidas",
+    "errorInvalid": "O e-mail ou a senha estão incorretos.",
     "errorGeneric": "Ocorreu um erro ao entrar",
-    "success": "Login realizado com sucesso",
     "forgotPassword": "Esqueceu sua senha?",
     "tagline": "Sua próxima conversa começa aqui",
-    "errorTooMany": "Tentativas demais. Espere um minuto."
+    "errorTooMany": "Tentativas demais. Espere um minuto.",
+    "email": "E-mail",
+    "password": "Senha",
+    "errorBanned": "Esta conta está suspensa. Se você acha que é um erro, escreva para nós."
   },
   "RegisterPage": {
-    "title": "Daisu",
     "subtitle": "Crie sua conta e comece a aprender",
-    "namePlaceholder": "Nome completo",
-    "emailPlaceholder": "Endereço de e-mail",
-    "passwordPlaceholder": "Senha (mínimo 8 caracteres)",
-    "submit": "Criar Conta",
+    "submit": "Criar conta",
     "submitting": "Criando...",
     "hasAccount": "Já tem uma conta?",
-    "login": "Entrar",
-    "errorExists": "O usuário já existe",
+    "login": "Entre",
+    "errorExists": "Já existe uma conta com este e-mail.",
     "errorGeneric": "Erro ao criar a conta",
     "errorNetwork": "Ocorreu um erro. Tente novamente.",
-    "success": "Conta criada com sucesso"
+    "name": "Nome",
+    "email": "E-mail",
+    "password": "Senha",
+    "passwordHint": "Pelo menos 8 caracteres.",
+    "birthDate": "Data de nascimento",
+    "birthDateHint": "O Daisu é a partir dos 16 anos. Ninguém verá sua data.",
+    "errorAge": "Você precisa ter pelo menos 16 anos para usar o Daisu.",
+    "errorTooMany": "Muitas tentativas. Espere um minuto.",
+    "legal": "Ao criar a conta você aceita os <terms>termos</terms> e a <privacy>política de privacidade</privacy>."
   },
   "LeaderboardPage": {
     "title": "Classificação",
-    "subtitle": "Top 20 usuários mais ativos",
+    "subtitle": "As 20 pessoas com mais XP. Ganhe escrevendo, corrigindo e fazendo o quiz.",
     "rank": "Posição",
-    "user": "Usuário",
+    "user": "Nome",
     "level": "Nível",
     "xp": "XP",
     "you": "Você",
-    "loading": "Carregando...",
     "error": "Não foi possível carregar a classificação",
     "empty": "Nenhum dado disponível",
-    "topBadge": "Top {rank}",
-    "xpValue": "{xp} XP"
+    "xpValue": "{xp} XP",
+    "retry": "Tentar novamente"
   },
   "Notifications": {
     "bell": "Notificações",
@@ -1197,37 +1286,46 @@
       "dm_invite": "{name} enviou uma mensagem para você",
       "room_invite": "{name} convidou você para a sala {room}",
       "achievement": "Nova conquista: {achievement}",
-      "event_reminder": "{name} se inscreveu em {event}"
-    }
+      "event_reminder": "{name} se inscreveu em {event}",
+      "event_soon": "“{event}” começa às {time}",
+      "report": "{admin, select, true {Há uma nova denúncia para revisar} other {Há uma nova denúncia em uma sala que você modera}}"
+    },
+    "bellUnread": "Notificações, {count, plural, one {# não lida} other {# não lidas}}"
   },
   "MessagesPage": {
-    "title": "Mensagens diretas",
-    "searchPlaceholder": "Buscar conversa...",
-    "noConversations": "Nenhuma conversa ainda",
+    "title": "Mensagens",
+    "searchPlaceholder": "Buscar conversa",
+    "noConversations": "Você ainda não tem conversas.",
     "selectConversation": "Selecione uma conversa",
     "selectConversationHint": "Escolha um chat da lista para começar",
-    "inputPlaceholder": "Escreva uma mensagem...",
+    "inputPlaceholder": "Escreva uma mensagem",
     "loadMore": "Carregar mais",
     "edited": "editado",
     "edit": "Editar",
     "delete": "Excluir",
     "editingMessage": "Editando",
-    "typing": "{name} está digitando...",
+    "typing": "{name} está digitando…",
     "readReceipt": "Lido",
     "sent": "Enviado",
     "error": "Não foi possível concluir. Tente de novo.",
-    "deleteConfirm": "Excluir esta mensagem?",
+    "deleteConfirm": "A mensagem vai desaparecer para as duas pessoas.",
     "back": "Voltar",
     "cancel": "Cancelar",
-    "send": "Enviar"
+    "send": "Enviar",
+    "report": "Denunciar",
+    "viewProfile": "Ver perfil",
+    "findPeople": "Encontrar com quem conversar",
+    "writeFirst": "Esta pessoa só recebe mensagens de quem ela escreve primeiro.",
+    "loadError": "Não foi possível carregar suas conversas.",
+    "retry": "Tentar novamente"
   },
   "VocabularyPage": {
     "title": "Vocabulário",
-    "subtitle": "Aprenda e revise palavras com flashcards",
+    "subtitle": "Guarde palavras e revise com cartões.",
     "addButton": "Adicionar palavra",
     "reviewButton": "Revisar",
     "deleteWord": "Excluir palavra",
-    "wordCount": "{count} palavras",
+    "wordCount": "{count, plural, one {# palavra} other {# palavras}}",
     "mastery": {
       "0": "Nova",
       "1": "Vista",
@@ -1235,14 +1333,15 @@
       "3": "Dominada"
     },
     "filters": {
-      "search": "Buscar palavra...",
-      "allLangs": "Todas",
-      "allLevels": "Todos",
-      "refresh": "Atualizar"
+      "search": "Buscar uma palavra",
+      "allLangs": "Todos os idiomas",
+      "allLevels": "Todas",
+      "refresh": "Atualizar",
+      "mastery": "Quanto você domina"
     },
     "empty": {
-      "title": "Sem palavras ainda",
-      "subtitle": "Adicione sua primeira palavra para começar a aprender"
+      "title": "Você ainda não salvou palavras",
+      "subtitle": "Adicione a primeira ou salve pelo chat."
     },
     "addWord": {
       "title": "Adicionar palavra",
@@ -1259,24 +1358,34 @@
       "submit": "Salvar"
     },
     "flashcard": {
-      "tapToReveal": "Toque para ver a tradução",
+      "tapToReveal": "Ver a tradução",
       "translation": "Tradução",
       "correct": "Eu sabia",
       "incorrect": "Não sabia",
       "tapCardFirst": "Vire o cartão primeiro para responder",
       "doneTitle": "Revisão concluída!",
       "doneResult": "{correct} de {total} corretas",
-      "close": "Fechar"
+      "close": "Fechar",
+      "progress": "Cartão {current} de {total}"
     },
-    "error": "Não foi possível concluir. Tente de novo."
+    "error": "Não foi possível concluir. Tente de novo.",
+    "added": "Palavra salva",
+    "deleteTitle": "Excluir “{word}”",
+    "loadError": "Não foi possível carregar. Tente novamente.",
+    "retry": "Tentar novamente",
+    "noMatches": "Nenhuma palavra corresponde a esses filtros.",
+    "review": {
+      "title": "{count, plural, one {Você tem # palavra para revisar} other {Você tem # palavras para revisar}}",
+      "text": "São só alguns minutos e ajuda a não esquecer."
+    }
   },
   "EventsPage": {
     "title": "Eventos",
-    "subtitle": "Sessões ao vivo, workshops, desafios e meetups",
+    "subtitle": "Conversas ao vivo, oficinas e encontros para praticar com gente real",
     "tabs": {
       "upcoming": "Próximos",
-      "my": "Meus Eventos",
-      "create": "Criar Evento"
+      "my": "Meus eventos",
+      "create": "Criar evento"
     },
     "searchPlaceholder": "Buscar eventos...",
     "filters": {
@@ -1287,29 +1396,28 @@
       "session": "Sessão",
       "workshop": "Workshop",
       "challenge": "Desafio",
-      "meetup": "Meetup",
-      "ama": "AMA"
+      "meetup": "Encontro",
+      "ama": "Perguntas"
     },
-    "registered": "Inscrito",
-    "hosting": "Organizando",
+    "registered": "Você vai",
+    "hosting": "Você organiza",
     "full": "Lotado",
-    "register": "Inscrever-se",
-    "unregister": "Cancelar inscrição",
+    "register": "Participar",
+    "unregister": "Não vou mais",
     "viewDetails": "Ver detalhes",
     "cancel": "Cancelar evento",
-    "deleteConfirm": "Tem certeza de que deseja cancelar este evento?",
-    "loginRequired": "Entre para criar eventos",
-    "empty": "Nenhum evento próximo. Crie um!",
-    "emptyMy": "Você ainda não tem eventos inscritos ou organizados",
+    "deleteConfirm": "O evento será cancelado para todas as pessoas inscritas.",
+    "empty": "Ainda não há eventos próximos. Que tal organizar o primeiro?",
+    "emptyMy": "Você ainda não participa de nenhum evento.",
     "detail": {
       "starts": "Começa",
       "ends": "Termina",
-      "host": "Anfitrião",
-      "attendees": "Participantes",
-      "attendeeList": "Participantes inscritos"
+      "host": "Organiza",
+      "attendees": "Pessoas",
+      "attendeeList": "Quem vai"
     },
     "create": {
-      "title": "Criar novo evento",
+      "title": "Criar um evento",
       "titleLabel": "Título",
       "titlePlaceholder": "ex. Sessão de conversação em espanhol",
       "descLabel": "Descrição",
@@ -1317,38 +1425,58 @@
       "typeLabel": "Tipo",
       "langLabel": "Idioma",
       "levelLabel": "Nível",
-      "maxAttendeesLabel": "Máx. participantes",
-      "maxAttendeesPlaceholder": "Ilimitado",
-      "startsLabel": "Começa em",
-      "endsLabel": "Termina em",
+      "maxAttendeesLabel": "Máximo de pessoas",
+      "maxAttendeesPlaceholder": "Sem limite",
+      "startsLabel": "Começa",
+      "endsLabel": "Termina",
       "submit": "Criar evento",
       "creating": "Criando...",
-      "errorRequired": "Título, data de início e data de término são obrigatórios",
-      "errorGeneric": "Erro ao criar o evento",
+      "errorGeneric": "Não foi possível criar o evento. Tente de novo.",
       "errorDates": "O fim precisa ser depois do início.",
       "weeklyLabel": "Repetir toda semana no mesmo horário",
       "roomLabel": "Sala onde acontece",
-      "noRoom": "Nenhuma"
+      "noRoom": "Nenhuma",
+      "roomHint": "O roteiro aparece dentro da sala durante a conversa.",
+      "errorPast": "Escolha uma data futura.",
+      "scriptTitle": "Roteiro para quebrar o gelo (opcional)",
+      "scriptHint": "Um tema e algumas perguntas ajudam todo mundo a ter o que dizer.",
+      "topicLabel": "Tema",
+      "topicPlaceholder": "ex.: Viagens que nos mudaram",
+      "questionLabel": "Pergunta {n}",
+      "switchLabel": "Avisar na metade da conversa para mudar de idioma"
     },
     "error": "Não foi possível concluir. Tente de novo.",
     "close": "Fechar",
     "weekly": "Toda semana",
-    "enterRoom": "Entrar na sala"
+    "enterRoom": "Entrar na sala",
+    "joined": "Pronto, avisaremos antes de começar.",
+    "left": "Você saiu do evento.",
+    "created": "Evento criado",
+    "cancelled": "Evento cancelado",
+    "cancelWeekly": "Este evento se repete toda semana: este e todos os próximos serão cancelados.",
+    "people": "{count, plural, =0 {Ninguém ainda} one {# pessoa} other {# pessoas}}",
+    "loading": "Carregando eventos",
+    "loadError": "Não foi possível carregar os eventos.",
+    "retry": "Tentar de novo",
+    "emptySearch": "Nenhum evento corresponde à sua busca.",
+    "script": {
+      "title": "Sobre o que vamos falar",
+      "switch": "Na metade da conversa mudamos de idioma"
+    }
   },
   "ForgotPasswordPage": {
-    "title": "Daisu",
     "subtitle": "Esqueceu sua senha?",
     "description": "Digite seu endereço de e-mail e enviaremos um link para redefini-la.",
-    "emailPlaceholder": "Endereço de e-mail",
     "submit": "Enviar link",
     "submitting": "Enviando...",
     "successTitle": "E-mail enviado",
-    "successDesc": "Se esse e-mail existir em nossa base de dados, você receberá um link para redefinir sua senha.",
+    "successDesc": "Se houver uma conta com esse e-mail, você receberá um link para mudar a senha. Veja também a pasta de spam.",
     "backToLogin": "Voltar ao login",
-    "errorGeneric": "Ocorreu um erro. Tente novamente."
+    "errorGeneric": "Ocorreu um erro. Tente novamente.",
+    "email": "E-mail",
+    "errorTooMany": "Muitas tentativas. Espere um minuto."
   },
   "ResetPasswordPage": {
-    "title": "Daisu",
     "subtitle": "Redefinir senha",
     "newPasswordPlaceholder": "Nova senha",
     "confirmPasswordPlaceholder": "Confirmar senha",
@@ -1360,29 +1488,28 @@
     "successTitle": "Senha redefinida",
     "successDesc": "Sua senha foi atualizada com sucesso.",
     "goToLogin": "Entrar",
-    "backToLogin": "Voltar ao login"
+    "backToLogin": "Voltar ao login",
+    "passwordHint": "Pelo menos 8 caracteres.",
+    "expiredHelp": "Os links funcionam só uma vez e por pouco tempo. Peça outro para continuar.",
+    "askAgain": "Pedir outro link"
   },
   "Search": {
     "placeholder": "Buscar usuários, salas, mensagens…",
     "searching": "Buscando…",
-    "noResults": "Sem resultados para",
-    "viewAll": "Ver todos os resultados",
-    "users": "Usuários",
+    "noResults": "Nenhum resultado para “{query}”",
+    "users": "Pessoas",
     "rooms": "Salas",
     "messages": "Mensagens",
-    "all": "Todos",
+    "all": "Tudo",
     "filterLanguage": "Idioma",
     "filterCountry": "País",
     "filterLevel": "Nível",
     "filterAny": "Qualquer",
-    "page": "Página",
-    "of": "de",
     "prev": "Anterior",
     "next": "Próximo",
-    "resultsFor": "Resultados para",
-    "advancedFilters": "Filtros avançados",
+    "advancedFilters": "Filtros",
     "clearFilters": "Limpar filtros",
-    "typeToSearch": "Digite para buscar…",
+    "typeToSearch": "Pessoas, salas ou mensagens",
     "goToProfile": "Ir ao perfil",
     "goToRoom": "Ir à sala",
     "goToMessage": "Ir à mensagem",
@@ -1390,8 +1517,21 @@
     "learningLanguage": "Idioma em aprendizado",
     "level": "Nível",
     "country": "País",
-    "searchGlobal": "Busca Global",
-    "error": "A busca falhou. Tente de novo."
+    "error": "A busca falhou. Tente de novo.",
+    "speaks": "Fala",
+    "learns": "Aprende",
+    "peopleTitle": "Pessoas para praticar",
+    "peopleHint": "Primeiro, quem fala o que você aprende e aprende o que você fala.",
+    "peopleHintProfile": "<link>Indique no seu perfil o que você fala e o que aprende</link> para ver primeiro quem combina melhor com você.",
+    "writeMore": "Escreva pelo menos 2 letras para buscar.",
+    "nobody": "Ainda não há ninguém com esses filtros. Tente com menos filtros.",
+    "title": "Buscar",
+    "retry": "Tentar novamente",
+    "show": "Mostrar",
+    "found": "{count, plural, one {# resultado} other {# resultados}}",
+    "members": "{count, plural, one {# pessoa} other {# pessoas}}",
+    "pages": "Páginas de resultados",
+    "pageOf": "Página {page} de {total}"
   },
   "SystemAnnouncement": {
     "dismiss": "Fechar"
@@ -1589,7 +1729,7 @@
   },
   "Voice": {
     "title": "Chamada de voz da sala",
-    "empty": "Ninguém está falando",
+    "empty": "Não há ninguém na chamada",
     "join": "Entrar com voz",
     "leave": "Desligar",
     "connecting": "Conectando…",
@@ -1612,6 +1752,58 @@
     "playError": "Não foi possível reproduzir o áudio.",
     "micDenied": "O navegador não tem permissão para usar o microfone. Ative-o nas configurações do site.",
     "micMissing": "Nenhum microfone foi encontrado.",
-    "micError": "Não foi possível usar o microfone."
+    "micError": "Não foi possível usar o microfone.",
+    "listen": "Ouvir",
+    "talk": "Falar",
+    "speakers": "Pessoas falando",
+    "listeners": "Ouvintes ({count})",
+    "unblock": "Ativar o som",
+    "full": "A chamada está cheia. Tente mais tarde.",
+    "noPlace": "Não há mais lugares para falar. Você pode continuar ouvindo."
+  },
+  "Photo": {
+    "alt": "Foto enviada na conversa",
+    "open": "Ver foto completa",
+    "send": "Enviar foto",
+    "sendError": "Não foi possível enviar a foto. Use uma imagem JPG, PNG ou WebP.",
+    "tooMany": "Você enviou muitos arquivos seguidos. Espere um momento."
+  },
+  "Languages": {
+    "es": "Espanhol",
+    "en": "Inglês",
+    "pt": "Português",
+    "speaks": "Fala {language}",
+    "learns": "Aprende {language}"
+  },
+  "Talk": {
+    "title": "Roteiro da conversa",
+    "startsAt": "Começa às {time}",
+    "until": "Até as {time}",
+    "switchAt": "Às {time} mudamos de idioma",
+    "switchNow": "Metade da conversa: hora de mudar de idioma!",
+    "host": "Organizado por {name}",
+    "cancel": "Cancelar a conversa",
+    "cancelConfirm": "“{title}” será cancelada para todos. Se ela se repete toda semana, as próximas também serão canceladas.",
+    "cancelled": "Conversa cancelada",
+    "error": "Não foi possível concluir. Tente de novo."
+  },
+  "Age": {
+    "title": "Quando você nasceu?",
+    "text": "O Daisu é para pessoas com 16 anos ou mais. Precisamos da sua data de nascimento para verificar.",
+    "label": "Data de nascimento",
+    "hint": "Ninguém vai vê-la, nem no seu perfil nem em outro lugar.",
+    "save": "Continuar",
+    "confirmTitle": "Está correta?",
+    "confirm": "Você nasceu em {date} (dia/mês/ano). Depois não será possível alterá-la.",
+    "underTitle": "Você ainda não pode usar o Daisu",
+    "underText": "O Daisu é para pessoas com 16 anos ou mais. Sua conta será liberada sozinha quando você completar 16. Se a data estiver errada, escreva para nós.",
+    "signOut": "Sair",
+    "export": "Baixar meus dados",
+    "delete": "Excluir minha conta",
+    "deleteConfirm": "Seu perfil e o que você escreveu serão excluídos. Isso não pode ser desfeito.",
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "contact": "Contato",
+    "error": "Não foi possível concluir. Tente de novo."
   }
 }

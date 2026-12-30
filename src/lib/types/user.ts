@@ -24,6 +24,8 @@ export interface SessionUser {
   is_public: boolean
   hide_old_messages: boolean
   membership_tier: string
+  /** Whether the date of birth is known and enough. The date itself never leaves the server. */
+  age: 'ok' | 'missing' | 'under'
   created_at: string
 }
 
@@ -33,6 +35,7 @@ export interface SearchUser {
   image?: string
   nativelang?: string
   learninglang?: string
+  target_lang?: string
   country?: string
   level?: string
 }

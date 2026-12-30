@@ -1,15 +1,6 @@
 import type { BubbleTheme, ChatSettings, FontSize } from '@/lib/types/chat'
 
-export const LANG_FLAGS: Record<string, string> = { es: '🇪🇸', en: '🇬🇧', pt: '🇧🇷', '': '💬' }
-
-export const LEVEL_COLORS: Record<string, string> = {
-  'A1-A2': '#10b981', 'A1': '#10b981', 'B1-B2': '#3b82f6', 'B1': '#3b82f6',
-  'C1-C2': '#8b5cf6', 'C1': '#8b5cf6', 'B1-C1': '#6366f1',
-}
-
 export const EMOJI_REACTIONS = ['👍', '❤️', '😂', '👏', '🔥', '😮', '💯', '✨', '🎉', '😢']
-
-export const TARGET_LANG_CODES = ['es', 'en', 'pt'] as const
 
 export const BUBBLE_THEME_COLORS: Record<Exclude<BubbleTheme, 'custom'>, { mine: string; other: string }> = {
   neon: { mine: 'var(--primary)', other: 'var(--surface2)' },

@@ -2,12 +2,13 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { BookOpenIcon, ChatCircleIcon, GlobeIcon, HeartIcon } from '@phosphor-icons/react/ssr';
 import Logo from '@/components/logo';
+import Flag, { LANGUAGES } from '@/components/ui/flag';
 import SocialLinks from '@/components/social-links';
 import { SignedIn } from '@/lib/session';
 
 export default function Footer() {
   const t = useTranslations('Footer');
-  const tc = useTranslations('Common');
+  const tc = useTranslations('Languages');
 
   return (
     <footer className="dark mt-auto overflow-hidden" style={{ background: '#130F54', color: 'var(--text)' }}>
@@ -22,13 +23,13 @@ export default function Footer() {
               {t('description')}
             </p>
             <div className="flex items-center gap-1.5 flex-wrap mb-5">
-              {(['es', 'en', 'pt'] as const).map(code => (
+              {LANGUAGES.map(code => (
                 <span
                   key={code}
-                  className="text-[11px] px-2 py-1 rounded-full font-semibold"
+                  className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-full font-semibold"
                   style={{ background: 'var(--surface2)', color: 'var(--text2)', border: '1px solid var(--border)' }}
                 >
-                  {tc(`languages.${code}`)}
+                  <Flag code={code} size={15} />{tc(code)}
                 </span>
               ))}
             </div>

@@ -8,11 +8,11 @@ import type { Message, PeerCorrection } from '@/lib/types/chat'
 import { diffWords } from '@/lib/utils/diff'
 
 const BOX = 'px-3 py-2 rounded-xl text-sm break-words bg-[var(--surface2)] border border-[var(--border)]'
-const LABEL = 'block text-xs font-semibold mb-1 text-[var(--text3)]'
+const LABEL = 'label'
 const STYLE = {
   equal: '',
-  removed: 'line-through px-0.5 rounded bg-[#ef4444]/15 text-[#dc2626] dark:text-[#f87171]',
-  added: 'font-semibold px-0.5 rounded no-underline bg-[#22c55e]/15 text-[#15803d] dark:text-[#4ade80]',
+  removed: 'line-through px-0.5 rounded bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-[var(--danger)]',
+  added: 'font-semibold px-0.5 rounded no-underline bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)]',
 }
 
 function Diff({ original, corrected }: { original: string; corrected: string }) {
@@ -52,13 +52,13 @@ export function SubmitCorrectionModal({ message, onClose }: { message: Message; 
       <form onSubmit={submit} className="space-y-4">
         <div><span className={LABEL}>{t('corrections.originalLabel')}</span><p className={`${BOX} italic`}>{message.content}</p></div>
         <label className="block"><span className={LABEL}>{t('corrections.correctedLabel')}</span>
-          <textarea value={corrected} onChange={e => setCorrected(e.target.value)} rows={3} maxLength={5000} autoFocus placeholder={t('corrections.correctedPlaceholder')} className={`${BOX} w-full resize-none outline-none focus:border-[var(--primary)]`} />
+          <textarea value={corrected} onChange={e => setCorrected(e.target.value)} rows={3} maxLength={5000} autoFocus placeholder={t('corrections.correctedPlaceholder')} className="input" />
         </label>
         {changed && <div><span className={LABEL}>{t('corrections.diffPreview')}</span><Diff original={message.content} corrected={corrected.trim()} /></div>}
         <label className="block"><span className={LABEL}>{t('corrections.explanationLabel')}</span>
-          <input value={explanation} onChange={e => setExplanation(e.target.value)} maxLength={1000} placeholder={t('corrections.explanationPlaceholder')} className={`${BOX} w-full outline-none focus:border-[var(--primary)]`} />
+          <input value={explanation} onChange={e => setExplanation(e.target.value)} maxLength={1000} placeholder={t('corrections.explanationPlaceholder')} className="input" />
         </label>
-        <button disabled={sending || !changed} className="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--primary)] disabled:opacity-40">{t('corrections.submit')}</button>
+        <button disabled={sending || !changed} className="btn btn-primary w-full">{t('corrections.submit')}</button>
       </form>
     </Modal>
   )
@@ -94,10 +94,10 @@ export function ViewCorrectionsModal({ message, myId, onClose }: { message: Mess
             {c.explanation && <p className="text-xs text-[var(--text2)]">{c.explanation}</p>}
             {message.senderId === myId ? (
               <button onClick={() => toggleHelpful(c.id)} aria-pressed={c.is_helpful}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--text2)] aria-pressed:border-[#22c55e] aria-pressed:text-[#15803d] dark:aria-pressed:text-[#4ade80]">
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-[var(--border)] text-[var(--text2)] aria-pressed:border-[var(--success)] aria-pressed:text-[var(--success)]">
                 <ThumbsUpIcon size={12} /> {t(c.is_helpful ? 'corrections.unhelpful' : 'corrections.markHelpful')}
               </button>
-            ) : c.is_helpful && <span className="flex items-center gap-1 text-xs font-semibold text-[#15803d] dark:text-[#4ade80]"><ThumbsUpIcon size={12} /> {t('corrections.markedHelpful')}</span>}
+            ) : c.is_helpful && <span className="flex items-center gap-1 text-xs font-semibold text-[var(--success)]"><ThumbsUpIcon size={12} /> {t('corrections.markedHelpful')}</span>}
           </li>
         ))}
       </ul>

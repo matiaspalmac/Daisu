@@ -5,5 +5,5 @@ import { pageMetadata } from '@/i18n/metadata';
 export const generateMetadata = pageMetadata('events');
 
 export default function Page() {
-  return <ClientMessages use={['EventsPage']}><EventsClient /></ClientMessages>;
+  return <ClientMessages use={['EventsPage', 'Languages']}><EventsClient /></ClientMessages>;
 }

@@ -83,7 +83,7 @@ export default function HomeClient() {
               </div>
             </div>
 
-            <div ref={stickerArea} className="relative py-14" title={t('hero.drag')}>
+            <div ref={stickerArea} className="relative py-14" title={t('hero.drag')} aria-hidden="true">
               <motion.div animate={{ y: [0, -12, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
                 <Image src="/brand/hero.webp" alt="" width={1100} height={516} priority className="w-full h-auto" />
               </motion.div>
@@ -109,7 +109,7 @@ export default function HomeClient() {
         {/* Greetings band */}
         <div aria-hidden="true" className="relative z-10 -rotate-2 scale-x-105 -my-6 py-4 bg-[#FF6B00] text-[#130F54] overflow-hidden">
           <div className="marquee flex w-max text-3xl sm:text-5xl font-extrabold whitespace-nowrap" style={DISPLAY}>
-            {[...GREETINGS, ...GREETINGS].map((word, i) => <span key={i} className="px-6 even:text-white">{word}</span>)}
+            {[...GREETINGS, ...GREETINGS].map((word, i) => <span key={i} className="px-6 after:content-['✳'] after:ml-12 after:text-2xl after:align-middle">{word}</span>)}
           </div>
         </div>
 

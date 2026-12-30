@@ -1,11 +1,12 @@
 import { ArrowSquareOutIcon, CaretLeftIcon } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
+import Flag from '@/components/ui/flag';
 import { Link } from '@/i18n/routing';
 import { RESOURCES, type ResourceType } from './resources';
 
 export default function ResourceList({ type }: { type: ResourceType }) {
   const t = useTranslations('Resources');
-  const tc = useTranslations('Common');
+  const tl = useTranslations('Languages');
 
   return (
     <div className="min-h-screen py-10 px-4" style={{ background: 'var(--bg)' }}>
@@ -25,12 +26,10 @@ export default function ResourceList({ type }: { type: ResourceType }) {
                   <span className="block font-bold text-lg leading-tight" style={{ color: 'var(--text)' }}>{r.title}</span>
                   <span className="block text-sm truncate mt-1" style={{ color: 'var(--text3)' }}>{new URL(r.url).hostname.replace('www.', '')}</span>
                   {r.lang && (
-                    <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full mt-3" style={{ background: 'var(--primary-light)', color: 'var(--primary-text)' }}>
-                      {tc(`languages.${r.lang}`)}
-                    </span>
+                    <span className="tag tone-primary mt-3"><Flag code={r.lang} size={14} /> {tl(r.lang)}</span>
                   )}
                 </span>
-                <ArrowSquareOutIcon size={22} className="flex-shrink-0" style={{ color: 'var(--primary-text)' }} />
+                <ArrowSquareOutIcon size={22} aria-label={t('newTab')} className="flex-shrink-0" style={{ color: 'var(--primary-text)' }} />
               </a>
             </li>
           ))}

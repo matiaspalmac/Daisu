@@ -29,8 +29,8 @@ export default function AboutPage() {
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: 'var(--primary-light)' }}>
                                 <v.icon size={20} style={{ color: 'var(--primary-text)' }} />
                             </div>
-                            <h3 className="font-semibold mb-1.5" style={{ color: 'var(--text)' }}>{v.title}</h3>
-                            <p className="text-sm leading-relaxed" style={{ color: 'var(--text2)' }}>{v.desc}</p>
+                            <h2 className="text-lg font-bold mb-1.5" style={{ color: 'var(--text)' }}>{v.title}</h2>
+                            <p className="leading-relaxed" style={{ color: 'var(--text2)' }}>{v.desc}</p>
                         </div>
                     ))}
                 </div>
@@ -38,7 +38,7 @@ export default function AboutPage() {
                 <div
                     className="rise p-8 rounded-2xl text-center" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
                     <h2 className="text-xl font-bold mb-3" style={{ color: 'var(--text)' }}>{t('missionTitle')}</h2>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text2)' }}>
+                    <p className="leading-relaxed" style={{ color: 'var(--text2)' }}>
                         {t('missionDesc')}
                     </p>
                 </div>

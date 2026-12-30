@@ -9,5 +9,5 @@ export const generateMetadata = pageMetadata('dashboard');
 
 export default async function Page() {
   if (!(await getSessionUser())?.isAdmin) redirect({ href: '/', locale: await getLocale() });
-  return <ClientMessages use={['Dashboard', 'Voice']}><DashboardClient /></ClientMessages>;
+  return <ClientMessages use={['Dashboard', 'Voice', 'Photo', 'Languages']}><DashboardClient /></ClientMessages>;
 }

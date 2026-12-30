@@ -41,7 +41,7 @@ export function VoiceNote({ src, seconds }: { src: string; seconds: number }) {
   )
 }
 
-/** The microphone button. While it records it covers the whole form, which must be `relative`. */
+/** The microphone button. `path` is where the files of the conversation go. While it records it covers the whole form, which must be `relative`. */
 export function VoiceRecorder({ path, disabled, onSent }: { path: string; disabled?: boolean; onSent?: (saved: unknown) => void }) {
   const t = useTranslations('Voice')
   const recorder = useRef<MediaRecorder>(null)
@@ -100,9 +100,9 @@ export function VoiceRecorder({ path, disabled, onSent }: { path: string; disabl
         className={`${round} text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)]`}><MicrophoneIcon size={17} /></button>
       {(state === 'recording' || state === 'sending') && (
         <span className="absolute inset-0 z-10 flex items-center gap-3 px-4 bg-[var(--surface)]">
-          <button type="button" onClick={discard} disabled={state === 'sending'} aria-label={t('discard')} title={t('discard')} className={`${round} bg-[var(--surface2)] text-[#dc2626] dark:text-[#f87171]`}><TrashIcon size={16} /></button>
+          <button type="button" onClick={discard} disabled={state === 'sending'} aria-label={t('discard')} title={t('discard')} className={`${round} bg-[var(--surface2)] text-[var(--danger)]`}><TrashIcon size={16} /></button>
           <span role="status" className="flex-1 flex items-center gap-2 text-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#dc2626] animate-pulse" aria-hidden="true" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--danger-fill)] animate-pulse" aria-hidden="true" />
             <span>{t('recording')}</span>
           </span>
           <span className="text-sm tabular-nums">{clock(seconds)} / {clock(MAX_SECONDS)}</span>

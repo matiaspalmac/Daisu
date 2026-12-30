@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { XIcon } from '@phosphor-icons/react';
+import { InfoIcon, XIcon } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 
 interface Announcement {
@@ -9,56 +9,30 @@ interface Announcement {
   type: 'info' | 'warning' | 'error' | 'success';
 }
 
-const TYPE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
-  info:    { bg: '#6C4DE612', border: '#6C4DE640', text: '#6C4DE6' },
-  warning: { bg: '#f59e0b12', border: '#f59e0b40', text: '#f59e0b' },
-  error:   { bg: '#ef444412', border: '#ef444440', text: '#ef4444' },
-  success: { bg: '#10b98112', border: '#10b98140', text: '#10b981' },
-};
+const TONES = { info: 'tone-primary', warning: 'tone-warning', error: 'tone-danger', success: 'tone-success' };
 
 export default function SystemAnnouncementBanner() {
   const t = useTranslations('SystemAnnouncement');
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(''); // the message that was closed: a new one shows again
 
   useEffect(() => {
-    const fetchAnnouncement = async () => {
-      try {
-        const res = await fetch('/api/announcement');
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.message) {
-            setAnnouncement(data);
-            setDismissed(false);
-          }
-        }
-      } catch { /* silently ignore */ }
-    };
-
-    fetchAnnouncement();
-    // Re-check every 5 minutes
-    const interval = setInterval(fetchAnnouncement, 5 * 60 * 1000);
+    const read = () => fetch('/api/announcement').then(res => (res.ok ? res.json() : null)).then(setAnnouncement, () => { /* the next try */ });
+    read();
+    const interval = setInterval(read, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
 
-  if (!announcement?.message || dismissed) return null;
-
-  const styles = TYPE_STYLES[announcement.type] || TYPE_STYLES.info;
-
+  const shown = announcement?.message && announcement.message !== dismissed ? announcement : null;
   return (
-    <div
-      className="w-full px-4 py-2.5 flex items-center gap-3 text-sm border-b"
-      style={{ background: styles.bg, borderColor: styles.border, color: styles.text }}
-      role="alert"
-    >
-      <span className="flex-1 text-center font-medium">{announcement.message}</span>
-      <button
-        onClick={() => setDismissed(true)}
-        aria-label={t('dismiss')}
-        className="flex-shrink-0 opacity-70 hover:opacity-100 transition-opacity"
-      >
-        <XIcon size={16} />
-      </button>
+    <div role="status">
+      {shown && (
+        <div className={`${TONES[shown.type] ?? TONES.info} px-4 py-2 flex items-center justify-center gap-3 text-sm text-[var(--tone)] bg-[color-mix(in_srgb,var(--tone)_10%,var(--surface))] border-b border-[var(--border)]`}>
+          <InfoIcon size={18} weight="fill" className="flex-shrink-0" />
+          <span className="font-medium break-words min-w-0">{shown.message}</span>
+          <button onClick={() => setDismissed(shown.message)} aria-label={t('dismiss')} className="btn btn-icon hover:bg-[var(--surface2)]"><XIcon size={16} /></button>
+        </div>
+      )}
     </div>
   );
 }

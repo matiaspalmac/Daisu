@@ -10,7 +10,7 @@ export function OnlineIndicator({ size = 10, isOnline, className = '' }: { size?
   const t = useTranslations('OnlineIndicator')
   return (
     <span role="img" aria-label={t(isOnline ? 'online' : 'offline')}
-      className={`block rounded-full border-2 border-[var(--surface)] flex-shrink-0 ${isOnline ? 'bg-[#22c55e]' : 'bg-[#6b7280]'} ${className}`}
+      className={`block rounded-full border-2 border-[var(--surface)] flex-shrink-0 ${isOnline ? 'bg-[#22c55e]' : 'bg-[var(--text3)]'} ${className}`}
       style={{ width: size, height: size }} />
   )
 }
@@ -44,7 +44,7 @@ export function PresenceBadge({ presence, className = '' }: { presence: Presence
   const now = useNow({ updateInterval: 60_000 })
 
   if (presence?.isOnline) {
-    return <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium bg-[#22c55e]/15 text-[#15803d] dark:text-[#4ade80] ${className}`}>{t('online')}</span>
+    return <span className={`tag tone-success ${className}`}>{t('online')}</span>
   }
   if (!presence?.lastSeenAt) return null
   return <span className={`text-xs text-[var(--text3)] ${className}`}>{t('lastSeen', { time: format.relativeTime(new Date(presence.lastSeenAt), now) })}</span>

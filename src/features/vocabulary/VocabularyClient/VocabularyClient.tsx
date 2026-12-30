@@ -1,688 +1,231 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  ArrowCounterClockwiseIcon, ArrowsClockwiseIcon,
-  CheckIcon, CircleNotchIcon, FunnelIcon, MagnifyingGlassIcon, PlusIcon, TrashIcon,
-  XIcon,
-} from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon, CheckIcon, CircleNotchIcon, MagnifyingGlassIcon, PlusIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
+import Image from 'next/image'
+import { ask } from '@/components/ui/ask'
+import Field from '@/components/ui/field'
+import Flag, { LANGUAGES, type Language } from '@/components/ui/flag'
+import Modal from '@/components/ui/modal'
 import { apiFetch } from '@/lib/api/client'
 import { useApi } from '@/lib/hooks/use-api'
+import { useSession } from '@/lib/session'
 import { toast } from '@/lib/toast'
-import Image from 'next/image'
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface VocabWord {
+interface Word {
   id: number
   word: string
   translation: string
   language: string
   context_sentence?: string
-  source?: string
   notes?: string
   mastery_level: number
-  created_at: string
-  next_review_at?: string
 }
 
-interface VocabStats {
-  by_mastery_level: Array<{ mastery_level: number; count: number }>
-}
-
-interface AddWordForm {
-  word: string
-  translation: string
-  language: string
-  context_sentence: string
-  notes: string
-}
-
-// ─── Constants ─────────────────────────────────────────────────────────────────
-
-const MASTERY_COLORS: Record<number, { bg: string; text: string; border: string; dot: string }> = {
-  0: { bg: 'bg-[#6b728020]', text: 'text-[#6b7280]', border: 'border-[#6b728040]', dot: '#6b7280' },
-  1: { bg: 'bg-[#3b82f620]', text: 'text-[#3b82f6]', border: 'border-[#3b82f640]', dot: '#3b82f6' },
-  2: { bg: 'bg-[#f59e0b20]', text: 'text-[#f59e0b]', border: 'border-[#f59e0b40]', dot: '#f59e0b' },
-  3: { bg: 'bg-[#10b98120]', text: 'text-[#10b981]', border: 'border-[#10b98140]', dot: '#10b981' },
-}
-
-const LANG_FLAGS: Record<string, string> = { es: '🇪🇸', en: '🇬🇧', pt: '🇧🇷' }
-const LANG_OPTS = ['es', 'en', 'pt']
-
-// ─── Flashcard Component ───────────────────────────────────────────────────────
-
-function FlashcardMode({
-  words,
-  onReview,
-  onClose,
-  t,
-}: {
-  words: VocabWord[]
-  onReview: (id: number, correct: boolean) => Promise<void>
-  onClose: () => void
-  t: ReturnType<typeof useTranslations<'VocabularyPage'>>
-}) {
-  const [idx, setIdx] = useState(0)
-  const [flipped, setFlipped] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(false)
-  const [results, setResults] = useState({ correct: 0, incorrect: 0 })
-
-  const current = words[idx]
-
-  const handleAnswer = async (correct: boolean) => {
-    if (submitting) return
-    setSubmitting(true)
-    await onReview(current.id, correct)
-    setResults(r => ({ ...r, correct: r.correct + (correct ? 1 : 0), incorrect: r.incorrect + (correct ? 0 : 1) }))
-    setSubmitting(false)
-    setFlipped(false)
-    if (idx + 1 >= words.length) {
-      setDone(true)
-    } else {
-      setIdx(i => i + 1)
-    }
-  }
-
-  if (done || words.length === 0) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-      >
-        <div className="bg-[var(--surface)] rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl border border-[var(--border)]">
-          <Image src="/brand/wow.webp" alt="" width={220} height={105} className="w-40 h-auto mx-auto mb-4 -rotate-6" />
-          <h3 className="text-xl font-bold text-[var(--text)] mb-2">{t('flashcard.doneTitle')}</h3>
-          <p className="text-[var(--text2)] mb-6">
-            {t('flashcard.doneResult', { correct: results.correct, total: words.length })}
-          </p>
-          <div className="flex gap-3 justify-center mb-6">
-            <div className="px-4 py-2 rounded-xl bg-[#10b98120] text-[#10b981] font-semibold">
-              ✓ {results.correct}
-            </div>
-            <div className="px-4 py-2 rounded-xl bg-[#ef444420] text-[#ef4444] font-semibold">
-              ✗ {results.incorrect}
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl font-semibold text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-all"
-          >
-            {t('flashcard.close')}
-          </button>
-        </div>
-      </motion.div>
-    )
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-    >
-      {/* Header */}
-      <div className="w-full max-w-md flex items-center justify-between mb-6">
-        <span className="text-[var(--text2)] text-sm font-medium">
-          {idx + 1} / {words.length}
-        </span>
-        <button
-          onClick={onClose}
-          className="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface)] text-[var(--text2)] hover:text-[var(--text)] transition-all"
-        >
-          <XIcon size={16} />
-        </button>
-      </div>
-
-      {/* Progress bar */}
-      <div className="w-full max-w-md h-1.5 bg-[var(--surface2)] rounded-full mb-6 overflow-hidden">
-        <motion.div
-          className="h-full bg-[var(--primary)] rounded-full"
-          animate={{ width: `${((idx) / words.length) * 100}%` }}
-          transition={{ duration: 0.3 }}
-        />
-      </div>
-
-      {/* Card */}
-      <motion.div
-        key={idx}
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="w-full max-w-md cursor-pointer"
-        onClick={() => setFlipped(f => !f)}
-      >
-        <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] shadow-2xl overflow-hidden min-h-[220px] flex flex-col items-center justify-center p-8 text-center relative">
-          <div className="absolute top-3 right-3">
-            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${MASTERY_COLORS[current.mastery_level]?.bg} ${MASTERY_COLORS[current.mastery_level]?.text}`}>
-              {t(`mastery.${current.mastery_level}` as any)}
-            </span>
-          </div>
-          <div className="absolute top-3 left-3 text-lg">
-            {LANG_FLAGS[current.language] || '🌐'}
-          </div>
-
-          <AnimatePresence mode="wait">
-            {!flipped ? (
-              <motion.div
-                key="front"
-                initial={{ opacity: 0, rotateY: -90 }}
-                animate={{ opacity: 1, rotateY: 0 }}
-                exit={{ opacity: 0, rotateY: 90 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center gap-3"
-              >
-                <p className="text-3xl font-bold text-[var(--text)]">{current.word}</p>
-                {current.context_sentence && (
-                  <p className="text-sm text-[var(--text3)] italic max-w-xs">"{current.context_sentence}"</p>
-                )}
-                <p className="text-xs text-[var(--text3)] mt-2">{t('flashcard.tapToReveal')}</p>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="back"
-                initial={{ opacity: 0, rotateY: -90 }}
-                animate={{ opacity: 1, rotateY: 0 }}
-                exit={{ opacity: 0, rotateY: 90 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center gap-3"
-              >
-                <p className="text-sm text-[var(--text3)] uppercase tracking-wider font-medium">{t('flashcard.translation')}</p>
-                <p className="text-3xl font-bold text-[var(--primary-text)]">{current.translation}</p>
-                {current.notes && (
-                  <p className="text-sm text-[var(--text2)] max-w-xs">{current.notes}</p>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </motion.div>
-
-      {/* Answer buttons */}
-      <div className="flex gap-4 mt-6 w-full max-w-md">
-        <button
-          onClick={() => handleAnswer(false)}
-          disabled={submitting || !flipped}
-          className="flex-1 py-3 rounded-xl font-semibold text-[#ef4444] bg-[#ef444415] hover:bg-[#ef444430] border border-[#ef444430] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
-          <XIcon size={18} /> {t('flashcard.incorrect')}
-        </button>
-        <button
-          onClick={() => handleAnswer(true)}
-          disabled={submitting || !flipped}
-          className="flex-1 py-3 rounded-xl font-semibold text-[#10b981] bg-[#10b98115] hover:bg-[#10b98130] border border-[#10b98130] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
-          <CheckIcon size={18} /> {t('flashcard.correct')}
-        </button>
-      </div>
-
-      {!flipped && (
-        <p className="text-[var(--text3)] text-xs mt-4">{t('flashcard.tapCardFirst')}</p>
-      )}
-    </motion.div>
-  )
-}
-
-// ─── Add Word Form ─────────────────────────────────────────────────────────────
-
-function AddWordModal({
-  onAdd,
-  onClose,
-  t,
-}: {
-  onAdd: (form: AddWordForm) => Promise<boolean>
-  onClose: () => void
-  t: ReturnType<typeof useTranslations<'VocabularyPage'>>
-}) {
-  const [form, setForm] = useState<AddWordForm>({
-    word: '', translation: '', language: 'es', context_sentence: '', notes: '',
-  })
-  const [submitting, setSubmitting] = useState(false)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!form.word.trim() || !form.translation.trim()) return
-    setSubmitting(true)
-    if (await onAdd(form)) onClose()
-    else setSubmitting(false)
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-      onClick={e => { if (e.target === e.currentTarget) onClose() }}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="bg-[var(--surface)] rounded-2xl p-6 max-w-md w-full shadow-2xl border border-[var(--border)]"
-      >
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-lg font-bold text-[var(--text)]">{t('addWord.title')}</h3>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface2)] text-[var(--text2)] hover:text-[var(--text)] transition-all"
-          >
-            <XIcon size={16} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {/* Language */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text2)] mb-1.5 uppercase tracking-wider">
-              {t('addWord.language')}
-            </label>
-            <div className="flex gap-2">
-              {LANG_OPTS.map(l => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setForm(f => ({ ...f, language: l }))}
-                  className={`flex-1 py-2 rounded-xl text-sm font-medium transition-all border ${
-                    form.language === l
-                      ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
-                      : 'bg-[var(--surface2)] text-[var(--text2)] border-[var(--border)] hover:border-[var(--primary)]'
-                  }`}
-                >
-                  {LANG_FLAGS[l]} {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Word */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text2)] mb-1.5 uppercase tracking-wider">
-              {t('addWord.word')} <span className="text-[#ef4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.word}
-              onChange={e => setForm(f => ({ ...f, word: e.target.value }))}
-              placeholder={t('addWord.wordPlaceholder')}
-              required
-              className="w-full px-3 py-2.5 rounded-xl bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text3)] focus:outline-none focus:border-[var(--primary)] transition-all text-sm"
-            />
-          </div>
-
-          {/* Translation */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text2)] mb-1.5 uppercase tracking-wider">
-              {t('addWord.translation')} <span className="text-[#ef4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.translation}
-              onChange={e => setForm(f => ({ ...f, translation: e.target.value }))}
-              placeholder={t('addWord.translationPlaceholder')}
-              required
-              className="w-full px-3 py-2.5 rounded-xl bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text3)] focus:outline-none focus:border-[var(--primary)] transition-all text-sm"
-            />
-          </div>
-
-          {/* Context sentence */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text2)] mb-1.5 uppercase tracking-wider">
-              {t('addWord.context')}
-            </label>
-            <input
-              type="text"
-              value={form.context_sentence}
-              onChange={e => setForm(f => ({ ...f, context_sentence: e.target.value }))}
-              placeholder={t('addWord.contextPlaceholder')}
-              className="w-full px-3 py-2.5 rounded-xl bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text3)] focus:outline-none focus:border-[var(--primary)] transition-all text-sm"
-            />
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text2)] mb-1.5 uppercase tracking-wider">
-              {t('addWord.notes')}
-            </label>
-            <textarea
-              value={form.notes}
-              onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-              placeholder={t('addWord.notesPlaceholder')}
-              rows={2}
-              className="w-full px-3 py-2.5 rounded-xl bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text3)] focus:outline-none focus:border-[var(--primary)] transition-all text-sm resize-none"
-            />
-          </div>
-
-          <div className="flex gap-3 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[var(--text2)] bg-[var(--surface2)] hover:bg-[var(--surface3)] transition-all border border-[var(--border)]"
-            >
-              {t('addWord.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || !form.word.trim() || !form.translation.trim()}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {submitting ? <CircleNotchIcon size={16} className="animate-spin" /> : <PlusIcon size={16} />}
-              {t('addWord.submit')}
-            </button>
-          </div>
-        </form>
-      </motion.div>
-    </motion.div>
-  )
-}
-
-// ─── Main Page ─────────────────────────────────────────────────────────────────
+const LEVELS = [0, 1, 2, 3] as const
+const TONES = ['', 'tone-info', 'tone-warning', 'tone-success']
+const level = (word: Word) => LEVELS[word.mastery_level] ?? 0
 
 export default function VocabularyClient() {
   const t = useTranslations('VocabularyPage')
-
-  // Filters
-  const [filterLang, setFilterLang] = useState('')
-  const [filterMastery, setFilterMastery] = useState('')
+  const tl = useTranslations('Languages')
+  const [language, setLanguage] = useState('')
+  const [mastery, setMastery] = useState('')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('') // the search, once the person stops typing
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 300)
     return () => clearTimeout(timer)
   }, [search])
+  const [dialog, setDialog] = useState<'add' | 'review' | null>(null)
 
-  const params = new URLSearchParams({ limit: '200', ...(filterLang && { language: filterLang }), ...(filterMastery && { mastery_level: filterMastery }), ...(query && { search: query }) })
-  const { data, error, reload: reloadWords } = useApi<VocabWord[]>(`/api/vocabulary?${params}`)
-  const { data: stats, reload: reloadStats } = useApi<VocabStats>('/api/vocabulary/stats')
-  const { data: reviewWords = [], reload: reloadReview } = useApi<VocabWord[]>('/api/vocabulary/review')
-  const words = data ?? []
-  const loading = !data && !error
-  const statsLoading = !stats
+  const filters = { ...(language && { language }), ...(mastery && { mastery_level: mastery }), ...(query && { search: query }) }
+  const filtered = Object.keys(filters).length > 0
+  const { data: words, error, reload: reloadWords } = useApi<Word[]>(`/api/vocabulary?${new URLSearchParams({ limit: '200', ...filters })}`)
+  const { data: stats, reload: reloadStats } = useApi<{ by_mastery_level: Array<{ mastery_level: number; count: number }> }>('/api/vocabulary/stats')
+  const { data: review = [], reload: reloadReview } = useApi<Word[]>('/api/vocabulary/review')
   const reload = () => { reloadWords(); reloadStats(); reloadReview() }
-
-  // UI modes
-  const [showAddModal, setShowAddModal] = useState(false)
-  const [showFlashcard, setShowFlashcard] = useState(false)
-  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const count = (n: number) => stats?.by_mastery_level.find(row => row.mastery_level === n)?.count ?? 0
+  const total = LEVELS.reduce((sum: number, n) => sum + count(n), 0)
 
   const request = async (path: string, method: string, body?: object) => {
     const res = await apiFetch(path, { method, body: body && JSON.stringify(body) }).catch(() => null)
     if (!res?.ok) toast.error(t('error'))
     return !!res?.ok
   }
-
-  const handleAddWord = async (form: AddWordForm) => {
-    const added = await request('/api/vocabulary', 'POST', form)
-    if (added) reload()
+  const add = async (word: object) => {
+    const added = await request('/api/vocabulary', 'POST', word)
+    if (added) { reload(); toast.success(t('added')) }
     return added
   }
-
-  const handleDelete = async (id: number) => {
-    setDeletingId(id)
-    if (await request(`/api/vocabulary/${id}`, 'DELETE')) reload()
-    setDeletingId(null)
+  const remove = async ({ id, word }: Word) => {
+    if (await ask({ title: t('deleteTitle', { word }), action: t('deleteWord'), danger: true }) && await request(`/api/vocabulary/${id}`, 'DELETE')) reload()
   }
-
-  const handleReview = async (id: number, correct: boolean) => { await request(`/api/vocabulary/${id}/review`, 'POST', { correct }) }
-
-  const handleFlashcardClose = () => {
-    setShowFlashcard(false)
-    reload()
-  }
-
-  const masteryLabels = [0, 1, 2, 3].map(n => ({ level: n, label: t(`mastery.${n}` as any), ...MASTERY_COLORS[n] }))
-  const totalStats = stats?.by_mastery_level.reduce((sum, row) => sum + row.count, 0) ?? 0
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 py-8">
-      {/* ── Header ── */}
+    <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-4xl font-extrabold text-[var(--text)]">
-            {t('title')}
-          </h1>
-          <p className="text-[var(--text2)] text-sm mt-1">{t('subtitle')}</p>
+          <h1 className="text-4xl font-extrabold">{t('title')}</h1>
+          <p className="mt-1 text-[var(--text2)]">{t('subtitle')}</p>
         </div>
-        <div className="flex gap-3 flex-wrap">
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-all"
-          >
-            <PlusIcon size={16} />
-            {t('addButton')}
-          </button>
+        <button onClick={() => setDialog('add')} className={`btn ${review.length ? 'btn-secondary' : 'btn-primary'} self-start sm:self-auto`}><PlusIcon size={16} /> {t('addButton')}</button>
+      </div>
+
+      {review.length > 0 && (
+        <section className="relative overflow-hidden rounded-3xl p-6 sm:p-8 mb-8 flex flex-wrap items-center justify-between gap-4 bg-[var(--primary-light)]">
+          <div className="pr-20 sm:pr-0">
+            <h2 className="text-2xl font-extrabold">{t('review.title', { count: review.length })}</h2>
+            <p className="text-sm mt-1 text-[var(--text2)]">{t('review.text')}</p>
+          </div>
+          <button onClick={() => setDialog('review')} className="btn btn-primary min-h-12 px-6 sm:mr-24"><ArrowCounterClockwiseIcon size={18} /> {t('reviewButton')}</button>
+          <Image src="/brand/flower.webp" alt="" width={160} height={166} className="absolute top-3 right-3 w-20 h-auto rotate-12 pointer-events-none" />
+        </section>
+      )}
+
+      <div className="flex flex-col gap-3 mb-6">
+        <label className="relative block">
+          <MagnifyingGlassIcon size={18} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text3)]" />
+          <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('filters.search')} aria-label={t('filters.search')} className="input pl-10 bg-[var(--surface)]" />
+        </label>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div role="group" aria-label={t('addWord.language')} className="flex flex-wrap gap-2">
+            <button onClick={() => setLanguage('')} aria-pressed={!language} className="chip">{t('filters.allLangs')}</button>
+            {LANGUAGES.map(l => <button key={l} onClick={() => setLanguage(l)} aria-pressed={language === l} className="chip"><Flag code={l} /> {tl(l)}</button>)}
+          </div>
+          <div role="group" aria-label={t('filters.mastery')} className="flex flex-wrap gap-2">
+            <button onClick={() => setMastery('')} aria-pressed={!mastery} className="chip">{t('filters.allLevels')} {stats && <b>{total}</b>}</button>
+            {LEVELS.map(n => <button key={n} onClick={() => setMastery(String(n))} aria-pressed={mastery === String(n)} className="chip">{t(`mastery.${n}`)} {stats && <b>{count(n)}</b>}</button>)}
+          </div>
         </div>
       </div>
 
-      {/* ── Stats section ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-        {masteryLabels.map(({ level, label, dot }) => {
-          const count = stats?.by_mastery_level.find(row => row.mastery_level === level)?.count ?? 0
-          const pct = totalStats > 0 ? Math.round((count / totalStats) * 100) : 0
-          return (
-            <motion.div
-              key={level}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: level * 0.06 }}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
-            >
-              <div className="flex items-center gap-1.5 mb-2">
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: dot }} />
-                <span className="text-xs font-semibold text-[var(--text2)]">{label}</span>
+      <p role="status" className="sr-only">{words && t('wordCount', { count: words.length })}</p>
+      {error ? (
+        <div role="alert" className="panel py-12 px-4 text-center">
+          <p className="mb-4 text-[var(--text2)]">{t('loadError')}</p>
+          <button onClick={reload} className="btn btn-secondary">{t('retry')}</button>
+        </div>
+      ) : !words ? (
+        <div className="panel py-16"><CircleNotchIcon size={28} className="animate-spin mx-auto text-[var(--primary-text)]" /></div>
+      ) : words.length === 0 ? (
+        <div className="panel flex flex-col items-center py-12 px-4 gap-3 text-center">
+          <Image src="/brand/vocabulary.webp" alt="" width={720} height={480} className="w-64 h-auto" />
+          <h2 className="text-lg font-bold">{t(filtered ? 'noMatches' : 'empty.title')}</h2>
+          {!filtered && <p className="text-sm text-[var(--text2)]">{t('empty.subtitle')}</p>}
+        </div>
+      ) : (
+        <ul className="panel divide-y divide-[var(--border)]">
+          {words.map(word => (
+            <li key={word.id} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3">
+              <Flag code={word.language} size={24} />
+              <div className="flex-1 min-w-0 break-words">
+                <p><span className="font-bold" lang={word.language}>{word.word}</span> <span className="text-sm text-[var(--text2)]">{word.translation}</span></p>
+                {word.context_sentence && <p lang={word.language} className="text-sm italic text-[var(--text3)]">{word.context_sentence}</p>}
               </div>
-              <p className="text-2xl font-bold text-[var(--text)]">{statsLoading ? '–' : count}</p>
-              {!statsLoading && totalStats > 0 && (
-                <div className="mt-2 h-1 rounded-full bg-[var(--surface2)] overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{ background: dot }}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${pct}%` }}
-                    transition={{ delay: 0.3 + level * 0.06, duration: 0.5 }}
-                  />
-                </div>
-              )}
-              <p className="text-xs text-[var(--text3)] mt-1">{statsLoading ? '' : `${pct}%`}</p>
-            </motion.div>
-          )
-        })}
-      </div>
-
-      {/* ── Filters ── */}
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 mb-6 flex flex-col sm:flex-row gap-3 items-center">
-        {/* Search */}
-        <div className="flex-1 relative w-full sm:w-auto">
-          <MagnifyingGlassIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text3)]" />
-          <input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder={t('filters.search')}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--surface2)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text3)] text-sm focus:outline-none focus:border-[var(--primary)] transition-all"
-          />
-        </div>
-
-        {/* Language filter */}
-        <div className="flex items-center gap-2">
-          <FunnelIcon size={14} className="text-[var(--text3)]" />
-          <div className="flex gap-1.5">
-            <button
-              onClick={() => setFilterLang('')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                filterLang === '' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--surface2)] text-[var(--text2)] hover:bg-[var(--surface3)]'
-              }`}
-            >
-              {t('filters.allLangs')}
-            </button>
-            {LANG_OPTS.map(l => (
-              <button
-                key={l}
-                onClick={() => setFilterLang(filterLang === l ? '' : l)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  filterLang === l ? 'bg-[var(--primary)] text-white' : 'bg-[var(--surface2)] text-[var(--text2)] hover:bg-[var(--surface3)]'
-                }`}
-              >
-                {LANG_FLAGS[l]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Mastery filter */}
-        <div className="flex gap-1.5">
-          <button
-            onClick={() => setFilterMastery('')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              filterMastery === '' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--surface2)] text-[var(--text2)] hover:bg-[var(--surface3)]'
-            }`}
-          >
-            {t('filters.allLevels')}
-          </button>
-          {[0, 1, 2, 3].map(n => (
-            <button
-              key={n}
-              onClick={() => setFilterMastery(filterMastery === String(n) ? '' : String(n))}
-              className={`w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center ${
-                filterMastery === String(n)
-                  ? 'bg-[var(--primary)] text-white'
-                  : `${MASTERY_COLORS[n].bg} ${MASTERY_COLORS[n].text} hover:opacity-80`
-              }`}
-              title={t(`mastery.${n}` as any)}
-            >
-              {n}
-            </button>
+              <span className={`tag ${TONES[level(word)]}`}>{t(`mastery.${level(word)}`)}</span>
+              <button onClick={() => remove(word)} aria-label={t('deleteTitle', { word: word.word })} title={t('deleteWord')} className="btn btn-icon text-[var(--text3)] hover:text-[var(--danger)] hover:bg-[var(--surface2)]"><TrashIcon size={16} /></button>
+            </li>
           ))}
-        </div>
-
-        {/* Refresh */}
-        <button
-          onClick={reload}
-          className="p-2 rounded-xl bg-[var(--surface2)] text-[var(--text2)] hover:text-[var(--text)] hover:bg-[var(--surface3)] transition-all"
-          title={t('filters.refresh')}
-        >
-          <ArrowsClockwiseIcon size={15} />
-        </button>
-      </div>
-
-      <div className={reviewWords.length > 0 ? 'grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start' : ''}>
-      {reviewWords.length > 0 && (
-        <div className="relative rounded-3xl p-8 text-center bg-[var(--primary-light)] border border-[var(--border)]">
-          <Image src="/brand/flower.webp" alt="" width={160} height={166} className="absolute -top-5 right-2 w-20 h-auto rotate-12" />
-          <p className="text-4xl font-extrabold py-10 break-words text-[var(--text)]" style={{ fontFamily: 'var(--font-display)' }}>{reviewWords[0].word}</p>
-          <button
-            onClick={() => setShowFlashcard(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-all"
-          >
-            <ArrowCounterClockwiseIcon size={16} />
-            {t('reviewButton')} ({reviewWords.length})
-          </button>
-        </div>
-      )}
-      <div>
-      {/* ── Word list ── */}
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <CircleNotchIcon size={28} className="animate-spin text-[var(--primary-text)]" />
-          </div>
-        ) : words.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3 text-center px-4">
-            <Image src="/brand/vocabulary.webp" alt="" width={720} height={480} className="w-72 h-auto" />
-            <p className="text-[var(--text2)] font-medium">{t('empty.title')}</p>
-            <p className="text-[var(--text3)] text-sm">{t('empty.subtitle')}</p>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="mt-2 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] transition-all"
-            >
-              <PlusIcon size={15} /> {t('addButton')}
-            </button>
-          </div>
-        ) : (
-          <div className="divide-y divide-[var(--border)]">
-            <AnimatePresence>
-              {words.map((word, i) => {
-                return (
-                  <motion.div
-                    key={word.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ delay: i * 0.03 }}
-                    className="flex items-center gap-4 px-5 py-3.5 hover:bg-[var(--surface2)] transition-all group"
-                  >
-                    {/* Lang flag */}
-                    <span className="text-lg flex-shrink-0">{LANG_FLAGS[word.language] || '🌐'}</span>
-
-                    {/* Word info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="font-bold text-[var(--text)] text-base">{word.word}</span>
-                        <span className="text-[var(--text3)] text-xs">→</span>
-                        <span className="text-[var(--text2)] text-sm">{word.translation}</span>
-                      </div>
-                      {word.context_sentence && (
-                        <p className="text-xs text-[var(--text3)] italic mt-0.5 truncate">"{word.context_sentence}"</p>
-                      )}
-                    </div>
-
-                    {/* Mastery badge */}
-                    <span className="flex gap-1 flex-shrink-0" role="img" aria-label={t(`mastery.${word.mastery_level}` as any)} title={t(`mastery.${word.mastery_level}` as any)}>
-                      {[1, 2, 3].map(n => (
-                        <span key={n} className="w-6 h-1.5 rounded-full" style={{ background: n <= word.mastery_level ? 'var(--primary)' : 'var(--surface3)' }} />
-                      ))}
-                    </span>
-
-                    {/* Delete button */}
-                    <button
-                      onClick={() => handleDelete(word.id)}
-                      disabled={deletingId === word.id}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text3)] hover:text-[#ef4444] hover:bg-[#ef444415] transition-all opacity-0 group-hover:opacity-100 flex-shrink-0 disabled:opacity-50"
-                      title={t('deleteWord')}
-                    >
-                      {deletingId === word.id ? <CircleNotchIcon size={13} className="animate-spin" /> : <TrashIcon size={13} />}
-                    </button>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
-        )}
-      </div>
-
-      {/* ── Count info ── */}
-      {!loading && words.length > 0 && (
-        <p className="text-xs text-[var(--text3)] mt-3 text-right">
-          {t('wordCount', { count: words.length })}
-        </p>
+        </ul>
       )}
 
-      </div>
-      </div>
-
-      {/* ── Modals ── */}
-      <AnimatePresence>
-        {showAddModal && (
-          <AddWordModal
-            onAdd={handleAddWord}
-            onClose={() => setShowAddModal(false)}
-            t={t}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showFlashcard && reviewWords.length > 0 && (
-          <FlashcardMode
-            words={reviewWords}
-            onReview={handleReview}
-            onClose={handleFlashcardClose}
-            t={t}
-          />
-        )}
-      </AnimatePresence>
+      {dialog === 'add' && <AddWord onAdd={add} onClose={() => setDialog(null)} />}
+      {dialog === 'review' && (
+        <Review words={review} onClose={() => { setDialog(null); reload() }}
+          onAnswer={(id, correct) => request(`/api/vocabulary/${id}/review`, 'POST', { correct })} />
+      )}
     </div>
+  )
+}
+
+/** Cards one by one: the word first, and its translation when the person asks. The list does not change while it is open. */
+function Review({ words: list, onAnswer, onClose }: { words: Word[]; onAnswer: (id: number, correct: boolean) => Promise<boolean>; onClose: () => void }) {
+  const t = useTranslations('VocabularyPage')
+  const [words] = useState(list)
+  const [index, setIndex] = useState(0)
+  const [shown, setShown] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [correct, setCorrect] = useState(0)
+  const next = useRef<HTMLButtonElement>(null)
+  useEffect(() => { next.current?.focus() }, [index, shown]) // the button that had the focus is gone
+  const word = words[index]
+
+  const answer = async (knew: boolean) => {
+    setSaving(true)
+    if (await onAnswer(word.id, knew)) {
+      if (knew) setCorrect(correct + 1)
+      setShown(false)
+      setIndex(index + 1)
+    }
+    setSaving(false)
+  }
+
+  return (
+    <Modal title={t('reviewButton')} closeLabel={t('flashcard.close')} onClose={onClose} className="max-w-md">
+      {!word ? (
+        <div className="text-center">
+          <Image src="/brand/wow.webp" alt="" width={220} height={105} className="w-40 h-auto mx-auto mb-4 -rotate-6" />
+          <h3 className="text-xl font-bold mb-1">{t('flashcard.doneTitle')}</h3>
+          <p role="status" className="mb-6 text-[var(--text2)]">{t('flashcard.doneResult', { correct, total: words.length })}</p>
+          <button ref={next} onClick={onClose} className="btn btn-primary w-full">{t('flashcard.close')}</button>
+        </div>
+      ) : (
+        <>
+          <p className="text-sm mb-2 text-[var(--text2)]">{t('flashcard.progress', { current: index + 1, total: words.length })}</p>
+          <div aria-hidden="true" className="h-2 mb-5 rounded-full overflow-hidden bg-[var(--surface3)]"><div className="h-full bg-[var(--primary)] transition-[width]" style={{ width: `${index / words.length * 100}%` }} /></div>
+          <div aria-live="polite" className="min-h-52 flex flex-col items-center justify-center gap-3 p-6 rounded-2xl text-center break-words bg-[var(--primary-light)]">
+            <Flag code={word.language} size={24} />
+            <p lang={word.language} className="text-3xl font-extrabold max-w-full">{word.word}</p>
+            {word.context_sentence && <p lang={word.language} className="text-sm italic text-[var(--text2)]">{word.context_sentence}</p>}
+            {shown && <>
+              <p className="text-2xl font-bold max-w-full text-[var(--primary-text)]">{word.translation}</p>
+              {word.notes && <p className="text-sm text-[var(--text2)]">{word.notes}</p>}
+            </>}
+          </div>
+          {shown ? (
+            <div className="grid grid-cols-2 gap-2 mt-5">
+              <button ref={next} onClick={() => answer(false)} disabled={saving} className="btn btn-quiet min-h-12"><XIcon size={18} /> {t('flashcard.incorrect')}</button>
+              <button onClick={() => answer(true)} disabled={saving} className="btn btn-primary min-h-12"><CheckIcon size={18} /> {t('flashcard.correct')}</button>
+            </div>
+          ) : <button ref={next} onClick={() => setShown(true)} className="btn btn-primary min-h-12 w-full mt-5">{t('flashcard.tapToReveal')}</button>}
+        </>
+      )}
+    </Modal>
+  )
+}
+
+function AddWord({ onAdd, onClose }: { onAdd: (word: object) => Promise<boolean>; onClose: () => void }) {
+  const t = useTranslations('VocabularyPage.addWord')
+  const tl = useTranslations('Languages')
+  const { data: session } = useSession()
+  const [language, setLanguage] = useState<Language>(() => LANGUAGES.find(l => l === session?.user.targetLang) ?? 'en')
+  const [saving, setSaving] = useState(false)
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setSaving(true)
+    if (await onAdd({ ...Object.fromEntries(new FormData(e.currentTarget)), language })) onClose()
+    else setSaving(false)
+  }
+
+  return (
+    <Modal title={t('title')} closeLabel={t('cancel')} onClose={onClose} className="max-w-md">
+      <form onSubmit={submit} className="space-y-4">
+        <fieldset>
+          <legend className="label">{t('language')}</legend>
+          <div className="flex flex-wrap gap-2">{LANGUAGES.map(l => <button key={l} type="button" onClick={() => setLanguage(l)} aria-pressed={language === l} className="chip"><Flag code={l} /> {tl(l)}</button>)}</div>
+        </fieldset>
+        <Field label={t('word')} name="word" required maxLength={100} pattern=".*\S.*" autoFocus placeholder={t('wordPlaceholder')} />
+        <Field label={t('translation')} name="translation" required maxLength={200} pattern=".*\S.*" placeholder={t('translationPlaceholder')} />
+        <Field label={t('context')} name="context_sentence" maxLength={500} placeholder={t('contextPlaceholder')} />
+        <label className="block"><span className="label">{t('notes')}</span><textarea name="notes" rows={2} maxLength={500} placeholder={t('notesPlaceholder')} className="input" /></label>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="btn btn-quiet">{t('cancel')}</button>
+          <button disabled={saving} className="btn btn-primary">{t('submit')}</button>
+        </div>
+      </form>
+    </Modal>
   )
 }

@@ -3,7 +3,7 @@ export interface Notification {
   type: string
   title: string
   body: string
-  data: Record<string, string | number>
+  data: Record<string, string | number | boolean | null>
   is_read: boolean
   created_at: string
 }

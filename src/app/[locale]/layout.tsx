@@ -3,6 +3,7 @@ import { Baloo_2, Poppins } from 'next/font/google';
 import './globals.css';
 import { getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
+import { Asker } from '@/components/ui/ask';
 import AppShell from '@/components/layout/AppShell';
 import Footer from '@/components/layout/Footer';
 import ClientMessages from '@/i18n/client-messages';
@@ -51,9 +52,10 @@ export default async function RootLayout({ children }: LayoutProps<'/[locale]'>)
             <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </svg>
-        <ClientMessages use={['Header', 'Notifications', 'Achievements', 'SystemAnnouncement', 'ErrorPages']}>
+        <ClientMessages use={['Header', 'Notifications', 'Achievements', 'SystemAnnouncement', 'ErrorPages', 'Common', 'Age']}>
           <SessionProvider>
             <AppShell footer={<Footer />}>{children}</AppShell>
+            <Asker />
             <Toaster />
           </SessionProvider>
         </ClientMessages>

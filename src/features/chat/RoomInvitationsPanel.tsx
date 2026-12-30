@@ -32,7 +32,7 @@ export default function RoomInvitationsPanel({ invites, onClose, onAnswered }: R
 
   return (
     <Modal title={t('invitations.title')} closeLabel={t('miniProfile.close')} onClose={onClose}>
-      {invites.length === 0 && <p className="text-sm text-center py-6 text-[var(--text3)]">{t('invitations.empty')}</p>}
+      {invites.length === 0 && <p className="text-sm text-center py-6 text-[var(--text2)]">{t('invitations.empty')}</p>}
       <ul className="space-y-2">
         {invites.map(invite => (
           <li key={invite.id} className="p-3 rounded-xl bg-[var(--surface2)]">
@@ -41,8 +41,8 @@ export default function RoomInvitationsPanel({ invites, onClose, onAnswered }: R
               <span className="min-w-0"><b>{invite.inviter_name}</b> {t('invitations.invitedYouTo')} <b>{invite.room_name}</b></span>
             </p>
             <div className="flex gap-2">
-              <button disabled={busy} onClick={() => answer(invite, 'accept')} className="flex-1 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--primary)] disabled:opacity-60">{t('invitations.accept')}</button>
-              <button disabled={busy} onClick={() => answer(invite, 'decline')} className="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface3)] text-[var(--text2)] disabled:opacity-60">{t('invitations.decline')}</button>
+              <button disabled={busy} onClick={() => answer(invite, 'accept')} className="btn btn-primary btn-sm flex-1">{t('invitations.accept')}</button>
+              <button disabled={busy} onClick={() => answer(invite, 'decline')} className="btn btn-quiet btn-sm flex-1">{t('invitations.decline')}</button>
             </div>
           </li>
         ))}

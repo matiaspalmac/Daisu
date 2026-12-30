@@ -15,10 +15,10 @@ function set(next: Toast[]) {
   listeners.forEach(notify => notify())
 }
 
-const show = (kind: Toast['kind']) => (text: string) => {
+const show = (kind: Toast['kind']) => (text: string, milliseconds = kind === 'error' ? 6000 : 3500) => {
   const id = ++lastId
   set([...toasts.slice(-3), { id, kind, text }])
-  setTimeout(() => set(toasts.filter(t => t.id !== id)), kind === 'error' ? 6000 : 3500)
+  setTimeout(() => set(toasts.filter(t => t.id !== id)), milliseconds)
 }
 
 export const toast = { success: show('success'), error: show('error') }
@@ -32,8 +32,8 @@ export function Toaster() {
       {current.map(({ id, kind, text }) => (
         <p key={id} className="rise flex items-start gap-2.5 p-3.5 rounded-2xl text-sm font-medium bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] shadow-lg break-words">
           {kind === 'error'
-            ? <WarningCircleIcon size={20} weight="fill" className="flex-shrink-0 text-[#ef4444]" />
-            : <CheckCircleIcon size={20} weight="fill" className="flex-shrink-0 text-[#10b981]" />}
+            ? <WarningCircleIcon size={20} weight="fill" className="flex-shrink-0 text-[var(--danger)]" />
+            : <CheckCircleIcon size={20} weight="fill" className="flex-shrink-0 text-[var(--success)]" />}
           <span className="min-w-0">{text}</span>
         </p>
       ))}

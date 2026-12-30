@@ -8,16 +8,21 @@
     --surface2: #f6f1fb;
     --surface3: #e6def5;
     --primary: #6c4de6;
-    --primary-text: #6c4de6;
+    --primary-text: #5a3cd4;
     --primary-hover: #5a3cd4;
     --primary-light: #eee9ff;
     --accent: #f56200;
     --accent-hover: #db5700;
     --text: #130f54;
-    --text2: #5b5685;
-    --text3: #746f9b;
+    --text2: #4a4573;
+    --text3: #605b87;
     --border: #e2daf0;
     --shadow: rgba(19, 15, 84, 0.10);
+    --danger: #c0262d;
+    --success: #0b7350;
+    --warning: #9a4a06;
+    --info: #1f5fc4;
+    --danger-fill: #cf2f36;
     --radius: 12px;
     --nav-h: 56px;
 }
@@ -27,17 +32,21 @@
     --surface: #1c1758;
     --surface2: #28226b;
     --surface3: #3a3385;
-    --primary: #7f66f2;
-    --primary-text: #ab99ff;
-    --primary-hover: #8f78f7;
+    --primary: #7158ea;
+    --primary-text: #b5a5ff;
+    --primary-hover: #6346dc;
     --primary-light: #2e2578;
     --accent: #ff8a3d;
     --accent-hover: #ff7a1f;
     --text: #f4f1ff;
-    --text2: #c5c0e6;
-    --text3: #9c96c8;
+    --text2: #d0cbee;
+    --text3: #b0abd8;
     --border: #352e78;
     --shadow: rgba(0, 0, 0, 0.40);
+    --danger: #ff9d9d;
+    --success: #5fdba7;
+    --warning: #ffc266;
+    --info: #9cc4ff;
 }
 
 * {
@@ -74,12 +83,6 @@ h2 {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .marquee {
-        animation: none;
-    }
-}
-
 /* Scrollbar styling */
 ::-webkit-scrollbar {
     width: 6px;
@@ -105,68 +108,69 @@ h2 {
     color: var(--primary);
 }
 
-/* Utility classes */
-.bg-surface {
-    background-color: var(--surface);
+/* One focus ring for everything, over the outline-none that components carry */
+:focus-visible {
+    outline: 3px solid var(--primary-text) !important;
+    outline-offset: 2px !important;
 }
 
-.bg-surface2 {
-    background-color: var(--surface2);
-}
+/* The pieces of identidad/04-kit-interfaz.png. In a layer, so a utility class can still change them */
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 min-h-10 px-4 py-2 rounded-xl text-sm font-semibold text-center transition-colors cursor-pointer border border-transparent disabled:opacity-60 disabled:cursor-not-allowed;
+    }
+    .btn-primary { @apply bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]; }
+    .btn-secondary { @apply border-[var(--primary-text)] text-[var(--primary-text)] hover:bg-[var(--primary-light)]; }
+    .btn-soft { @apply bg-[var(--primary-light)] text-[var(--primary-text)] hover:bg-[var(--surface3)]; }
+    .btn-quiet { @apply bg-[var(--surface2)] text-[var(--text2)] border-[var(--border)] hover:bg-[var(--surface3)]; }
+    .btn-danger { @apply bg-[var(--danger-fill)] text-white hover:brightness-90; }
+    .btn-sm { @apply min-h-8 px-3 py-1 text-xs rounded-lg; }
+    .btn-icon { @apply p-0 w-9 min-h-9 h-9 rounded-full flex-shrink-0; }
 
-.bg-surface3 {
-    background-color: var(--surface3);
-}
+    .panel { @apply rounded-2xl bg-[var(--surface)] border border-[var(--border)]; }
 
-.text-main {
-    color: var(--text);
-}
+    /* Filters: aria-pressed or aria-current marks the chosen one */
+    .chip {
+        @apply inline-flex items-center gap-1.5 min-h-9 px-3.5 py-1.5 rounded-xl text-sm font-medium cursor-pointer transition-colors bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] hover:border-[var(--primary-text)] aria-pressed:bg-[var(--primary)] aria-pressed:border-[var(--primary)] aria-pressed:text-white;
+    }
+    .tab {
+        @apply inline-flex items-center gap-2 px-4 py-2.5 -mb-px text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors border-b-2 border-transparent text-[var(--text2)] hover:text-[var(--text)] aria-selected:text-[var(--primary-text)] aria-selected:border-[var(--primary-text)];
+    }
 
-.text-secondary {
-    color: var(--text2);
-}
+    /* A small label. --tone paints it: .tone-danger, .tone-success… */
+    .tag {
+        @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold;
+        color: var(--tone, var(--text2));
+        background: color-mix(in srgb, var(--tone, var(--text3)) 12%, transparent);
+    }
+    .tone-primary { --tone: var(--primary-text); }
+    .tone-danger { --tone: var(--danger); }
+    .tone-success { --tone: var(--success); }
+    .tone-warning { --tone: var(--warning); }
+    .tone-info { --tone: var(--info); }
 
-.text-muted {
-    color: var(--text3);
-}
-
-.border-theme {
-    border-color: var(--border);
-}
-
-.text-primary-theme {
-    color: var(--primary);
-}
-
-.bg-primary-theme {
-    background-color: var(--primary);
-}
-
-/* Card base */
-.card {
-    background-color: var(--surface);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    box-shadow: 0 1px 2px var(--shadow);
+    .label { @apply block mb-1.5 text-sm font-semibold text-[var(--text)]; }
+    .input {
+        @apply w-full min-h-11 px-3.5 py-2.5 rounded-xl text-base sm:text-sm bg-[var(--surface2)] text-[var(--text)] border border-[var(--border)] aria-invalid:border-[var(--danger)];
+    }
 }
 
 /* Input base */
-input,
-textarea {
-    background-color: var(--surface2) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
+input:not([type="color"]),
+textarea,
+select {
+    color: var(--text);
+    accent-color: var(--primary);
+}
+
+.dark {
+    color-scheme: dark;
 }
 
 input::placeholder,
 textarea::placeholder {
-    color: var(--text3) !important;
-}
-
-input:focus,
-textarea:focus {
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 2px var(--primary-light) !important;
+    color: var(--text3);
+    opacity: 1;
 }
 
 /* Confetti pop-up animation */
@@ -186,7 +190,12 @@ textarea:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rise {
-        animation: none;
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

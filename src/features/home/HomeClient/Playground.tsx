@@ -35,7 +35,7 @@ function MiniQuiz() {
           );
         })}
       </div>
-      <p aria-live="polite" className="h-6 mt-4 font-semibold">{picked && (picked === answer ? t('right') : t('wrong'))}</p>
+      <p aria-live="polite" className="min-h-6 mt-4 font-semibold">{picked && (picked === answer ? t('right') : t('wrong'))}</p>
     </div>
   );
 }
@@ -45,11 +45,11 @@ function FlipCard() {
   const [flipped, setFlipped] = useState(false);
 
   return (
-    <button onClick={() => setFlipped(f => !f)} aria-label={flipped ? t('cardMeaning') : t('cardWord')} className="min-h-64 [perspective:1000px]">
+    <button onClick={() => setFlipped(f => !f)} className="min-h-64 rounded-[2rem] [perspective:1000px]">
       <motion.div animate={{ rotateY: flipped ? 180 : 0 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }} className="relative w-full h-full [transform-style:preserve-3d]">
         {[t('cardWord'), t('cardMeaning')].map((word, i) => (
           <div
-            key={word}
+            key={word} aria-hidden={flipped !== !!i}
             className="absolute inset-0 rounded-[2rem] p-7 flex flex-col justify-between text-[#130F54] [backface-visibility:hidden]"
             style={{ background: i ? '#FFB170' : '#FFC531', transform: i ? 'rotateY(180deg)' : undefined }}
           >

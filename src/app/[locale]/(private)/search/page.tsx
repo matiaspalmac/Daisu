@@ -5,5 +5,5 @@ import { pageMetadata } from '@/i18n/metadata';
 export const generateMetadata = pageMetadata('search');
 
 export default function Page() {
-  return <ClientMessages use={['Search']}><SearchClient /></ClientMessages>;
+  return <ClientMessages use={['Search', 'Languages']}><SearchClient /></ClientMessages>;
 }

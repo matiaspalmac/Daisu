@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ChatTextIcon, EnvelopeIcon, MapPinIcon, PaperPlaneTiltIcon } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/page-header';
+import Field from '@/components/ui/field';
 import { CONTACT_EMAIL } from '@/lib/constants/contact';
 
 export default function ContactClient() {
@@ -18,12 +19,6 @@ export default function ContactClient() {
         setSent(true);
     };
 
-    const inputStyle: React.CSSProperties = {
-        background: 'var(--surface2)', border: '1px solid var(--border)',
-        color: 'var(--text)', borderRadius: 12, padding: '10px 14px',
-        fontSize: 14, width: '100%', outline: 'none',
-    };
-
     return (
         <div className="min-h-screen py-14 px-4" style={{ background: 'var(--bg)' }}>
             <div className="max-w-4xl mx-auto">
@@ -33,7 +28,7 @@ export default function ContactClient() {
                     {/* Info */}
                     <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="space-y-4">
                         {[
-                            { icon: EnvelopeIcon, title: t('email.title'), value: CONTACT_EMAIL },
+                            { icon: EnvelopeIcon, title: t('email.title'), value: <a href={`mailto:${CONTACT_EMAIL}`} className="underline break-all">{CONTACT_EMAIL}</a> },
                             { icon: ChatTextIcon, title: t('chat.title'), value: t('chat.value') },
                             { icon: MapPinIcon, title: t('location.title'), value: t('location.value') },
                         ].map((item, i) => (
@@ -42,7 +37,7 @@ export default function ContactClient() {
                                     <item.icon size={18} style={{ color: 'var(--primary-text)' }} />
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold mb-0.5" style={{ color: 'var(--text3)' }}>{item.title}</p>
+                                    <p className="text-sm font-semibold mb-0.5 text-[var(--text2)]">{item.title}</p>
                                     <p className="text-sm" style={{ color: 'var(--text)' }}>{item.value}</p>
                                 </div>
                             </div>
@@ -53,29 +48,21 @@ export default function ContactClient() {
                     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }}
                         className="p-6 rounded-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
                         {sent ? (
-                            <div className="h-full flex flex-col items-center justify-center gap-3 text-center p-4">
+                            <div role="status" className="h-full flex flex-col items-center justify-center gap-3 text-center p-4">
                                 <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--primary-light)' }}>
                                     <PaperPlaneTiltIcon size={22} style={{ color: 'var(--primary-text)' }} />
                                 </div>
-                                <h3 className="font-bold" style={{ color: 'var(--text)' }}>{t('success.title')}</h3>
+                                <h2 className="font-bold" style={{ color: 'var(--text)' }}>{t('success.title')}</h2>
                                 <p className="text-sm" style={{ color: 'var(--text2)' }}>{t('success.subtitle')} <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline">{CONTACT_EMAIL}</a>.</p>
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit} className="space-y-3">
-                                <div>
-                                    <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text2)' }}>{t('form.nameLabel')}</label>
-                                    <input value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder={t('form.namePlaceholder')} required style={inputStyle} />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text2)' }}>{t('form.messageLabel')}</label>
-                                    <textarea value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} placeholder={t('form.messagePlaceholder')} required rows={4}
-                                        style={{ ...inputStyle, resize: 'none', fontFamily: 'inherit' }} />
-                                </div>
-                                <button type="submit" className="w-full py-3 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2"
-                                    style={{ background: 'var(--primary)' }}>
-                                    <PaperPlaneTiltIcon size={15} />
-                                    {t('form.submit')}
-                                </button>
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <Field label={t('form.nameLabel')} value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder={t('form.namePlaceholder')} autoComplete="name" required />
+                                <label className="block">
+                                    <span className="label">{t('form.messageLabel')}</span>
+                                    <textarea value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} placeholder={t('form.messagePlaceholder')} required rows={5} className="input" />
+                                </label>
+                                <button className="btn btn-primary w-full min-h-12"><PaperPlaneTiltIcon size={18} /> {t('form.submit')}</button>
                             </form>
                         )}
                     </motion.div>

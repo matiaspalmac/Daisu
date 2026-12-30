@@ -5,5 +5,5 @@ import { pageMetadata } from '@/i18n/metadata';
 export const generateMetadata = pageMetadata('messages');
 
 export default function Page() {
-  return <ClientMessages use={['MessagesPage', 'Voice', 'OnlineIndicator']}><MessagesClient /></ClientMessages>;
+  return <ClientMessages use={['MessagesPage', 'ChatPage', 'Voice', 'Photo', 'OnlineIndicator', 'Languages']}><MessagesClient /></ClientMessages>;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CircleNotchIcon, CrownIcon, ShieldIcon } from '@phosphor-icons/react'
 import { useTranslations } from 'next-intl'
+import Languages from '@/components/languages'
 import Avatar from '@/components/ui/avatar'
 import Modal from '@/components/ui/modal'
 import { apiFetch } from '@/lib/api/client'
@@ -32,10 +33,10 @@ export default function RoomMembersPanel({ room, canAppoint, onClose }: { room: 
         {members?.map(m => (
           <li key={m.id} className="flex items-center gap-3 p-2 rounded-xl">
             <Avatar name={m.name} image={m.image} size={32} />
-            <span className="flex-1 min-w-0 truncate text-sm font-semibold">{m.name}</span>
-            <span className="flex items-center gap-1 text-xs text-[var(--text3)]">{m.role === 'owner' && <CrownIcon size={13} className="text-[#d97706]" />} {m.role === 'moderator' && <ShieldIcon size={13} className="text-[var(--primary-text)]" />} {t(`roomMembers.${m.role}`)}</span>
+            <span className="flex-1 min-w-0 flex items-center gap-1.5 text-sm font-semibold"><span className="truncate">{m.name}</span> <Languages speaks={m.nativelang} learns={m.target_lang} /></span>
+            <span className="flex items-center gap-1 text-xs text-[var(--text3)]">{m.role === 'owner' && <CrownIcon size={13} className="text-[var(--warning)]" />} {m.role === 'moderator' && <ShieldIcon size={13} className="text-[var(--primary-text)]" />} {t(`roomMembers.${m.role}`)}</span>
             {canAppoint && !room.is_direct && m.role !== 'owner' && (
-              <button onClick={() => appoint(m)} className="text-xs px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--surface2)] text-[var(--text2)]">
+              <button onClick={() => appoint(m)} className="btn btn-sm btn-quiet">
                 {t(m.role === 'moderator' ? 'roomMembers.removeModerator' : 'roomMembers.makeModerator')}
               </button>
             )}

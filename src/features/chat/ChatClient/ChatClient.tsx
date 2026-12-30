@@ -2,14 +2,16 @@
 
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { CircleNotchIcon } from '@phosphor-icons/react'
+import Field from '@/components/ui/field'
 import Modal from '@/components/ui/modal'
 import { apiFetch } from '@/lib/api/client'
-import { TARGET_LANG_CODES, LANG_FLAGS } from '@/lib/constants/chat'
+import Flag, { LANGUAGES, type Language } from '@/components/ui/flag'
 import { useSession } from '@/lib/session'
 import { socket } from '@/lib/socket'
 import { toast } from '@/lib/toast'
+import { languageInSentence } from '@/lib/utils/language-name'
 import type { ChatRoom, Moderation, RoomInvite } from '@/lib/types/chat'
 import type { Notification } from '@/lib/types/notifications'
 import ChatSettingsModal from '../ChatSettingsModal'
@@ -23,6 +25,7 @@ type Dialog = 'language' | 'create' | 'settings' | 'invitations' | null
 
 export default function ChatClient() {
   const t = useTranslations('ChatPage')
+  const locale = useLocale()
   const { data: session, update } = useSession()
   const me = session?.user
   const params = useSearchParams()
@@ -116,13 +119,13 @@ export default function ChatClient() {
     }
   }
 
-  const saveLanguage = async (code: (typeof TARGET_LANG_CODES)[number]) => {
+  const saveLanguage = async (code: Language) => {
     setDialog(null)
     try {
       const res = await apiFetch(`/api/users/${me.id}/targetlang`, { method: 'PATCH', body: JSON.stringify({ targetLang: code }) })
       if (!res.ok) throw new Error()
       await update()
-      toast.success(t('toast.langSaved', { lang: t(`sidebar.filter.${code}`) }))
+      toast.success(t('toast.langSaved', { lang: languageInSentence(t(`sidebar.filter.${code}`), locale) }))
     } catch {
       toast.error(t('toast.langError'))
     }
@@ -181,21 +184,20 @@ export default function ChatClient() {
       {dialog === 'create' && (
         <Modal title={t('createRoom.title')} closeLabel={t('miniProfile.close')} onClose={close}>
           <form action={createRoom}>
-            <input name="name" required maxLength={60} autoFocus aria-label={t('createRoom.placeholder')} placeholder={t('createRoom.placeholder')}
-              className="w-full px-4 py-2.5 rounded-xl text-sm mb-3 outline-none focus:border-[var(--primary)] bg-[var(--surface2)] border border-[var(--border)]" />
-            <button className="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--primary)]">{t('createRoom.submit')}</button>
+            <Field label={t('createRoom.placeholder')} name="name" required maxLength={60} autoFocus autoComplete="off" />
+            <button className="btn btn-primary w-full mt-4">{t('createRoom.submit')}</button>
           </form>
         </Modal>
       )}
       {dialog === 'language' && (
         <Modal title={t('langSelector.title')} closeLabel={t('langSelector.skip')} onClose={close}>
-          <p className="text-xs mb-5 text-[var(--text2)]">{t('langSelector.subtitle')}</p>
+          <p className="text-sm mb-5 text-[var(--text2)]">{t('langSelector.subtitle')}</p>
           <div className="grid grid-cols-3 gap-3">
-            {TARGET_LANG_CODES.map(code => (
+            {LANGUAGES.map(code => (
               <button key={code} onClick={() => saveLanguage(code)} aria-pressed={me.targetLang === code}
                 className="flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--surface2)] hover:border-[var(--primary)] aria-pressed:bg-[var(--primary)] aria-pressed:border-[var(--primary)] aria-pressed:text-white">
-                <span className="text-3xl">{LANG_FLAGS[code]}</span>
-                <span className="text-xs font-semibold">{t(`sidebar.filter.${code}`)}</span>
+                <Flag code={code} size={42} />
+                <span className="text-sm font-semibold">{t(`sidebar.filter.${code}`)}</span>
               </button>
             ))}
           </div>
@@ -204,8 +206,8 @@ export default function ChatClient() {
       {privateInvite && (
         <Modal title={t('privateInvite.modalTitle', { name: privateInvite.fromName })} closeLabel={t('miniProfile.close')} onClose={() => setPrivateInvite(null)}>
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={() => answerPrivateInvite(true)} className="py-2 rounded-xl text-sm font-semibold text-white bg-[var(--primary)] capitalize">{t('privateInvite.accept')}</button>
-            <button onClick={() => answerPrivateInvite(false)} className="py-2 rounded-xl text-sm font-semibold bg-[var(--surface2)] text-[var(--text2)] border border-[var(--border)] capitalize">{t('privateInvite.reject')}</button>
+            <button onClick={() => answerPrivateInvite(true)} className="btn btn-primary">{t('privateInvite.accept')}</button>
+            <button onClick={() => answerPrivateInvite(false)} className="btn btn-quiet">{t('privateInvite.reject')}</button>
           </div>
         </Modal>
       )}

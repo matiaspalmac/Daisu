@@ -11,8 +11,8 @@ interface ChatSettingsModalProps {
   onClose: () => void
 }
 
-const CHIP = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface2)] text-[var(--text2)] aria-pressed:bg-[var(--primary)] aria-pressed:text-white'
-const COLOR = 'w-9 h-9 p-0 border-0 rounded-lg cursor-pointer bg-transparent'
+const CHIP = 'chip'
+const COLOR = 'w-9 h-9 p-0 border border-[var(--border)] rounded-lg cursor-pointer bg-transparent'
 
 export default function ChatSettingsModal({ roomId, settings, change, onClose }: ChatSettingsModalProps) {
   const t = useTranslations('ChatPage')
@@ -63,13 +63,13 @@ export default function ChatSettingsModal({ roomId, settings, change, onClose }:
         </div>
         <div className="grid sm:grid-cols-2 gap-2">
           {(['effectsEnabled', 'textOnlyMode', 'dataSaverMode', 'disableProfileImages'] as const).map(key => (
-            <label key={key} className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs bg-[var(--surface2)] text-[var(--text2)]">
+            <label key={key} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-[var(--surface2)] text-[var(--text)]">
               <input type="checkbox" checked={settings[key]} onChange={e => change({ [key]: e.target.checked })} /> {t(`settings.${key}`)}
             </label>
           ))}
         </div>
-        <p className="text-xs px-3 py-2 rounded-lg bg-[var(--surface2)] text-[var(--text3)]">{t('settings.shortcutsHint')}</p>
-        <button className="w-full py-2.5 rounded-xl text-sm font-semibold bg-[var(--surface2)] text-[var(--text2)] border border-[var(--border)]"
+        <p className="text-sm text-[var(--text2)]">{t('settings.shortcutsHint')}</p>
+        <button className="btn btn-quiet w-full"
           onClick={() => {
             // What the person wrote (drafts, nicknames) is not a preference: it stays
             change(({ roomDrafts, nicknames, lastRoomId }) => ({ ...DEFAULT_CHAT_SETTINGS, roomDrafts, nicknames, lastRoomId }))

@@ -39,7 +39,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     return () => { off(); window.removeEventListener(SIGNED_OUT, signedOut) }
   }, [])
 
-  const id = user?.id
+  const id = user?.age === 'ok' ? user.id : undefined // without a valid age the API refuses the connection
   useEffect(() => {
     if (!id) return
     socket.start()

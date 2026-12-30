@@ -15,6 +15,8 @@ export interface RoomMember {
   id: number
   name: string
   image: string
+  nativelang: string
+  target_lang: string
   role: 'owner' | 'moderator' | 'member'
 }
 
@@ -27,7 +29,10 @@ export interface RoomInvite {
   inviter_image: string
 }
 
-export interface OnlineUser {
+/** Codes of languages; empty when the profile is private */
+interface Spoken { speaks: string; learns: string }
+
+export interface OnlineUser extends Spoken {
   userId: number
   name: string
   image: string
@@ -37,6 +42,8 @@ export interface CallMember extends OnlineUser {
   muted: boolean
   /** By a moderator */
   silenced: boolean
+  /** Without a microphone */
+  listening: boolean
 }
 
 export interface RoomReport {
@@ -47,6 +54,7 @@ export interface RoomReport {
   message_content: string
   message_deleted: boolean
   voice: number
+  photo: number
   author_id: number
   author_name: string
 }
@@ -75,7 +83,7 @@ export interface PeerCorrection {
   is_helpful: boolean
 }
 
-export interface Message {
+export interface Message extends Partial<Spoken> {
   id: number
   roomId: number
   senderId: number
@@ -85,6 +93,8 @@ export interface Message {
   timestamp: string
   /** Seconds, when it is a voice note */
   voice?: number
+  /** Width divided by height, when it is a photo */
+  photo?: number
   replyTo?: { id: number; username: string; content: string }
   reactions: Reaction[]
   clientTempId?: string
@@ -99,6 +109,7 @@ export interface MiniProfile {
   id: number
   name: string
   image: string
+  cover_image?: string
   bio?: string
   nativelang?: string
   targetLang?: string
@@ -129,10 +140,12 @@ export interface ChatSettings {
 
 export interface Conversation {
   id: number
-  otherUser: { id: number; name: string; image: string }
+  otherUser: { id: number; name: string; image: string } & Spoken
   lastMessageAt: string | null
   lastMessagePreview: string
   unreadCount: number
+  /** False when the other person has to write first */
+  canWrite: boolean
 }
 
 export interface DirectMessage {
@@ -144,4 +157,6 @@ export interface DirectMessage {
   edited_at: string | null
   /** Seconds when it is a voice note, or 0 */
   voice: number
+  /** Width divided by height when it is a photo, or 0 */
+  photo: number
 }

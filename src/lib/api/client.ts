@@ -10,9 +10,24 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   return res
 }
 
-/** Uploads a picture and returns its address. The API redraws it, so any size up to 5 MB is fine. */
+/** Makes a picture small enough to send, and turns it the way it was taken: phones keep that apart from the picture. */
+export async function shrinkImage(file: File, limit = 1600): Promise<Blob> {
+  const image = await createImageBitmap(file)
+  const scale = Math.min(1, limit / Math.max(image.width, image.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(image.width * scale))
+  canvas.height = Math.max(1, Math.round(image.height * scale))
+  const context = canvas.getContext('2d')!
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  image.close()
+  return new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('image'))), 'image/jpeg', 0.9))
+}
+
+/** Uploads a picture and returns its address. */
 export async function uploadImage(file: File, kind: 'avatar' | 'cover'): Promise<string> {
-  const res = await apiFetch(`/api/uploads?kind=${kind}`, { method: 'POST', body: file })
+  const res = await apiFetch(`/api/uploads?kind=${kind}`, { method: 'POST', body: await shrinkImage(file) })
   if (!res.ok) throw new Error(`upload: ${res.status}`)
   return (await res.json()).url
 }
