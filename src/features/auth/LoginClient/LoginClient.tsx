@@ -1,17 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { returnPath } from '@/lib/utils/return-path'
 import { Link } from '@/i18n/routing';
 import { toast } from '@/lib/toast'
 import { CircleNotchIcon, EnvelopeIcon, LockIcon } from '@phosphor-icons/react'
 import { useTranslations } from 'next-intl'
 import Logo from '@/components/logo'
-
-/** Page the visitor was sent here from; other origins are ignored. */
-function returnPath() {
-    const url = URL.parse(new URLSearchParams(window.location.search).get('callbackUrl') || '/', window.location.origin)
-    return url?.origin === window.location.origin ? url.pathname.replace(/^\/+/, '/') + url.search : '/' // "//site" would leave this origin
-}
 
 export default function LoginClient() {
     const [email, setEmail] = useState('')
@@ -27,7 +22,7 @@ export default function LoginClient() {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
             })
             // A full page load, so the private pages start with their own security policy
-            if (res.ok) return window.location.assign(returnPath())
+            if (res.ok) return window.location.assign(returnPath(window.location.href))
             toast.error(t(res.status === 401 ? 'errorInvalid' : res.status === 429 ? 'errorTooMany' : 'errorGeneric'))
         } catch { toast.error(t('errorGeneric')) }
         setLoading(false)
