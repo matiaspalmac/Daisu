@@ -13,6 +13,7 @@ const policy = (scripts: string) => [
   `script-src 'self' ${scripts}${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  `connect-src 'self' ${process.env.NEXT_PUBLIC_WS_URL ?? ''}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",

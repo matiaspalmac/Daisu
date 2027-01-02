@@ -11,6 +11,7 @@ const handlers = new Map<string, Set<Handler>>()
 const pending = new Map<number, { resolve: (result: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>()
 let ws: WebSocket | null = null
 let wanted = false
+let opening = false
 let failures = 0
 let lastId = 0
 let retry: ReturnType<typeof setTimeout> | undefined
@@ -25,10 +26,30 @@ function settle(id: number, finish: (entry: NonNullable<ReturnType<typeof pendin
   finish(entry)
 }
 
-function connect() {
+/** This same host or, when it cannot pass WebSockets on (Vercel), the API itself. The cookie does not go there, so a ticket for one use does. */
+async function address() {
+  const direct = process.env.NEXT_PUBLIC_WS_URL
+  if (!direct) return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`
+  const res = await fetch('/api/ws-ticket', { method: 'POST' })
+  if (!res.ok) throw new Error(`ticket: ${res.status}`)
+  return `${direct}/api/ws?ticket=${(await res.json()).ticket}`
+}
+
+function again() {
+  failures++
+  if (failures === 3) dispatch('refused') // perhaps the session ended
+  retry = setTimeout(connect, Math.min(1000 * 2 ** (failures - 1), 30_000) * (0.5 + Math.random() / 2))
+}
+
+async function connect() {
   clearTimeout(retry)
-  if (!wanted || ws) return
-  const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`)
+  if (!wanted || ws || opening) return
+  opening = true
+  const url = await address().catch(() => null)
+  opening = false
+  if (!wanted) return
+  if (!url) return again()
+  const socket = new WebSocket(url)
   ws = socket
   socket.onopen = () => { failures = 0; dispatch('open') }
   socket.onmessage = event => {
@@ -41,10 +62,7 @@ function connect() {
     ws = null
     for (const id of [...pending.keys()]) settle(id, ({ reject }) => reject(new Error('disconnected')))
     dispatch('close')
-    if (!wanted) return
-    failures++
-    if (failures === 3) dispatch('refused') // perhaps the session ended
-    retry = setTimeout(connect, Math.min(1000 * 2 ** (failures - 1), 30_000) * (0.5 + Math.random() / 2))
+    if (wanted) again()
   }
 }
 
